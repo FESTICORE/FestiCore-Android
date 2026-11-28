@@ -176,3 +176,21 @@ private fun LiveBoardHideGuidePreview() {
         deviceNow = Instant.parse("2026-10-20T06:31:00Z"),
     )
 }
+
+@Preview
+@Composable
+private fun LiveBoardFlagsDisabledPreview() {
+    LiveBoardContent(
+        state = PreviewState.copy(hasSession = true, selectedPack = PreviewPack.copy(flagsEnabled = false)),
+        deviceNow = Instant.parse("2026-10-20T06:31:00Z"),
+    )
+}
+
+@Preview
+@Composable
+private fun LiveBoardBearerPreview() {
+    LiveBoardContent(
+        state = PreviewState.copy(hasSession = true, snapshot = PreviewState.snapshot?.copy(bearerFlagIds = listOf("f1"))),
+        deviceNow = Instant.parse("2026-10-20T06:31:00Z"),
+    )
+}

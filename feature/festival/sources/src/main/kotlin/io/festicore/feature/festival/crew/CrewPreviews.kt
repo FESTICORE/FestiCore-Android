@@ -158,3 +158,9 @@ private fun CrewJoinFullPreview() {
 private fun CrewJoinFailedPreview() {
     CrewJoinContent(state = CrewJoinState(code = "K7P2QX", hasSession = false, load = CrewJoinLoad.Failed), now = PreviewNow)
 }
+
+@Preview(name = "CrewJoin · 로그인 필요", heightDp = 800)
+@Composable
+private fun CrewJoinGuestPreview() {
+    CrewJoinContent(state = PreviewJoinState.copy(hasSession = false), now = PreviewNow)
+}
