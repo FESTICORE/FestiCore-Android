@@ -30,6 +30,7 @@ browser = "1.10.0"
 firebase-bom = "35.2.0"
 mixpanel-android = "8.12.0"
 sentry-android = "8.65.1"
+sentry-android-gradle-plugin = "6.28.0"
 
 [libraries]
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
@@ -87,6 +88,7 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 compose-compiler-gradle-plugin = { module = "org.jetbrains.kotlin:compose-compiler-gradle-plugin", version.ref = "kotlin" }
 kotlin-serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serialization", version.ref = "kotlin" }
 android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+sentry-android-gradle-plugin = { module = "io.sentry:sentry-android-gradle-plugin", version.ref = "sentry-android-gradle-plugin" }
 ksp-gradle-plugin = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
 room-gradle-plugin = { module = "androidx.room:room-gradle-plugin", version.ref = "room" }
 orbit-core = { module = "org.orbit-mvi:orbit-core", version.ref = "orbit" }

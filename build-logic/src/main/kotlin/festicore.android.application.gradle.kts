@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 plugins {
     id("com.android.application")
+    id("io.sentry.android.gradle")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
@@ -94,6 +95,23 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+}
+
+sentry {
+    ignoredBuildTypes.set(setOf("debug"))
+    ignoredFlavors.set(setOf("stage"))
+
+    // 배포 AAB에 R8 매핑 UUID를 넣는다. 업로드는 릴리스 인증을 연결할 때 별도로 켠다.
+    includeProguardMapping.set(true)
+    autoUploadProguardMapping.set(false)
+
+    autoInstallation.enabled.set(false)
+    tracingInstrumentation.enabled.set(false)
+    runtimeOptimizations.enabled.set(false)
+    includeDependenciesReport.set(false)
+    includeSourceContext.set(false)
+    uploadNativeSymbols.set(false)
+    telemetry.set(false)
 }
 
 extensions.configure<KotlinAndroidProjectExtension> {
