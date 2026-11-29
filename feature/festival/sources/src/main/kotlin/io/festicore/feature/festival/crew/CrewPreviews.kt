@@ -14,6 +14,7 @@ import io.festicore.feature.festival.liveboard.crewcreate.CrewCreateState
 import io.festicore.feature.festival.liveboard.crewcreate.CrewCreateStep
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherContent
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherState
+import io.festicore.ui.designkit.component.modal.FCSheet
 import java.time.Instant
 
 // 프리뷰 전용 가짜 값.
@@ -88,7 +89,13 @@ private fun CrewLoadingPreview() {
 @Preview(name = "Crew · 크루장 메뉴")
 @Composable
 private fun CrewMenuPreview() {
-    CrewMenuContent(menu = CrewMenuState(crewName = "락린이들", members = listOf(CrewMenuState.Member("user_b", "준호"))))
+    CrewContent(state = PreviewState)
+    FCSheet(
+        item = CrewMenuState(crewName = "락린이들", members = listOf(CrewMenuState.Member("user_b", "준호"))),
+        onDismissRequest = {},
+    ) { menu ->
+        CrewMenuContent(menu = menu)
+    }
 }
 
 @Preview(name = "CrewCreate · 이름")
@@ -150,4 +157,49 @@ private fun CrewJoinFullPreview() {
 @Composable
 private fun CrewJoinFailedPreview() {
     CrewJoinContent(state = CrewJoinState(code = "K7P2QX", hasSession = false, load = CrewJoinLoad.Failed), now = PreviewNow)
+}
+
+@Preview(name = "CrewJoin · 로그인 필요", heightDp = 800)
+@Composable
+private fun CrewJoinGuestPreview() {
+    CrewJoinContent(state = PreviewJoinState.copy(hasSession = false), now = PreviewNow)
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun CrewBasicPreview() {
+    CrewContent(state = PreviewState.copy(live = PreviewLive.copy(gatherRequest = null)))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun CrewSoloPreview() {
+    CrewContent(state = PreviewState.copy(live = PreviewLive.copy(members = PreviewLive.members.take(1), gatherRequest = null)))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun CrewStalePreview() {
+    CrewContent(state = PreviewState.copy(now = PreviewNow.plusSeconds(3600), live = PreviewLive.copy(gatherRequest = null)))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun CrewCooldownPreview() {
+    CrewContent(state = PreviewState.copy(live = PreviewLive.copy(gatherRequest = null, gatherAvailableAt = PreviewNow.plusSeconds(600))))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun CrewJoinOtherCrewPreview() {
+    CrewJoinContent(state = PreviewJoinState, now = PreviewNow)
+    io.festicore.ui.designkit.component.popup.FCDialog(
+        item = io.festicore.ui.designkit.component.popup.FCDialogItem(
+            title = "기존 크루에서 나갈까요?",
+            message = "지금 \"기존 크루\"에 있어요. 페스티벌마다 크루는 하나만 들 수 있어서, 나가야 펜타 크루에 들어갈 수 있어요.",
+            confirmTitle = "나가고 참여하기",
+            onConfirm = {},
+        ),
+        onDismiss = {},
+    )
 }

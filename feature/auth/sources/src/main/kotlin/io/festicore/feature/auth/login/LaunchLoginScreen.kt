@@ -253,3 +253,9 @@ private fun Decorations() {
 internal object LaunchLoginTestTag {
     const val SKIP = "launchLogin.skip"
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LaunchLoginAuditPreview() {
+    LaunchLoginContent(state = LaunchLoginState(), onSignInTapped = {}, onSkipTapped = {})
+}

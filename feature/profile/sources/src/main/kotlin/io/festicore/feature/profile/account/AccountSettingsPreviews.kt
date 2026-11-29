@@ -51,3 +51,19 @@ private fun NicknameEditPreview() {
         NicknameEditContent(state = NicknameEditState(nickname = "미리보기", errorMessage = NicknameEditState.LengthMessage))
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun AccountLogoutDialogPreview() {
+    AccountSettingsContent(state = AccountSettingsState(profile = PreviewProfile))
+    val confirmation = AccountConfirmation.Logout
+    io.festicore.ui.designkit.component.popup.FCDialog(
+        item = io.festicore.ui.designkit.component.popup.FCDialogItem(
+            title = confirmation.title,
+            message = confirmation.message,
+            confirmTitle = confirmation.confirmTitle,
+            onConfirm = {},
+        ),
+        onDismiss = {},
+    )
+}

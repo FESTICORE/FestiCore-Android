@@ -65,3 +65,31 @@ private fun BearerProfileDonePreview() {
         )
     }
 }
+
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun BearerProfileEditPreview() {
+    FestiCoreTheme {
+        BearerProfileContent(
+            state = previewState().copy(
+                isEditMode = true,
+                isNewBearer = false,
+                name = "미리보기 깃발",
+                tags = listOf(BearerFlagTag.Slam),
+            ),
+        )
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerProfileUploadingPreview() {
+    BearerProfileContent(state = previewState().copy(name = "호락호락", photoUpload = BearerPhotoUpload.Uploading(byteArrayOf(), 0.4)))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerProfileValidPreview() {
+    BearerProfileContent(state = previewState().copy(name = "호락호락", tags = listOf(BearerFlagTag.Slam), homeZoneId = "zone_a"))
+}

@@ -1,0 +1,12 @@
+{
+  "fig_sha256": "7669295fdbc34cea802d937e1ecb990772d65ecdbb570ca0e54e4e9817b4f575",
+  "canvas_sha256": "73f7aaeba434462cc545df8d0aabcb4891c9224fd931a389487bc0367538c369",
+  "canvas_byte_match": true,
+  "embedded_image_count": 193,
+  "frames": 261,
+  "counts": {
+    "동일 상태 실행 증거 없음": 147,
+    "캡처 후보 있음 · 속성/픽셀 완전대조 미완료": 114
+  },
+  "native_pixel_pass": 0
+}

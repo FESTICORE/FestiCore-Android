@@ -1,0 +1,5012 @@
+[
+  {
+    "id": "82:3880",
+    "name": "S00 페스티벌 목록 - 전체",
+    "size": {
+      "x": 393,
+      "y": 1802
+    },
+    "properties": "82_3880.json",
+    "raw_nodes": 13,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "110:427",
+    "name": "S00 페스티벌 목록 - 전체_북마크",
+    "size": {
+      "x": 393,
+      "y": 1826
+    },
+    "properties": "110_427.json",
+    "raw_nodes": 14,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "110:585",
+    "name": "S00 페스티벌 목록 - 예매 완료",
+    "size": {
+      "x": 393,
+      "y": 1844
+    },
+    "properties": "110_585.json",
+    "raw_nodes": 13,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "117:549",
+    "name": "S00 검색 - 최근 검색어",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "117_549.json",
+    "raw_nodes": 18,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "117:622",
+    "name": "S00 검색 - 결과",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "117_622.json",
+    "raw_nodes": 7,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "117:664",
+    "name": "S00 검색 - 결과 없음",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "117_664.json",
+    "raw_nodes": 5,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "121:656",
+    "name": "S00 페스티벌 목록 - 전체 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1802
+    },
+    "properties": "121_656.json",
+    "raw_nodes": 13,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "121:669",
+    "name": "S00 페스티벌 목록 - 전체_북마크 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1826
+    },
+    "properties": "121_669.json",
+    "raw_nodes": 14,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "121:683",
+    "name": "S00 페스티벌 목록 - 예매 완료 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1844
+    },
+    "properties": "121_683.json",
+    "raw_nodes": 13,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "121:696",
+    "name": "S00 검색 - 최근 검색어 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "121_696.json",
+    "raw_nodes": 18,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "121:714",
+    "name": "S00 검색 - 결과 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "121_714.json",
+    "raw_nodes": 7,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "121:721",
+    "name": "S00 검색 - 결과 없음 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "121_721.json",
+    "raw_nodes": 5,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "123:6386",
+    "name": "S15 - 2. 깃발",
+    "size": {
+      "x": 393,
+      "y": 1058
+    },
+    "properties": "123_6386.json",
+    "raw_nodes": 27,
+    "instances": 15,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "123:6586",
+    "name": "S15 - 3. 준비물",
+    "size": {
+      "x": 393,
+      "y": 1280
+    },
+    "properties": "123_6586.json",
+    "raw_nodes": 41,
+    "instances": 23,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "123:7268",
+    "name": "S14-2 가입 정보 (닉네임, 약관 동의)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "123_7268.json",
+    "raw_nodes": 17,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "130:1060",
+    "name": "S15 - 1. 내 일정 고르기",
+    "size": {
+      "x": 393,
+      "y": 822
+    },
+    "properties": "130_1060.json",
+    "raw_nodes": 22,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "136:1129",
+    "name": "S15 - 1. 내 일정 고르기 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "136_1129.json",
+    "raw_nodes": 22,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "147:1447",
+    "name": "S14 로그인 시트",
+    "size": {
+      "x": 393,
+      "y": 951
+    },
+    "properties": "147_1447.json",
+    "raw_nodes": 41,
+    "instances": 20,
+    "candidate_preview": "LoginSheetContentPreview",
+    "captures": [
+      {
+        "preview": "LoginSheetContentPreview",
+        "theme": "light",
+        "path": "properties/reused/LoginSheet-LoginSheetContentPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "156:1579",
+    "name": "S15 - 2. 깃발 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1058
+    },
+    "properties": "156_1579.json",
+    "raw_nodes": 27,
+    "instances": 15,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "156:1704",
+    "name": "S15 - 3. 준비물 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1280
+    },
+    "properties": "156_1704.json",
+    "raw_nodes": 41,
+    "instances": 23,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "156:1810",
+    "name": "S14 로그인 시트 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 951
+    },
+    "properties": "156_1810.json",
+    "raw_nodes": 41,
+    "instances": 20,
+    "candidate_preview": "LoginSheetContentPreview",
+    "captures": [
+      {
+        "preview": "LoginSheetContentPreview",
+        "theme": "dark",
+        "path": "properties/reused/LoginSheet-LoginSheetContentPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "156:2003",
+    "name": "S14-2 가입 정보 (닉네임, 약관 동의) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "156_2003.json",
+    "raw_nodes": 17,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "161:1972",
+    "name": "S01 - A. 기본",
+    "size": {
+      "x": 393,
+      "y": 1829
+    },
+    "properties": "161_1972.json",
+    "raw_nodes": 39,
+    "instances": 25,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:2451",
+    "name": "S01 - A2. 기수 계정",
+    "size": {
+      "x": 393,
+      "y": 1829
+    },
+    "properties": "166_2451.json",
+    "raw_nodes": 39,
+    "instances": 25,
+    "candidate_preview": "LiveBoardBearerPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardBearerPreview",
+        "theme": "light",
+        "path": "properties/captures/LiveBoardBearerPreview-light-top.png"
+      },
+      {
+        "preview": "LiveBoardBearerPreview",
+        "theme": "light",
+        "path": "properties/captures/LiveBoardBearerPreview-light-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:2511",
+    "name": "S01 - B. 시작 전 (개장·첫 공연 안내)",
+    "size": {
+      "x": 393,
+      "y": 1666
+    },
+    "properties": "166_2511.json",
+    "raw_nodes": 33,
+    "instances": 22,
+    "candidate_preview": "LiveBoardBeforeOpeningPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardBeforeOpeningPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardBeforeOpeningPreview-light-top.png"
+      },
+      {
+        "preview": "LiveBoardBeforeOpeningPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardBeforeOpeningPreview-light-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:2777",
+    "name": "S01 - C. 로그아웃",
+    "size": {
+      "x": 393,
+      "y": 1339
+    },
+    "properties": "166_2777.json",
+    "raw_nodes": 27,
+    "instances": 17,
+    "candidate_preview": "LiveBoardContentPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardContentPreview",
+        "theme": "light",
+        "path": "properties/reused/LiveBoardPreviews-LiveBoardContentPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:2901",
+    "name": "S01 - D. 빈 상태 (크루·팔로우 없음)",
+    "size": {
+      "x": 393,
+      "y": 1623
+    },
+    "properties": "166_2901.json",
+    "raw_nodes": 25,
+    "instances": 17,
+    "candidate_preview": "LiveBoardSignedInEmptyPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardSignedInEmptyPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardSignedInEmptyPreview-light-top.png"
+      },
+      {
+        "preview": "LiveBoardSignedInEmptyPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardSignedInEmptyPreview-light-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:3038",
+    "name": "S01 - E. 종료 1시간 전",
+    "size": {
+      "x": 393,
+      "y": 2075
+    },
+    "properties": "166_3038.json",
+    "raw_nodes": 40,
+    "instances": 26,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:3122",
+    "name": "S01 - F. 종료 후",
+    "size": {
+      "x": 393,
+      "y": 1432
+    },
+    "properties": "166_3122.json",
+    "raw_nodes": 26,
+    "instances": 17,
+    "candidate_preview": "LiveBoardEndedPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardEndedPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardEndedPreview-light-top.png"
+      },
+      {
+        "preview": "LiveBoardEndedPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardEndedPreview-light-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:3379",
+    "name": "S01 - G. 오프라인",
+    "size": {
+      "x": 393,
+      "y": 1865
+    },
+    "properties": "166_3379.json",
+    "raw_nodes": 40,
+    "instances": 26,
+    "candidate_preview": "LiveBoardOfflinePreview",
+    "captures": [
+      {
+        "preview": "LiveBoardOfflinePreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardOfflinePreview-light-end.png"
+      },
+      {
+        "preview": "LiveBoardOfflinePreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardOfflinePreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "166:3516",
+    "name": "S01 - H. 깃발 기능 꺼짐",
+    "size": {
+      "x": 393,
+      "y": 1209
+    },
+    "properties": "166_3516.json",
+    "raw_nodes": 24,
+    "instances": 14,
+    "candidate_preview": "LiveBoardFlagsDisabledPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardFlagsDisabledPreview",
+        "theme": "light",
+        "path": "properties/captures/LiveBoardFlagsDisabledPreview-light-end.png"
+      },
+      {
+        "preview": "LiveBoardFlagsDisabledPreview",
+        "theme": "light",
+        "path": "properties/captures/LiveBoardFlagsDisabledPreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "169:3744",
+    "name": "S01 - C-1. 로그아웃 · 크루 로그인 시트",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "169_3744.json",
+    "raw_nodes": 29,
+    "instances": 18,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "169:3810",
+    "name": "S01 - C-2. 로그아웃 · 팔로우 로그인 시트",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "169_3810.json",
+    "raw_nodes": 29,
+    "instances": 18,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "169:3876",
+    "name": "S01-1 알림함",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "169_3876.json",
+    "raw_nodes": 16,
+    "instances": 10,
+    "candidate_preview": "NotificationInboxListPreview",
+    "captures": [
+      {
+        "preview": "NotificationInboxListPreview",
+        "theme": "light",
+        "path": "properties/reused/NotificationInboxPreviews-NotificationInboxListPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "173:4176",
+    "name": "S01-1 알림함 · 선택 삭제",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "173_4176.json",
+    "raw_nodes": 19,
+    "instances": 12,
+    "candidate_preview": "NotificationInboxSelectionPreview",
+    "captures": [
+      {
+        "preview": "NotificationInboxSelectionPreview",
+        "theme": "light",
+        "path": "properties/reused/NotificationInboxPreviews-NotificationInboxSelectionPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "173:4269",
+    "name": "S01 - A3. 새 알림 (배지 · 상단 배너)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "173_4269.json",
+    "raw_nodes": 40,
+    "instances": 26,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "173:4342",
+    "name": "S01 - D-1. 깃발 안내 숨기기 확인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "173_4342.json",
+    "raw_nodes": 19,
+    "instances": 13,
+    "candidate_preview": "LiveBoardHideGuidePreview",
+    "captures": [
+      {
+        "preview": "LiveBoardHideGuidePreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardHideGuidePreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:4636",
+    "name": "S01 - A. 기본 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1829
+    },
+    "properties": "174_4636.json",
+    "raw_nodes": 39,
+    "instances": 25,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:4937",
+    "name": "S01 - A2. 기수 계정 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1829
+    },
+    "properties": "174_4937.json",
+    "raw_nodes": 39,
+    "instances": 25,
+    "candidate_preview": "LiveBoardBearerPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardBearerPreview",
+        "theme": "dark",
+        "path": "properties/captures/LiveBoardBearerPreview-dark-top.png"
+      },
+      {
+        "preview": "LiveBoardBearerPreview",
+        "theme": "dark",
+        "path": "properties/captures/LiveBoardBearerPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:5243",
+    "name": "S01 - B. 시작 전 (개장·첫 공연 안내) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1666
+    },
+    "properties": "174_5243.json",
+    "raw_nodes": 33,
+    "instances": 22,
+    "candidate_preview": "LiveBoardBeforeOpeningPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardBeforeOpeningPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardBeforeOpeningPreview-dark-top.png"
+      },
+      {
+        "preview": "LiveBoardBeforeOpeningPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardBeforeOpeningPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:5499",
+    "name": "S01 - C. 로그아웃 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1339
+    },
+    "properties": "174_5499.json",
+    "raw_nodes": 27,
+    "instances": 17,
+    "candidate_preview": "LiveBoardContentPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardContentPreview",
+        "theme": "dark",
+        "path": "properties/reused/LiveBoardPreviews-LiveBoardContentPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:5669",
+    "name": "S01 - D. 빈 상태 (크루·팔로우 없음) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1623
+    },
+    "properties": "174_5669.json",
+    "raw_nodes": 25,
+    "instances": 17,
+    "candidate_preview": "LiveBoardSignedInEmptyPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardSignedInEmptyPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardSignedInEmptyPreview-dark-top.png"
+      },
+      {
+        "preview": "LiveBoardSignedInEmptyPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardSignedInEmptyPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:5850",
+    "name": "S01 - E. 종료 1시간 전 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 2075
+    },
+    "properties": "174_5850.json",
+    "raw_nodes": 40,
+    "instances": 26,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:6165",
+    "name": "S01 - F. 종료 후 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1432
+    },
+    "properties": "174_6165.json",
+    "raw_nodes": 26,
+    "instances": 17,
+    "candidate_preview": "LiveBoardEndedPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardEndedPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardEndedPreview-dark-top.png"
+      },
+      {
+        "preview": "LiveBoardEndedPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardEndedPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:6384",
+    "name": "S01 - G. 오프라인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1865
+    },
+    "properties": "174_6384.json",
+    "raw_nodes": 40,
+    "instances": 26,
+    "candidate_preview": "LiveBoardOfflinePreview",
+    "captures": [
+      {
+        "preview": "LiveBoardOfflinePreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardOfflinePreview-dark-top.png"
+      },
+      {
+        "preview": "LiveBoardOfflinePreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardOfflinePreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:6689",
+    "name": "S01 - H. 깃발 기능 꺼짐 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1209
+    },
+    "properties": "174_6689.json",
+    "raw_nodes": 24,
+    "instances": 14,
+    "candidate_preview": "LiveBoardFlagsDisabledPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardFlagsDisabledPreview",
+        "theme": "dark",
+        "path": "properties/captures/LiveBoardFlagsDisabledPreview-dark-end.png"
+      },
+      {
+        "preview": "LiveBoardFlagsDisabledPreview",
+        "theme": "dark",
+        "path": "properties/captures/LiveBoardFlagsDisabledPreview-dark-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:6860",
+    "name": "S01 - C-1. 로그아웃 · 크루 로그인 시트 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "174_6860.json",
+    "raw_nodes": 29,
+    "instances": 18,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:7067",
+    "name": "S01 - C-2. 로그아웃 · 팔로우 로그인 시트 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "174_7067.json",
+    "raw_nodes": 29,
+    "instances": 18,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:7274",
+    "name": "S01-1 알림함 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "174_7274.json",
+    "raw_nodes": 16,
+    "instances": 10,
+    "candidate_preview": "NotificationInboxListPreview",
+    "captures": [
+      {
+        "preview": "NotificationInboxListPreview",
+        "theme": "dark",
+        "path": "properties/reused/NotificationInboxPreviews-NotificationInboxListPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:7360",
+    "name": "S01-1 알림함 · 선택 삭제 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "174_7360.json",
+    "raw_nodes": 19,
+    "instances": 12,
+    "candidate_preview": "NotificationInboxSelectionPreview",
+    "captures": [
+      {
+        "preview": "NotificationInboxSelectionPreview",
+        "theme": "dark",
+        "path": "properties/reused/NotificationInboxPreviews-NotificationInboxSelectionPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:7455",
+    "name": "S01 - A3. 새 알림 (배지 · 상단 배너) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "174_7455.json",
+    "raw_nodes": 40,
+    "instances": 26,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "174:7766",
+    "name": "S01 - D-1. 깃발 안내 숨기기 확인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "174_7766.json",
+    "raw_nodes": 19,
+    "instances": 13,
+    "candidate_preview": "LiveBoardHideGuidePreview",
+    "captures": [
+      {
+        "preview": "LiveBoardHideGuidePreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardHideGuidePreview-dark-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "188:11870",
+    "name": "S02 - A. 기본",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "188_11870.json",
+    "raw_nodes": 59,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "196:7591",
+    "name": "S02 - B. 내 일정만",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "196_7591.json",
+    "raw_nodes": 59,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "196:7711",
+    "name": "S02 - C. 시간표 변경",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "196_7711.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "196:7873",
+    "name": "S02 - D. 일정 겹침",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "196_7873.json",
+    "raw_nodes": 62,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "196:8002",
+    "name": "S02 - E. 시간표 공개 전",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "196_8002.json",
+    "raw_nodes": 25,
+    "instances": 15,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "196:8118",
+    "name": "S02 - F. 무대 3개 (가로 스크롤)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "196_8118.json",
+    "raw_nodes": 64,
+    "instances": 24,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "196:8252",
+    "name": "S02 - G. 오프라인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "196_8252.json",
+    "raw_nodes": 60,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8025",
+    "name": "S02 - A. 기본 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8025.json",
+    "raw_nodes": 59,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8169",
+    "name": "S02 - B. 내 일정만 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8169.json",
+    "raw_nodes": 59,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8313",
+    "name": "S02 - C. 시간표 변경 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8313.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8472",
+    "name": "S02 - D. 일정 겹침 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8472.json",
+    "raw_nodes": 62,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8617",
+    "name": "S02 - E. 시간표 공개 전 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8617.json",
+    "raw_nodes": 25,
+    "instances": 15,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8701",
+    "name": "S02 - F. 무대 3개 (가로 스크롤) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8701.json",
+    "raw_nodes": 64,
+    "instances": 24,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "215:8861",
+    "name": "S02 - G. 오프라인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "215_8861.json",
+    "raw_nodes": 60,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12289",
+    "name": "S03 - A. 기본 (내 일정 아님)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12289.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": "SetDetailUpcomingPreview",
+    "captures": [
+      {
+        "preview": "SetDetailUpcomingPreview",
+        "theme": "light",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailUpcomingPreview-light-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12383",
+    "name": "S03 - B. 내 일정에 넣음 (토스트)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12383.json",
+    "raw_nodes": 62,
+    "instances": 22,
+    "candidate_preview": "SetDetailScheduledPreview",
+    "captures": [
+      {
+        "preview": "SetDetailScheduledPreview",
+        "theme": "light",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailScheduledPreview-light-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12574",
+    "name": "S03 - C. 일정 겹침",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12574.json",
+    "raw_nodes": 64,
+    "instances": 22,
+    "candidate_preview": "SetDetailConflictPreview",
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12679",
+    "name": "S03 - D. 시간 변경",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12679.json",
+    "raw_nodes": 63,
+    "instances": 22,
+    "candidate_preview": "SetDetailChangedPreview",
+    "captures": [
+      {
+        "preview": "SetDetailChangedPreview",
+        "theme": "light",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailChangedPreview-light-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12779",
+    "name": "S03 - E. 메모 없음 (공연 중)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12779.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": "SetDetailLivePreview",
+    "captures": [
+      {
+        "preview": "SetDetailLivePreview",
+        "theme": "light",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailLivePreview-light-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12873",
+    "name": "S03 - F. 끝난 공연",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12873.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": "SetDetailEndedPreview",
+    "captures": [
+      {
+        "preview": "SetDetailEndedPreview",
+        "theme": "light",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailEndedPreview-light-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "220:12967",
+    "name": "S03 - G. 라이브 보드에서 열림",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "220_12967.json",
+    "raw_nodes": 43,
+    "instances": 25,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:9692",
+    "name": "S03 - A. 기본 (내 일정 아님) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_9692.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": "SetDetailUpcomingPreview",
+    "captures": [
+      {
+        "preview": "SetDetailUpcomingPreview",
+        "theme": "dark",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailUpcomingPreview-dark-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:9871",
+    "name": "S03 - B. 내 일정에 넣음 (토스트) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_9871.json",
+    "raw_nodes": 62,
+    "instances": 22,
+    "candidate_preview": "SetDetailScheduledPreview",
+    "captures": [
+      {
+        "preview": "SetDetailScheduledPreview",
+        "theme": "dark",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailScheduledPreview-dark-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:10059",
+    "name": "S03 - C. 일정 겹침 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_10059.json",
+    "raw_nodes": 64,
+    "instances": 22,
+    "candidate_preview": "SetDetailConflictPreview",
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:10247",
+    "name": "S03 - D. 시간 변경 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_10247.json",
+    "raw_nodes": 63,
+    "instances": 22,
+    "candidate_preview": "SetDetailChangedPreview",
+    "captures": [
+      {
+        "preview": "SetDetailChangedPreview",
+        "theme": "dark",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailChangedPreview-dark-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:10445",
+    "name": "S03 - E. 메모 없음 (공연 중) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_10445.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": "SetDetailLivePreview",
+    "captures": [
+      {
+        "preview": "SetDetailLivePreview",
+        "theme": "dark",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailLivePreview-dark-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:10622",
+    "name": "S03 - F. 끝난 공연 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_10622.json",
+    "raw_nodes": 61,
+    "instances": 21,
+    "candidate_preview": "SetDetailEndedPreview",
+    "captures": [
+      {
+        "preview": "SetDetailEndedPreview",
+        "theme": "dark",
+        "path": "properties/reused/TimetableSetDetailPreviews-SetDetailEndedPreview-dark-stable.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "222:10801",
+    "name": "S03 - G. 라이브 보드에서 열림 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "222_10801.json",
+    "raw_nodes": 43,
+    "instances": 25,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "226:10724",
+    "name": "S04 - A. 기본",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "226_10724.json",
+    "raw_nodes": 27,
+    "instances": 19,
+    "candidate_preview": "FlagLoadedPreview",
+    "captures": [
+      {
+        "preview": "FlagLoadedPreview",
+        "theme": "light",
+        "path": "properties/reused/FlagPreviews-FlagLoadedPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "226:11025",
+    "name": "S04 - B. 성향 필터 (슬램)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "226_11025.json",
+    "raw_nodes": 22,
+    "instances": 14,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "226:11181",
+    "name": "S04 - C. 로그아웃 · 팔로우 로그인 시트",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "226_11181.json",
+    "raw_nodes": 29,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "226:11816",
+    "name": "S04 - E. 오프라인 (프로필만)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "226_11816.json",
+    "raw_nodes": 28,
+    "instances": 20,
+    "candidate_preview": "FlagOfflinePreview",
+    "captures": [
+      {
+        "preview": "FlagOfflinePreview",
+        "theme": "light",
+        "path": "properties/reused/FlagPreviews-FlagOfflinePreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "226:12118",
+    "name": "S04 - F. 오늘 종료 (공연 끝난 뒤)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "226_12118.json",
+    "raw_nodes": 27,
+    "instances": 19,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "229:15286",
+    "name": "S04 - A-1. 정렬 메뉴 열림",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "229_15286.json",
+    "raw_nodes": 28,
+    "instances": 20,
+    "candidate_preview": "FlagSortMenuPreview",
+    "captures": [
+      {
+        "preview": "FlagSortMenuPreview",
+        "theme": "light",
+        "path": "properties/reused/FlagPreviews-FlagSortMenuPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "230:12008",
+    "name": "S04 - A. 기본 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "230_12008.json",
+    "raw_nodes": 27,
+    "instances": 19,
+    "candidate_preview": "FlagLoadedPreview",
+    "captures": [
+      {
+        "preview": "FlagLoadedPreview",
+        "theme": "dark",
+        "path": "properties/reused/FlagPreviews-FlagLoadedPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "230:12265",
+    "name": "S04 - B. 성향 필터 (슬램) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "230_12265.json",
+    "raw_nodes": 22,
+    "instances": 14,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "230:12409",
+    "name": "S04 - C. 로그아웃 · 팔로우 로그인 시트 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "230_12409.json",
+    "raw_nodes": 29,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "230:12703",
+    "name": "S04 - E. 오프라인 (프로필만) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "230_12703.json",
+    "raw_nodes": 28,
+    "instances": 20,
+    "candidate_preview": "FlagOfflinePreview",
+    "captures": [
+      {
+        "preview": "FlagOfflinePreview",
+        "theme": "dark",
+        "path": "properties/reused/FlagPreviews-FlagOfflinePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "230:12910",
+    "name": "S04 - F. 오늘 종료 (공연 끝난 뒤) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "230_12910.json",
+    "raw_nodes": 27,
+    "instances": 19,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "230:13167",
+    "name": "S04 - A-1. 정렬 메뉴 열림 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "230_13167.json",
+    "raw_nodes": 28,
+    "instances": 20,
+    "candidate_preview": "FlagSortMenuPreview",
+    "captures": [
+      {
+        "preview": "FlagSortMenuPreview",
+        "theme": "dark",
+        "path": "properties/reused/FlagPreviews-FlagSortMenuPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:13581",
+    "name": "S05 - A. 기본 (팔로우 전)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "264_13581.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": "FlagDetailLoadedPreview",
+    "captures": [
+      {
+        "preview": "FlagDetailLoadedPreview",
+        "theme": "light",
+        "path": "properties/reused/FlagDetailPreviews-FlagDetailLoadedPreview-light.png"
+      },
+      {
+        "preview": "FlagDetailLoadedPreview",
+        "theme": "light",
+        "path": "resume/final/FlagDetailLoadedPreview-light-end.png"
+      },
+      {
+        "preview": "FlagDetailLoadedPreview",
+        "theme": "light",
+        "path": "resume/final/FlagDetailLoadedPreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:13689",
+    "name": "S05 - B. 팔로잉 · 잠금화면 표시 켜짐",
+    "size": {
+      "x": 393,
+      "y": 1176
+    },
+    "properties": "264_13689.json",
+    "raw_nodes": 19,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:13805",
+    "name": "S05 - C. 오래된 위치 (32분 전)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "264_13805.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:13916",
+    "name": "S05 - D. 오늘 계획 비공개",
+    "size": {
+      "x": 393,
+      "y": 894
+    },
+    "properties": "264_13916.json",
+    "raw_nodes": 13,
+    "instances": 7,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:13989",
+    "name": "S05 - E. 신고 사유 선택",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "264_13989.json",
+    "raw_nodes": 19,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:14097",
+    "name": "S05 - F. 쉬는 중",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "264_14097.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:14207",
+    "name": "S05 - G. 오늘 종료",
+    "size": {
+      "x": 393,
+      "y": 1074
+    },
+    "properties": "264_14207.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:14308",
+    "name": "S05 - H. 오프라인",
+    "size": {
+      "x": 393,
+      "y": 1136
+    },
+    "properties": "264_14308.json",
+    "raw_nodes": 18,
+    "instances": 11,
+    "candidate_preview": "FlagDetailOfflinePreview",
+    "captures": [
+      {
+        "preview": "FlagDetailOfflinePreview",
+        "theme": "light",
+        "path": "properties/reused/FlagDetailPreviews-FlagDetailOfflinePreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "264:14420",
+    "name": "S05 - I. 로그인 필요 (팔로우 탭)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "264_14420.json",
+    "raw_nodes": 19,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "266:14156",
+    "name": "S05 - A→B. 팔로우 직후 · 토스트",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "266_14156.json",
+    "raw_nodes": 18,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "267:14265",
+    "name": "S05 - A-스크롤. 사진이 Top Bar 아래로 (글래스)",
+    "size": {
+      "x": 393,
+      "y": 989
+    },
+    "properties": "267_14265.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14298",
+    "name": "S05 - A. 기본 (팔로우 전) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "268_14298.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": "FlagDetailLoadedPreview",
+    "captures": [
+      {
+        "preview": "FlagDetailLoadedPreview",
+        "theme": "dark",
+        "path": "properties/reused/FlagDetailPreviews-FlagDetailLoadedPreview-dark.png"
+      },
+      {
+        "preview": "FlagDetailLoadedPreview",
+        "theme": "dark",
+        "path": "resume/final/FlagDetailLoadedPreview-dark-top.png"
+      },
+      {
+        "preview": "FlagDetailLoadedPreview",
+        "theme": "dark",
+        "path": "resume/final/FlagDetailLoadedPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14315",
+    "name": "S05 - A-스크롤. 사진이 Top Bar 아래로 (글래스) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 989
+    },
+    "properties": "268_14315.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14332",
+    "name": "S05 - A→B. 팔로우 직후 · 토스트 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "268_14332.json",
+    "raw_nodes": 18,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14350",
+    "name": "S05 - B. 팔로잉 · 잠금화면 표시 켜짐 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1176
+    },
+    "properties": "268_14350.json",
+    "raw_nodes": 19,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14369",
+    "name": "S05 - C. 오래된 위치 (32분 전) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "268_14369.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14386",
+    "name": "S05 - D. 오늘 계획 비공개 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 894
+    },
+    "properties": "268_14386.json",
+    "raw_nodes": 13,
+    "instances": 7,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14399",
+    "name": "S05 - E. 신고 사유 선택 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "268_14399.json",
+    "raw_nodes": 19,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14418",
+    "name": "S05 - F. 쉬는 중 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "268_14418.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14435",
+    "name": "S05 - G. 오늘 종료 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1074
+    },
+    "properties": "268_14435.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14452",
+    "name": "S05 - H. 오프라인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1136
+    },
+    "properties": "268_14452.json",
+    "raw_nodes": 18,
+    "instances": 11,
+    "candidate_preview": "FlagDetailOfflinePreview",
+    "captures": [
+      {
+        "preview": "FlagDetailOfflinePreview",
+        "theme": "dark",
+        "path": "properties/reused/FlagDetailPreviews-FlagDetailOfflinePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "268:14470",
+    "name": "S05 - I. 로그인 필요 (팔로우 탭) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1100
+    },
+    "properties": "268_14470.json",
+    "raw_nodes": 19,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15323",
+    "name": "S09 - A. 기본 (활동 중)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15323.json",
+    "raw_nodes": 15,
+    "instances": 9,
+    "candidate_preview": "BearerBoardActivePreview",
+    "captures": [
+      {
+        "preview": "BearerBoardActivePreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerBoardPreviews-BearerBoardActivePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15381",
+    "name": "S09 - B. 존 고르기 시트",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15381.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": "BearerZonePickerPreview",
+    "captures": [
+      {
+        "preview": "BearerZonePickerPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerBoardPreviews-BearerZonePickerPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15517",
+    "name": "S09 - C. 활동 고르기 시트",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15517.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": "BearerActivityPickerPreview",
+    "captures": [
+      {
+        "preview": "BearerActivityPickerPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerBoardPreviews-BearerActivityPickerPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15606",
+    "name": "S09 - D. 누른 직후 (체크 1초)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15606.json",
+    "raw_nodes": 16,
+    "instances": 10,
+    "candidate_preview": "BearerBoardCheckPreview",
+    "captures": [
+      {
+        "preview": "BearerBoardCheckPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerBoardPreviews-BearerBoardCheckPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15665",
+    "name": "S09 - E. 쉬는 중",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15665.json",
+    "raw_nodes": 15,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15718",
+    "name": "S09 - F. 종료 확인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15718.json",
+    "raw_nodes": 17,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15780",
+    "name": "S09 - G. 오늘 종료 후",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15780.json",
+    "raw_nodes": 10,
+    "instances": 6,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15812",
+    "name": "S09 - H. 오프라인 (전송 대기)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15812.json",
+    "raw_nodes": 16,
+    "instances": 10,
+    "candidate_preview": "BearerBoardRestingOfflinePreview",
+    "captures": [
+      {
+        "preview": "BearerBoardRestingOfflinePreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerBoardPreviews-BearerBoardRestingOfflinePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15868",
+    "name": "S09 - I. 시작 전 (예정)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15868.json",
+    "raw_nodes": 10,
+    "instances": 6,
+    "candidate_preview": "BearerBoardScheduledPreview",
+    "captures": [
+      {
+        "preview": "BearerBoardScheduledPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerBoardPreviews-BearerBoardScheduledPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "291:15899",
+    "name": "S09 - J. 공동 기수가 바꿈",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "291_15899.json",
+    "raw_nodes": 15,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "302:15984",
+    "name": "More 마이 - A. 기본 (로그인 · 팩 2개)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "302_15984.json",
+    "raw_nodes": 22,
+    "instances": 7,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "302:16114",
+    "name": "More 마이 - A. 기본 (로그인 · 팩 2개) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "302_16114.json",
+    "raw_nodes": 22,
+    "instances": 7,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:15893",
+    "name": "Pack - A. 가는 길",
+    "size": {
+      "x": 393,
+      "y": 1072
+    },
+    "properties": "313_15893.json",
+    "raw_nodes": 12,
+    "instances": 10,
+    "candidate_preview": "PackDetailDirectionsPreview",
+    "captures": [
+      {
+        "preview": "PackDetailDirectionsPreview",
+        "theme": "light",
+        "path": "properties/reused/PackDetailPreviews-PackDetailDirectionsPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:15986",
+    "name": "Pack - B. 준비물",
+    "size": {
+      "x": 393,
+      "y": 963
+    },
+    "properties": "313_15986.json",
+    "raw_nodes": 29,
+    "instances": 22,
+    "candidate_preview": "PackDetailChecklistPreview",
+    "captures": [
+      {
+        "preview": "PackDetailChecklistPreview",
+        "theme": "light",
+        "path": "properties/reused/PackDetailPreviews-PackDetailChecklistPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16109",
+    "name": "Pack - C. 준비물 편집",
+    "size": {
+      "x": 393,
+      "y": 1038
+    },
+    "properties": "313_16109.json",
+    "raw_nodes": 30,
+    "instances": 22,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16228",
+    "name": "Pack - D. 팩 관리 (최신)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "313_16228.json",
+    "raw_nodes": 19,
+    "instances": 12,
+    "candidate_preview": "PackDetailManagePreview",
+    "captures": [
+      {
+        "preview": "PackDetailManagePreview",
+        "theme": "light",
+        "path": "properties/reused/PackDetailPreviews-PackDetailManagePreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16314",
+    "name": "Pack - E. 팩 관리 (업데이트 있음)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "313_16314.json",
+    "raw_nodes": 21,
+    "instances": 12,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16405",
+    "name": "Pack - F. 팩 삭제 확인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "313_16405.json",
+    "raw_nodes": 21,
+    "instances": 13,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16502",
+    "name": "Pack - A. 가는 길 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1072
+    },
+    "properties": "313_16502.json",
+    "raw_nodes": 12,
+    "instances": 10,
+    "candidate_preview": "PackDetailDirectionsPreview",
+    "captures": [
+      {
+        "preview": "PackDetailDirectionsPreview",
+        "theme": "dark",
+        "path": "properties/reused/PackDetailPreviews-PackDetailDirectionsPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16514",
+    "name": "Pack - B. 준비물 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 963
+    },
+    "properties": "313_16514.json",
+    "raw_nodes": 29,
+    "instances": 22,
+    "candidate_preview": "PackDetailChecklistPreview",
+    "captures": [
+      {
+        "preview": "PackDetailChecklistPreview",
+        "theme": "dark",
+        "path": "properties/reused/PackDetailPreviews-PackDetailChecklistPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16543",
+    "name": "Pack - C. 준비물 편집 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1038
+    },
+    "properties": "313_16543.json",
+    "raw_nodes": 30,
+    "instances": 22,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16573",
+    "name": "Pack - D. 팩 관리 (최신) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "313_16573.json",
+    "raw_nodes": 19,
+    "instances": 12,
+    "candidate_preview": "PackDetailManagePreview",
+    "captures": [
+      {
+        "preview": "PackDetailManagePreview",
+        "theme": "dark",
+        "path": "properties/reused/PackDetailPreviews-PackDetailManagePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16592",
+    "name": "Pack - E. 팩 관리 (업데이트 있음) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "313_16592.json",
+    "raw_nodes": 21,
+    "instances": 12,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "313:16613",
+    "name": "Pack - F. 팩 삭제 확인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "313_16613.json",
+    "raw_nodes": 21,
+    "instances": 13,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "325:16719",
+    "name": "S10 - A. 처음 (빈 상태)",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "325_16719.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": "BearerProfileEmptyPreview",
+    "captures": [
+      {
+        "preview": "BearerProfileEmptyPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileEmptyPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "325:16823",
+    "name": "S10 - B. 입력 완료",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "325_16823.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": "BearerProfileFilledPreview",
+    "captures": [
+      {
+        "preview": "BearerProfileFilledPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileFilledPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "325:16924",
+    "name": "S10 - C. 이름 중복",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "325_16924.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "325:17027",
+    "name": "S10 - D. 사진 업로드 중",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "325_17027.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "325:17132",
+    "name": "S10 - E. 저장 완료",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "325_17132.json",
+    "raw_nodes": 12,
+    "instances": 6,
+    "candidate_preview": "BearerProfileDonePreview",
+    "captures": [
+      {
+        "preview": "BearerProfileDonePreview",
+        "theme": "light",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileDonePreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "392:17037",
+    "name": "S10 - A. 처음 (빈 상태) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "392_17037.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": "BearerProfileEmptyPreview",
+    "captures": [
+      {
+        "preview": "BearerProfileEmptyPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileEmptyPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "392:17076",
+    "name": "S10 - B. 입력 완료 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "392_17076.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": "BearerProfileFilledPreview",
+    "captures": [
+      {
+        "preview": "BearerProfileFilledPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileFilledPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "392:17115",
+    "name": "S10 - C. 이름 중복 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "392_17115.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "392:17154",
+    "name": "S10 - D. 사진 업로드 중 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1659
+    },
+    "properties": "392_17154.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "392:17193",
+    "name": "S10 - E. 저장 완료 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "392_17193.json",
+    "raw_nodes": 12,
+    "instances": 6,
+    "candidate_preview": "BearerProfileDonePreview",
+    "captures": [
+      {
+        "preview": "BearerProfileDonePreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileDonePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17313",
+    "name": "S13 - A. 알림",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17313.json",
+    "raw_nodes": 35,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17392",
+    "name": "S13 - B. 알림 · 기기 알림 꺼짐",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17392.json",
+    "raw_nodes": 36,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17483",
+    "name": "S13 - C. 잠금화면",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17483.json",
+    "raw_nodes": 19,
+    "instances": 5,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17535",
+    "name": "S13 - D. 계정",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17535.json",
+    "raw_nodes": 21,
+    "instances": 7,
+    "candidate_preview": "AccountSettingsSignedInPreview",
+    "captures": [
+      {
+        "preview": "AccountSettingsSignedInPreview",
+        "theme": "light",
+        "path": "properties/reused/AccountSettingsPreviews-AccountSettingsSignedInPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17594",
+    "name": "S13 - E. 로그아웃 확인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17594.json",
+    "raw_nodes": 23,
+    "instances": 8,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17663",
+    "name": "S13 - F. 기수 인증 코드 (입력 전)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17663.json",
+    "raw_nodes": 15,
+    "instances": 6,
+    "candidate_preview": "BearerClaimEmptyPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimEmptyPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimEmptyPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17710",
+    "name": "S13 - G. 기수 인증 코드 (입력 중)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17710.json",
+    "raw_nodes": 15,
+    "instances": 6,
+    "candidate_preview": "BearerClaimTypingPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimTypingPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimTypingPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17755",
+    "name": "S13 - H. 기수 인증 코드 (틀림 · 2번 남음)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17755.json",
+    "raw_nodes": 16,
+    "instances": 7,
+    "candidate_preview": "BearerClaimInvalidPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimInvalidPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimInvalidPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "399:17806",
+    "name": "S13 - I. 기수 인증 코드 (잠김 · 10분)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "399_17806.json",
+    "raw_nodes": 16,
+    "instances": 7,
+    "candidate_preview": "BearerClaimLockedPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimLockedPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimLockedPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17620",
+    "name": "S13 - A. 알림 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17620.json",
+    "raw_nodes": 35,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17655",
+    "name": "S13 - B. 알림 · 기기 알림 꺼짐 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17655.json",
+    "raw_nodes": 36,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17691",
+    "name": "S13 - C. 잠금화면 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17691.json",
+    "raw_nodes": 19,
+    "instances": 5,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17710",
+    "name": "S13 - D. 계정 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17710.json",
+    "raw_nodes": 21,
+    "instances": 7,
+    "candidate_preview": "AccountSettingsSignedInPreview",
+    "captures": [
+      {
+        "preview": "AccountSettingsSignedInPreview",
+        "theme": "dark",
+        "path": "properties/reused/AccountSettingsPreviews-AccountSettingsSignedInPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17731",
+    "name": "S13 - E. 로그아웃 확인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17731.json",
+    "raw_nodes": 23,
+    "instances": 8,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17754",
+    "name": "S13 - F. 기수 인증 코드 (입력 전) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17754.json",
+    "raw_nodes": 15,
+    "instances": 6,
+    "candidate_preview": "BearerClaimEmptyPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimEmptyPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimEmptyPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17769",
+    "name": "S13 - G. 기수 인증 코드 (입력 중) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17769.json",
+    "raw_nodes": 15,
+    "instances": 6,
+    "candidate_preview": "BearerClaimTypingPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimTypingPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimTypingPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17784",
+    "name": "S13 - H. 기수 인증 코드 (틀림 · 2번 남음) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17784.json",
+    "raw_nodes": 16,
+    "instances": 7,
+    "candidate_preview": "BearerClaimInvalidPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimInvalidPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimInvalidPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "403:17800",
+    "name": "S13 - I. 기수 인증 코드 (잠김 · 10분) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "403_17800.json",
+    "raw_nodes": 16,
+    "instances": 7,
+    "candidate_preview": "BearerClaimLockedPreview",
+    "captures": [
+      {
+        "preview": "BearerClaimLockedPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerClaimPreviews-BearerClaimLockedPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "419:19174",
+    "name": "S01 - A4. 페스티벌 전환 시트",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "419_19174.json",
+    "raw_nodes": 41,
+    "instances": 26,
+    "candidate_preview": "LiveBoardSwitcherPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardSwitcherPreview",
+        "theme": "light",
+        "path": "resume/s01/LiveBoardSwitcherPreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "419:19242",
+    "name": "S01 - A4. 페스티벌 전환 시트 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "419_19242.json",
+    "raw_nodes": 41,
+    "instances": 26,
+    "candidate_preview": "LiveBoardSwitcherPreview",
+    "captures": [
+      {
+        "preview": "LiveBoardSwitcherPreview",
+        "theme": "dark",
+        "path": "resume/s01/LiveBoardSwitcherPreview-dark-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18662",
+    "name": "S06 - A. 기본 (전체 보기)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18662.json",
+    "raw_nodes": 30,
+    "instances": 28,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18693",
+    "name": "S06 - B. 존 선택 (깃발·크루 있음)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18693.json",
+    "raw_nodes": 34,
+    "instances": 30,
+    "candidate_preview": "ZoneMapSelectedPreview",
+    "captures": [
+      {
+        "preview": "ZoneMapSelectedPreview",
+        "theme": "light",
+        "path": "properties/reused/ZoneMapPreviews-ZoneMapSelectedPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18724",
+    "name": "S06 - C. 여럿 모인 존 (+3 탭)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18724.json",
+    "raw_nodes": 35,
+    "instances": 31,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18755",
+    "name": "S06 - D. 빈 존 선택",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18755.json",
+    "raw_nodes": 34,
+    "instances": 29,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18786",
+    "name": "S06 - E. 오래된 위치 (30분 넘음)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18786.json",
+    "raw_nodes": 33,
+    "instances": 28,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18817",
+    "name": "S06 - F. 팔로우·크루 없음",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18817.json",
+    "raw_nodes": 26,
+    "instances": 24,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18848",
+    "name": "S06 - G. 오프라인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18848.json",
+    "raw_nodes": 31,
+    "instances": 29,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18883",
+    "name": "S06 - H. 깃발 기능 꺼짐",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18883.json",
+    "raw_nodes": 23,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:18914",
+    "name": "S06 - J. 지도 바뀜 (팩 업데이트 필요)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_18914.json",
+    "raw_nodes": 31,
+    "instances": 29,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "424:19827",
+    "name": "S06 - I. 지도 이미지 없음 (존 목록)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "424_19827.json",
+    "raw_nodes": 35,
+    "instances": 14,
+    "candidate_preview": "ZoneMapListPreview",
+    "captures": [
+      {
+        "preview": "ZoneMapListPreview",
+        "theme": "light",
+        "path": "properties/reused/ZoneMapPreviews-ZoneMapListPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "430:20096",
+    "name": "S13 - J. 화면 모드",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "430_20096.json",
+    "raw_nodes": 18,
+    "instances": 6,
+    "candidate_preview": "AppearanceSettingsPreview",
+    "captures": [
+      {
+        "preview": "AppearanceSettingsPreview",
+        "theme": "light",
+        "path": "properties/reused/AppearanceSettingsPreviews-AppearanceSettingsPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "430:20160",
+    "name": "S13 - J. 화면 모드 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "430_20160.json",
+    "raw_nodes": 18,
+    "instances": 6,
+    "candidate_preview": "AppearanceSettingsPreview",
+    "captures": [
+      {
+        "preview": "AppearanceSettingsPreview",
+        "theme": "dark",
+        "path": "properties/reused/AppearanceSettingsPreviews-AppearanceSettingsPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20000",
+    "name": "S06 - A. 기본 (전체 보기) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20000.json",
+    "raw_nodes": 30,
+    "instances": 28,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20030",
+    "name": "S06 - B. 존 선택 (깃발·크루 있음) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20030.json",
+    "raw_nodes": 34,
+    "instances": 30,
+    "candidate_preview": "ZoneMapSelectedPreview",
+    "captures": [
+      {
+        "preview": "ZoneMapSelectedPreview",
+        "theme": "dark",
+        "path": "properties/reused/ZoneMapPreviews-ZoneMapSelectedPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20064",
+    "name": "S06 - C. 여럿 모인 존 (+3 탭) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20064.json",
+    "raw_nodes": 35,
+    "instances": 31,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20099",
+    "name": "S06 - D. 빈 존 선택 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20099.json",
+    "raw_nodes": 34,
+    "instances": 29,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20133",
+    "name": "S06 - E. 오래된 위치 (30분 넘음) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20133.json",
+    "raw_nodes": 33,
+    "instances": 28,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20166",
+    "name": "S06 - F. 팔로우·크루 없음 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20166.json",
+    "raw_nodes": 26,
+    "instances": 24,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20192",
+    "name": "S06 - G. 오프라인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20192.json",
+    "raw_nodes": 31,
+    "instances": 29,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20223",
+    "name": "S06 - H. 깃발 기능 꺼짐 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20223.json",
+    "raw_nodes": 23,
+    "instances": 21,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20246",
+    "name": "S06 - J. 지도 바뀜 (팩 업데이트 필요) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20246.json",
+    "raw_nodes": 31,
+    "instances": 29,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "449:20277",
+    "name": "S06 - I. 지도 이미지 없음 (존 목록) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "449_20277.json",
+    "raw_nodes": 35,
+    "instances": 14,
+    "candidate_preview": "ZoneMapListPreview",
+    "captures": [
+      {
+        "preview": "ZoneMapListPreview",
+        "theme": "dark",
+        "path": "properties/reused/ZoneMapPreviews-ZoneMapListPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:20853",
+    "name": "S07 - A. 기본 (크루장)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_20853.json",
+    "raw_nodes": 24,
+    "instances": 13,
+    "candidate_preview": "CrewPreview",
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:20964",
+    "name": "S07 - B. 크루 만들기 (이름 입력)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_20964.json",
+    "raw_nodes": 15,
+    "instances": 5,
+    "candidate_preview": "CrewCreateNamingPreview",
+    "captures": [
+      {
+        "preview": "CrewCreateNamingPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewCreateNamingPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:20996",
+    "name": "S07 - C. 혼자만 있음",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_20996.json",
+    "raw_nodes": 27,
+    "instances": 12,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:21065",
+    "name": "S07 - D. 60분 업데이트 없음",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_21065.json",
+    "raw_nodes": 24,
+    "instances": 13,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:21175",
+    "name": "S07 - E. \"모여!\" 존 고르기",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_21175.json",
+    "raw_nodes": 26,
+    "instances": 14,
+    "candidate_preview": "CrewGatherPreview",
+    "captures": [
+      {
+        "preview": "CrewGatherPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewGatherPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:21335",
+    "name": "S07 - F. 모여 요청 받음 (전체 길이)",
+    "size": {
+      "x": 393,
+      "y": 940
+    },
+    "properties": "457_21335.json",
+    "raw_nodes": 34,
+    "instances": 14,
+    "candidate_preview": "CrewGatherReceivedPreview",
+    "captures": [
+      {
+        "preview": "CrewGatherReceivedPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewGatherReceivedPreview-light.png"
+      },
+      {
+        "preview": "CrewGatherReceivedPreview",
+        "theme": "light",
+        "path": "resume/final/CrewGatherReceivedPreview-light-top.png"
+      },
+      {
+        "preview": "CrewGatherReceivedPreview",
+        "theme": "light",
+        "path": "resume/final/CrewGatherReceivedPreview-light-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:21455",
+    "name": "S07 - G. 크루장 메뉴 (시트)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_21455.json",
+    "raw_nodes": 37,
+    "instances": 19,
+    "candidate_preview": "CrewMenuPreview",
+    "captures": [
+      {
+        "preview": "CrewMenuPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewMenuPreview-light.png"
+      },
+      {
+        "preview": "CrewMenuPreview",
+        "theme": "light",
+        "path": "resume/final/CrewMenuPreview-light-top.png"
+      },
+      {
+        "preview": "CrewMenuPreview",
+        "theme": "light",
+        "path": "resume/final/CrewMenuPreview-light-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:21590",
+    "name": "S07 - H. \"모여!\" 10분 쿨다운",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_21590.json",
+    "raw_nodes": 25,
+    "instances": 14,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "457:21703",
+    "name": "S07 - I. 종료 후 읽기 전용",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "457_21703.json",
+    "raw_nodes": 16,
+    "instances": 8,
+    "candidate_preview": "CrewArchivedPreview",
+    "captures": [
+      {
+        "preview": "CrewArchivedPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewArchivedPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21490",
+    "name": "S07 - A. 기본 (크루장) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21490.json",
+    "raw_nodes": 24,
+    "instances": 13,
+    "candidate_preview": "CrewPreview",
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21514",
+    "name": "S07 - B. 크루 만들기 (이름 입력) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21514.json",
+    "raw_nodes": 15,
+    "instances": 5,
+    "candidate_preview": "CrewCreateNamingPreview",
+    "captures": [
+      {
+        "preview": "CrewCreateNamingPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewCreateNamingPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21529",
+    "name": "S07 - C. 혼자만 있음 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21529.json",
+    "raw_nodes": 27,
+    "instances": 12,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21556",
+    "name": "S07 - D. 60분 업데이트 없음 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21556.json",
+    "raw_nodes": 24,
+    "instances": 13,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21580",
+    "name": "S07 - E. \"모여!\" 존 고르기 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21580.json",
+    "raw_nodes": 26,
+    "instances": 14,
+    "candidate_preview": "CrewGatherPreview",
+    "captures": [
+      {
+        "preview": "CrewGatherPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewGatherPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21606",
+    "name": "S07 - F. 모여 요청 받음 (전체 길이) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 940
+    },
+    "properties": "459_21606.json",
+    "raw_nodes": 34,
+    "instances": 14,
+    "candidate_preview": "CrewGatherReceivedPreview",
+    "captures": [
+      {
+        "preview": "CrewGatherReceivedPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewGatherReceivedPreview-dark.png"
+      },
+      {
+        "preview": "CrewGatherReceivedPreview",
+        "theme": "dark",
+        "path": "resume/final/CrewGatherReceivedPreview-dark-end.png"
+      },
+      {
+        "preview": "CrewGatherReceivedPreview",
+        "theme": "dark",
+        "path": "resume/final/CrewGatherReceivedPreview-dark-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21640",
+    "name": "S07 - G. 크루장 메뉴 (시트) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21640.json",
+    "raw_nodes": 37,
+    "instances": 19,
+    "candidate_preview": "CrewMenuPreview",
+    "captures": [
+      {
+        "preview": "CrewMenuPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewMenuPreview-dark-recheck.png"
+      },
+      {
+        "preview": "CrewMenuPreview",
+        "theme": "dark",
+        "path": "resume/final/CrewMenuPreview-dark-top.png"
+      },
+      {
+        "preview": "CrewMenuPreview",
+        "theme": "dark",
+        "path": "resume/final/CrewMenuPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21677",
+    "name": "S07 - H. \"모여!\" 10분 쿨다운 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21677.json",
+    "raw_nodes": 25,
+    "instances": 14,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "459:21702",
+    "name": "S07 - I. 종료 후 읽기 전용 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "459_21702.json",
+    "raw_nodes": 16,
+    "instances": 8,
+    "candidate_preview": "CrewArchivedPreview",
+    "captures": [
+      {
+        "preview": "CrewArchivedPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewArchivedPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "461:22124",
+    "name": "S08 - A. 기본 (초대 링크로 진입)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "461_22124.json",
+    "raw_nodes": 28,
+    "instances": 9,
+    "candidate_preview": "CrewJoinPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewJoinPreview-light.png"
+      },
+      {
+        "preview": "CrewJoinPreview",
+        "theme": "light",
+        "path": "resume/final/CrewJoinPreview-light-end.png"
+      },
+      {
+        "preview": "CrewJoinPreview",
+        "theme": "light",
+        "path": "resume/final/CrewJoinPreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "461:22159",
+    "name": "S08 - B. 만료된 링크",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "461_22159.json",
+    "raw_nodes": 25,
+    "instances": 8,
+    "candidate_preview": "CrewJoinExpiredPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinExpiredPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewJoinExpiredPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "461:22192",
+    "name": "S08 - C. 정원 초과 (12명)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "461_22192.json",
+    "raw_nodes": 25,
+    "instances": 8,
+    "candidate_preview": "CrewJoinFullPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinFullPreview",
+        "theme": "light",
+        "path": "properties/reused/CrewPreviews-CrewJoinFullPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "461:22225",
+    "name": "S08 - D. 이미 다른 크루에 있음",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "461_22225.json",
+    "raw_nodes": 30,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "461:22270",
+    "name": "S08 - E. 로그인 필요",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "461_22270.json",
+    "raw_nodes": 30,
+    "instances": 10,
+    "candidate_preview": "CrewJoinGuestPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinGuestPreview",
+        "theme": "light",
+        "path": "properties/captures/CrewJoinGuestPreview-light-end.png"
+      },
+      {
+        "preview": "CrewJoinGuestPreview",
+        "theme": "light",
+        "path": "properties/captures/CrewJoinGuestPreview-light-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "462:22209",
+    "name": "S08 - A. 기본 (초대 링크로 진입) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "462_22209.json",
+    "raw_nodes": 28,
+    "instances": 9,
+    "candidate_preview": "CrewJoinPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewJoinPreview-dark.png"
+      },
+      {
+        "preview": "CrewJoinPreview",
+        "theme": "dark",
+        "path": "resume/final/CrewJoinPreview-dark-end.png"
+      },
+      {
+        "preview": "CrewJoinPreview",
+        "theme": "dark",
+        "path": "resume/final/CrewJoinPreview-dark-top.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "462:22237",
+    "name": "S08 - B. 만료된 링크 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "462_22237.json",
+    "raw_nodes": 25,
+    "instances": 8,
+    "candidate_preview": "CrewJoinExpiredPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinExpiredPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewJoinExpiredPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "462:22262",
+    "name": "S08 - C. 정원 초과 (12명) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "462_22262.json",
+    "raw_nodes": 25,
+    "instances": 8,
+    "candidate_preview": "CrewJoinFullPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinFullPreview",
+        "theme": "dark",
+        "path": "properties/reused/CrewPreviews-CrewJoinFullPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "462:22287",
+    "name": "S08 - D. 이미 다른 크루에 있음 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "462_22287.json",
+    "raw_nodes": 30,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "462:22317",
+    "name": "S08 - E. 로그인 필요 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "462_22317.json",
+    "raw_nodes": 30,
+    "instances": 10,
+    "candidate_preview": "CrewJoinGuestPreview",
+    "captures": [
+      {
+        "preview": "CrewJoinGuestPreview",
+        "theme": "dark",
+        "path": "properties/captures/CrewJoinGuestPreview-dark-top.png"
+      },
+      {
+        "preview": "CrewJoinGuestPreview",
+        "theme": "dark",
+        "path": "properties/captures/CrewJoinGuestPreview-dark-end.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "471:22303",
+    "name": "Pack - G. 가는 길 · 지도 앱 없음 (S11)",
+    "size": {
+      "x": 393,
+      "y": 1096
+    },
+    "properties": "471_22303.json",
+    "raw_nodes": 12,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "471:22378",
+    "name": "Pack - H. 준비물 · 전부 체크함 (S12)",
+    "size": {
+      "x": 393,
+      "y": 963
+    },
+    "properties": "471_22378.json",
+    "raw_nodes": 29,
+    "instances": 22,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "471:22516",
+    "name": "Pack - G. 가는 길 · 지도 앱 없음 (S11) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1096
+    },
+    "properties": "471_22516.json",
+    "raw_nodes": 12,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "471:22528",
+    "name": "Pack - H. 준비물 · 전부 체크함 (S12) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 963
+    },
+    "properties": "471_22528.json",
+    "raw_nodes": 29,
+    "instances": 22,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "474:22617",
+    "name": "More 마이 - B. 로그아웃 (팩 2개)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "474_22617.json",
+    "raw_nodes": 22,
+    "instances": 9,
+    "candidate_preview": "ProfileGuestLoadedPreview",
+    "captures": [
+      {
+        "preview": "ProfileGuestLoadedPreview",
+        "theme": "light",
+        "path": "properties/reused/ProfilePreviews-ProfileGuestLoadedPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "474:22754",
+    "name": "More 마이 - C. 받은 팩 없음 (로그인)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "474_22754.json",
+    "raw_nodes": 23,
+    "instances": 8,
+    "candidate_preview": "ProfileSignedInEmptyPreview",
+    "captures": [
+      {
+        "preview": "ProfileSignedInEmptyPreview",
+        "theme": "light",
+        "path": "properties/reused/ProfilePreviews-ProfileSignedInEmptyPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "474:22824",
+    "name": "More 마이 - B. 로그아웃 (팩 2개) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "474_22824.json",
+    "raw_nodes": 22,
+    "instances": 9,
+    "candidate_preview": "ProfileGuestLoadedPreview",
+    "captures": [
+      {
+        "preview": "ProfileGuestLoadedPreview",
+        "theme": "dark",
+        "path": "properties/reused/ProfilePreviews-ProfileGuestLoadedPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "474:22873",
+    "name": "More 마이 - C. 받은 팩 없음 (로그인) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "474_22873.json",
+    "raw_nodes": 23,
+    "instances": 8,
+    "candidate_preview": "ProfileSignedInEmptyPreview",
+    "captures": [
+      {
+        "preview": "ProfileSignedInEmptyPreview",
+        "theme": "dark",
+        "path": "properties/reused/ProfilePreviews-ProfileSignedInEmptyPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "601:23327",
+    "name": "S14 - A. 로그인 (첫 진입) · 케이스 1",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "601_23327.json",
+    "raw_nodes": 26,
+    "instances": 5,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "601:23399",
+    "name": "S14 - B. 가입 정보 · 케이스 1",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "601_23399.json",
+    "raw_nodes": 17,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "601:23458",
+    "name": "S14 - C. 기수 여부 · 케이스 1",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "601_23458.json",
+    "raw_nodes": 26,
+    "instances": 8,
+    "candidate_preview": "BearerRoleChoicePreview",
+    "captures": [
+      {
+        "preview": "BearerRoleChoicePreview",
+        "theme": "light",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRoleChoicePreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "601:23561",
+    "name": "S14 - A. 로그인 (첫 진입) · 케이스 1 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "601_23561.json",
+    "raw_nodes": 26,
+    "instances": 5,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "601:23603",
+    "name": "S14 - B. 가입 정보 · 케이스 1 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "601_23603.json",
+    "raw_nodes": 17,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "601:23662",
+    "name": "S14 - C. 기수 여부 · 케이스 1 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "601_23662.json",
+    "raw_nodes": 26,
+    "instances": 8,
+    "candidate_preview": "BearerRoleChoicePreview",
+    "captures": [
+      {
+        "preview": "BearerRoleChoicePreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRoleChoicePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "604:23566",
+    "name": "S14 - D1. 깃발 프로필 등록 · 케이스 1 바로 로그인",
+    "size": {
+      "x": 393,
+      "y": 1621
+    },
+    "properties": "604_23566.json",
+    "raw_nodes": 48,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "604:23684",
+    "name": "S14 - D1. 깃발 프로필 등록 · 케이스 1 바로 로그인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1621
+    },
+    "properties": "604_23684.json",
+    "raw_nodes": 48,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "618:23664",
+    "name": "S13 - 0. 설정 홈 (로그인)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "618_23664.json",
+    "raw_nodes": 36,
+    "instances": 11,
+    "candidate_preview": "SettingsHomeSignedInPreview",
+    "captures": [
+      {
+        "preview": "SettingsHomeSignedInPreview",
+        "theme": "light",
+        "path": "properties/reused/SettingsHomePreviews-SettingsHomeSignedInPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "618:23810",
+    "name": "S13 - 0. 설정 홈 (로그인) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "618_23810.json",
+    "raw_nodes": 36,
+    "instances": 11,
+    "candidate_preview": "SettingsHomeSignedInPreview",
+    "captures": [
+      {
+        "preview": "SettingsHomeSignedInPreview",
+        "theme": "dark",
+        "path": "properties/reused/SettingsHomePreviews-SettingsHomeSignedInPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "618:23956",
+    "name": "More 마이 - D. 기수 (내 깃발 · 팩 2개)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "618_23956.json",
+    "raw_nodes": 34,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "618:24044",
+    "name": "More 마이 - D. 기수 (내 깃발 · 팩 2개) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "618_24044.json",
+    "raw_nodes": 34,
+    "instances": 10,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:23769",
+    "name": "S14 - E1. 저장 완료 + 팩 받기 · 케이스 1",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_23769.json",
+    "raw_nodes": 12,
+    "instances": 6,
+    "candidate_preview": "BearerRegisterDoneWithPackPreview",
+    "captures": [
+      {
+        "preview": "BearerRegisterDoneWithPackPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRegisterDoneWithPackPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:23815",
+    "name": "S14 - L2. 로그인 시트 · 케이스 2 나중에 로그인",
+    "size": {
+      "x": 393,
+      "y": 951
+    },
+    "properties": "622_23815.json",
+    "raw_nodes": 41,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:23856",
+    "name": "S14 - B2. 가입 정보 · 케이스 2",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_23856.json",
+    "raw_nodes": 17,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:23873",
+    "name": "S14 - C2. 기수 여부 · 케이스 2",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_23873.json",
+    "raw_nodes": 26,
+    "instances": 8,
+    "candidate_preview": "BearerRoleChoicePreview",
+    "captures": [
+      {
+        "preview": "BearerRoleChoicePreview",
+        "theme": "light",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRoleChoicePreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:23899",
+    "name": "S14 - D2. 깃발 프로필 등록 · 케이스 2 나중에 로그인",
+    "size": {
+      "x": 393,
+      "y": 1703
+    },
+    "properties": "622_23899.json",
+    "raw_nodes": 51,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:23947",
+    "name": "S14 - E2. 저장 완료 · 케이스 2",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_23947.json",
+    "raw_nodes": 12,
+    "instances": 6,
+    "candidate_preview": "BearerRegisterDoneWithoutPackPreview",
+    "captures": [
+      {
+        "preview": "BearerRegisterDoneWithoutPackPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRegisterDoneWithoutPackPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:24044",
+    "name": "S14 - E1. 저장 완료 + 팩 받기 · 케이스 1 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_24044.json",
+    "raw_nodes": 12,
+    "instances": 6,
+    "candidate_preview": "BearerRegisterDoneWithPackPreview",
+    "captures": [
+      {
+        "preview": "BearerRegisterDoneWithPackPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRegisterDoneWithPackPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:24090",
+    "name": "S14 - L2. 로그인 시트 · 케이스 2 나중에 로그인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 951
+    },
+    "properties": "622_24090.json",
+    "raw_nodes": 41,
+    "instances": 20,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:24131",
+    "name": "S14 - B2. 가입 정보 · 케이스 2 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_24131.json",
+    "raw_nodes": 17,
+    "instances": 9,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:24148",
+    "name": "S14 - C2. 기수 여부 · 케이스 2 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_24148.json",
+    "raw_nodes": 26,
+    "instances": 8,
+    "candidate_preview": "BearerRoleChoicePreview",
+    "captures": [
+      {
+        "preview": "BearerRoleChoicePreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRoleChoicePreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:24174",
+    "name": "S14 - D2. 깃발 프로필 등록 · 케이스 2 나중에 로그인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1703
+    },
+    "properties": "622_24174.json",
+    "raw_nodes": 51,
+    "instances": 27,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "622:24222",
+    "name": "S14 - E2. 저장 완료 · 케이스 2 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "622_24222.json",
+    "raw_nodes": 12,
+    "instances": 6,
+    "candidate_preview": "BearerRegisterDoneWithoutPackPreview",
+    "captures": [
+      {
+        "preview": "BearerRegisterDoneWithoutPackPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerRegisterPreviews-BearerRegisterDoneWithoutPackPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "638:24510",
+    "name": "S13 - 0B. 설정 홈 · 로그아웃",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "638_24510.json",
+    "raw_nodes": 31,
+    "instances": 10,
+    "candidate_preview": "SettingsHomeGuestPreview",
+    "captures": [
+      {
+        "preview": "SettingsHomeGuestPreview",
+        "theme": "light",
+        "path": "properties/reused/SettingsHomePreviews-SettingsHomeGuestPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "638:24564",
+    "name": "S13 - 0B. 설정 홈 · 로그아웃 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "638_24564.json",
+    "raw_nodes": 31,
+    "instances": 10,
+    "candidate_preview": "SettingsHomeGuestPreview",
+    "captures": [
+      {
+        "preview": "SettingsHomeGuestPreview",
+        "theme": "dark",
+        "path": "properties/reused/SettingsHomePreviews-SettingsHomeGuestPreview-dark-recheck.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "638:24747",
+    "name": "More 마이 - E. 기수 모드 끄기 확인",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "638_24747.json",
+    "raw_nodes": 36,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "638:24794",
+    "name": "More 마이 - E. 기수 모드 끄기 확인 (Dark)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "638_24794.json",
+    "raw_nodes": 36,
+    "instances": 11,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "645:24720",
+    "name": "S10 - F. 프로필 수정 (마이에서)",
+    "size": {
+      "x": 393,
+      "y": 1427
+    },
+    "properties": "645_24720.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": "BearerProfileEditPreview",
+    "captures": [
+      {
+        "preview": "BearerProfileEditPreview",
+        "theme": "light",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileEditPreview-light.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "645:24849",
+    "name": "S10 - F. 프로필 수정 (마이에서) (Dark)",
+    "size": {
+      "x": 393,
+      "y": 1427
+    },
+    "properties": "645_24849.json",
+    "raw_nodes": 50,
+    "instances": 27,
+    "candidate_preview": "BearerProfileEditPreview",
+    "captures": [
+      {
+        "preview": "BearerProfileEditPreview",
+        "theme": "dark",
+        "path": "properties/reused/BearerProfilePreviews-BearerProfileEditPreview-dark.png"
+      }
+    ],
+    "status": "캡처 후보 있음 · 속성/픽셀 완전대조 미완료",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "664:24858",
+    "name": "Lock Widget - A. 밝은 단색",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "664_24858.json",
+    "raw_nodes": 30,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "664:24905",
+    "name": "Lock Widget - B. 밝은 사진 · 파스텔",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "664_24905.json",
+    "raw_nodes": 30,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "664:24952",
+    "name": "Lock Widget - C. 밝고 어두운 경계 · 긴 이름",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "664_24952.json",
+    "raw_nodes": 37,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "664:25007",
+    "name": "Lock Widget - D. 어두운 기본",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "664_25007.json",
+    "raw_nodes": 30,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  },
+  {
+    "id": "664:25054",
+    "name": "Lock Widget - E. 사용자 틴트 (핑크)",
+    "size": {
+      "x": 393,
+      "y": 852
+    },
+    "properties": "664_25054.json",
+    "raw_nodes": 30,
+    "instances": 4,
+    "candidate_preview": null,
+    "captures": [],
+    "status": "동일 상태 실행 증거 없음",
+    "property_extraction": "완료",
+    "pixel_parity": "미검증"
+  }
+]

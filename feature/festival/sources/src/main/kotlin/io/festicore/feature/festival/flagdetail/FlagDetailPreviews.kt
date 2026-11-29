@@ -89,3 +89,49 @@ private fun FlagDetailNotFoundPreview() {
 private fun FlagDetailRetryPreview() {
     FlagDetailContent(state = previewState(FlagDetailContent.Failed(FlagDetailFailure.Unavailable)))
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailFollowingPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail.copy(isFollowing = true))).copy(pinOverride = true))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailStalePreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail.copy(statusUpdatedAt = PreviewNow.minusSeconds(1920)))))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailPrivatePreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail.copy(isPlanVisible = false))))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailReportPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail)).copy(reportSheet = FlagReportSheetState()))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailRestingPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail.copy(status = FestivalFlagDetail.Status.Resting))))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailEndedPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail.copy(status = FestivalFlagDetail.Status.Ended))))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagDetailFollowToastPreview() {
+    FlagDetailContent(
+        state = previewState(
+            FlagDetailContent.Loaded(PreviewDetail.copy(isFollowing = true)),
+        ).copy(toast = FlagDetailToast.Followed(PreviewDetail.name)),
+    )
+}

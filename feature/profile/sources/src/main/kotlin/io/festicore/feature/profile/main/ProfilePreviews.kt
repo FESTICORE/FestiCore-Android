@@ -46,3 +46,34 @@ private fun ProfileFailedWithMessagePreview() {
         ProfileContent(state = ProfileState(account = AccountState(message = "미리보기 계정 문구"), packLoad = ProfilePackLoad.Failed))
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ProfileSignedInPacksPreview() {
+    ProfileContent(
+        state = ProfileState(account = AccountState(hasSession = true), packs = PreviewPacks.take(2), packLoad = ProfilePackLoad.Loaded),
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ProfileBearerPacksPreview() {
+    ProfileContent(
+        state = ProfileState(
+            account = AccountState(hasSession = true),
+            packs = PreviewPacks.take(2),
+            packLoad = ProfilePackLoad.Loaded,
+            bearerFlagsLoaded = true,
+            bearerFlags = listOf(
+                io.festicore.domain.bearer.entity.BearerOwnedFlag(
+                    "preview_a",
+                    true,
+                    null,
+                    io.festicore.domain.bearer.entity.BearerFlagProfile(id = "preview", name = "호락호락"),
+                    io.festicore.domain.bearer.entity.BearerFlagLifecycle.Active,
+                    false,
+                ),
+            ),
+        ),
+    )
+}
