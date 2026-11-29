@@ -181,3 +181,29 @@ private fun NotificationGroup(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun NotificationEnabledPreview() {
+    NotificationSettingsContent(
+        state = NotificationSettingsState(
+            values = NotificationSetting.entries.associateWith {
+                true
+            },
+        ),
+        notificationsEnabled = true,
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun NotificationDisabledPreview() {
+    NotificationSettingsContent(
+        state = NotificationSettingsState(
+            values = NotificationSetting.entries.associateWith {
+                true
+            },
+        ),
+        notificationsEnabled = false,
+    )
+}

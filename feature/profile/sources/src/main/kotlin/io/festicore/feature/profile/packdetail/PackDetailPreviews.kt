@@ -96,3 +96,50 @@ private fun PrepChecklistPreview() {
         onLater = {},
     )
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun PackChecklistEditingPreview() {
+    PackDetailContent(state = previewLoaded.copy(tab = PackDetailTab.Checklist, isEditingChecklist = true, newItemText = "보조 배터리"))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun PackChecklistAllCheckedPreview() {
+    PackDetailContent(
+        state = previewLoaded.copy(tab = PackDetailTab.Checklist, checklist = FestivalChecklist(checkedIds = setOf("ticket", "earplug"))),
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun PackNoMapAppPreview() {
+    PackDetailContent(state = previewLoaded.copy(installedMapApps = emptySet()))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun PackManageCurrentPreview() {
+    PackDetailContent(
+        state = previewLoaded.copy(
+            tab = PackDetailTab.Manage,
+            detail = previewDetail.copy(pack = previewDetail.pack.copy(latestPackVersion = 12)),
+            changes = null,
+        ),
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun PackDeleteConfirmationPreview() {
+    PackDetailContent(state = previewLoaded.copy(tab = PackDetailTab.Manage))
+    io.festicore.ui.designkit.component.popup.FCDialog(
+        item = io.festicore.ui.designkit.component.popup.FCDialogItem(
+            title = "${previewLoaded.title} 팩을 삭제할까요?",
+            message = "시간표·가는 길·준비물을 오프라인으로 볼 수 없게 돼요. 내 일정과 체크한 준비물은 남아 있어요.",
+            confirmTitle = "삭제",
+            onConfirm = {},
+        ),
+        onDismiss = {},
+    )
+}

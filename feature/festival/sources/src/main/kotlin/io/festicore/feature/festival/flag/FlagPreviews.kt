@@ -105,3 +105,33 @@ private fun PrepFlagsPreview() {
         onLater = {},
     )
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagSlamPreview() {
+    FlagContent(
+        FlagState(
+            festivalId = "preview",
+            snapshot = PreviewSnapshot,
+            viewState = FlagViewState.Loaded,
+            directory = PreviewDirectory.copy(tag = FlagTag.Slam),
+        ),
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun FlagEndedPreview() {
+    FlagContent(
+        FlagState(
+            festivalId = "preview",
+            snapshot = PreviewSnapshot.copy(
+                directoryFlags = PreviewSnapshot.directoryFlags.map {
+                    it.copy(status = "ended")
+                },
+            ),
+            viewState = FlagViewState.Loaded,
+            directory = PreviewDirectory,
+        ),
+    )
+}

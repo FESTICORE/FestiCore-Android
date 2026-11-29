@@ -245,3 +245,35 @@ private fun LoginSheetContentPreview() {
         onCloseTapped = {},
     )
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LoginCrewAuditPreview() {
+    io.festicore.ui.designkit.component.modal.FCSheet(item = LoginContext.Crew, onDismissRequest = {}) { item ->
+        LoginSheetContent(context = item, state = LaunchLoginState(), onSignInTapped = {}, onCloseTapped = {})
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LoginFollowAuditPreview() {
+    io.festicore.ui.designkit.component.modal.FCSheet(item = LoginContext.Follow, onDismissRequest = {}) { item ->
+        LoginSheetContent(context = item, state = LaunchLoginState(), onSignInTapped = {}, onCloseTapped = {})
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LoginJoinAuditPreview() {
+    io.festicore.ui.designkit.component.modal.FCSheet(item = LoginContext.CrewJoin("락린이들"), onDismissRequest = {}) { item ->
+        LoginSheetContent(context = item, state = LaunchLoginState(), onSignInTapped = {}, onCloseTapped = {})
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LoginLaterAuditPreview() {
+    io.festicore.ui.designkit.component.modal.FCSheet(item = LoginContext.Profile, onDismissRequest = {}) { item ->
+        LoginSheetContent(context = item, state = LaunchLoginState(), onSignInTapped = {}, onCloseTapped = {})
+    }
+}

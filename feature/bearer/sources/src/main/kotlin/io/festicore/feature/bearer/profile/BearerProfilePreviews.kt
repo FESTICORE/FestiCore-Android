@@ -81,3 +81,15 @@ private fun BearerProfileEditPreview() {
         )
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerProfileUploadingPreview() {
+    BearerProfileContent(state = previewState().copy(name = "호락호락", photoUpload = BearerPhotoUpload.Uploading(byteArrayOf(), 0.4)))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerProfileValidPreview() {
+    BearerProfileContent(state = previewState().copy(name = "호락호락", tags = listOf(BearerFlagTag.Slam), homeZoneId = "zone_a"))
+}

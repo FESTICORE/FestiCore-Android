@@ -194,3 +194,67 @@ private fun LiveBoardBearerPreview() {
         deviceNow = Instant.parse("2026-10-20T06:31:00Z"),
     )
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LiveBoardHomecomingPreview() {
+    val now = Instant.parse("2026-10-20T13:15:00Z")
+    LiveBoardContent(
+        state = PreviewState.copy(
+            hasSession = true,
+            clockAnchorAt = now,
+            snapshot = PreviewState.snapshot?.copy(serverAt = now),
+            selectedPack = PreviewPack.copy(
+                directions = FestivalPackDocument.Directions(
+                    lastShuttleAt = "22:40",
+                    lastTrainAt = "23:30",
+                    transitStationName = "킨텍스역",
+                    transitWalkMinutes = 15,
+                ),
+            ),
+        ),
+        deviceNow = now,
+    )
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun LiveBoardNotificationPreview() {
+    LiveBoardContent(
+        state = PreviewState.copy(
+            hasSession = true,
+            notificationUnreadCount = 3,
+            notificationBanner = io.festicore.domain.usernotification.entity.UserNotificationItem(
+                "preview",
+                "crew_gather",
+                "preview",
+                "모여!",
+                "민지가 메인 무대에서 기다려요",
+                Instant.parse("2026-10-20T06:30:00Z"),
+                null,
+                null,
+            ),
+        ),
+        deviceNow = Instant.parse("2026-10-20T06:31:00Z"),
+    )
+}
+
+@Preview
+@Composable
+private fun LiveBoardPopulatedPreview() {
+    val now = Instant.parse("2026-10-20T06:31:00Z")
+    LiveBoardContent(
+        state = PreviewState.copy(
+            hasSession = true,
+            snapshot = requireNotNull(PreviewState.snapshot).copy(
+                followedFlags = requireNotNull(PreviewState.snapshot).activeFlags,
+                crew = FestivalLiveBoardSnapshot.Crew(
+                    id = "preview_crew",
+                    name = "락린이들",
+                    members = listOf(FestivalLiveBoardSnapshot.Crew.Member("preview_me", "민지", "watching", null, now)),
+                ),
+            ),
+        ),
+        deviceNow = now,
+    )
+}

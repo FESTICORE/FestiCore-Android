@@ -227,3 +227,23 @@ private fun ConsentBox(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun SignUpReadyPreview() {
+    SignUpContent(
+        state = SignUpState(
+            currentTermsVersion = "preview",
+            nickname = "민지",
+            acceptedServiceTerms = true,
+            acceptedPrivacyTerms = true,
+            acceptedLocationTerms = true,
+            termsDraftVersion = "preview",
+        ),
+        onNicknameChanged = {
+        }, onServiceTermsChanged = {
+        }, onPrivacyTermsChanged = {
+        }, onLocationTermsChanged = {
+        }, onAllConsentToggled = {}, onLegalDocumentTapped = {}, onSubmitTapped = {}, onCloseTapped = {},
+    )
+}

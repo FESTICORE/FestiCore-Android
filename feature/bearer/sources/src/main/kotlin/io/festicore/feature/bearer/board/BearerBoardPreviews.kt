@@ -115,3 +115,21 @@ private fun BearerZonePickerEmptyPreview() {
 private fun BearerActivityPickerPreview() {
     FestiCoreTheme { FestiCoreDarkMode { BearerActivityPicker(selected = BearerActivity.Slam) } }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerBoardRestingPreview() {
+    BearerBoardContent(state = previewState(BearerFlagLifecycle.Resting, activity = null))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerBoardEndedPreview() {
+    BearerBoardContent(state = previewState(BearerFlagLifecycle.Ended, activity = null))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun BearerBoardEndConfirmPreview() {
+    BearerBoardContent(state = previewState(BearerFlagLifecycle.Active).copy(destination = BearerBoardDestination.EndConfirm))
+}

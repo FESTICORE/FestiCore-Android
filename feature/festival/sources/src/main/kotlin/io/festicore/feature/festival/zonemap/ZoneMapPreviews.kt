@@ -114,3 +114,45 @@ private fun ZoneMapMissingPreview() {
         ZoneMapContent(state = ZoneMapState(festivalId = "preview", viewerUserId = null, map = ZoneMapLoad.Missing), now = PreviewNow)
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapCrowdedPreview() {
+    ZoneMapContent(state = PreviewState.copy(selectedZoneId = "zon_d"), now = PreviewNow)
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapEmptyZonePreview() {
+    ZoneMapContent(state = PreviewState.copy(selectedZoneId = "zon_e"), now = PreviewNow)
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapStalePreview() {
+    ZoneMapContent(state = PreviewState.copy(selectedZoneId = "zon_a"), now = PreviewNow.plusSeconds(2400))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapNoFollowsPreview() {
+    ZoneMapContent(state = PreviewState.copy(snapshot = PreviewSnapshot.copy(followedFlags = emptyList(), crew = null)), now = PreviewNow)
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapOfflinePreview() {
+    ZoneMapContent(state = PreviewState.copy(isOffline = true), now = PreviewNow)
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapFlagsDisabledPreview() {
+    ZoneMapContent(state = PreviewState.copy(map = ZoneMapLoad.Loaded(PreviewMap.copy(flagsEnabled = false))), now = PreviewNow)
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun ZoneMapChangedPreview() {
+    ZoneMapContent(state = PreviewState.copy(isMapChanged = true), now = PreviewNow)
+}

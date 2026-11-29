@@ -128,3 +128,16 @@ fun HomeWidgetSettingsContent(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview
+@Composable
+private fun HomeWidgetInstalledPreview() {
+    HomeWidgetSettingsContent(
+        state = HomeWidgetSettingsState(
+            status = HomeWidgetStatus(isPinSupported = true, isInstalled = true),
+        ),
+        onBackTapped = {
+        },
+        onAddTapped = {},
+    )
+}

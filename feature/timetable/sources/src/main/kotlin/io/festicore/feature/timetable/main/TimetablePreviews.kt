@@ -158,3 +158,44 @@ private fun SchedulePickEmptyPreview() = SchedulePickContent(
     onSkipTapped = {},
     onLaterTapped = {},
 )
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun TimetableMinePreview() {
+    Preview(PreviewState.copy(showsMineOnly = true))
+}
+
+@androidx.compose.ui.tooling.preview.Preview
+@androidx.compose.runtime.Composable
+private fun TimetableThreeStagesPreview() {
+    Preview(
+        PreviewState.copy(
+            days = PreviewDays.map {
+                it.copy(
+                    stages = PreviewStages + TimetableStage("third", "세 번째 무대"),
+                    sets =
+                        it.sets + TimetableSet("third-set", "아티스트", "third", 900, 960),
+                )
+            },
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun TimetableBasicPreview() {
+    Preview(
+        PreviewState.copy(
+            days = PreviewDays.map { day -> day.copy(sets = day.sets.map { it.copy(previousStart = null) }) },
+            shouldShowOverlapWarning = false,
+            overlaps = emptyList(),
+            overlappingSetIds = emptySet(),
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun TimetableChangedPreview() {
+    Preview(PreviewState.copy(shouldShowOverlapWarning = false, overlaps = emptyList(), overlappingSetIds = emptySet()))
+}
