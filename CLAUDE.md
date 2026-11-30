@@ -1,6 +1,6 @@
 # FestiCore Android
 
-페스티벌 앱 FestiCore의 Android 저장소. 앱 ID `io.festiCore.co`(stage는 `.stage` 접미사). iOS 앱(`FESTICORE/FestiCore-iOS`)과 같은 기능을 Android로 옮긴다. Apple 로그인은 옮기지 않는다.
+페스티벌 앱 FestiCore의 Android 저장소. 앱 ID `io.festicore.co`(stage는 `.stage` 접미사). iOS 앱(`FESTICORE/FestiCore-iOS`)과 같은 기능을 Android로 옮긴다. Apple 로그인은 옮기지 않는다.
 
 이 파일은 색인이다. 세부 규칙은 아래 문서에 있고, 작업에 해당하는 문서만 읽는다. 문서의 예시보다 실제 Gradle 설정과 소스가 우선한다.
 

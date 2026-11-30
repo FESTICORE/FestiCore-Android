@@ -4,7 +4,7 @@
 
 ## 앱
 
-- 앱 ID: `io.festiCore.co`(prod), `io.festiCore.co.stage`(stage). 기존 develop 값을 유지하며 Firebase Android 등록과의 일치는 별도로 확인한다.
+- 앱 ID: `io.festicore.co`(prod), `io.festicore.co.stage`(stage). 각 환경의 Firebase Android client는 해당 앱 ID와 일치해야 한다.
 - `stage` · `prod` product flavor 두 개만 둔다. iOS `Config/` Stage · Prod와 대응한다.
 
 ## 모듈 배치

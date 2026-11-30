@@ -39,7 +39,7 @@ class GoogleRoutesClientTest {
     )
 
     private fun routes(http: HttpClient, key: String = "test-key") = GoogleRoutesClient(http, key) {
-        GoogleRoutesClient.AppIdentity("io.festiCore.co.stage", "0873D391E987982FBBD30873D391E987982FBBD3")
+        GoogleRoutesClient.AppIdentity("io.festicore.co.stage", "0873D391E987982FBBD30873D391E987982FBBD3")
     }
 
     @Test
@@ -62,7 +62,7 @@ class GoogleRoutesClientTest {
         assertEquals("POST", request.method.value)
         assertEquals("test-key", request.headers["X-Goog-Api-Key"])
         assertEquals("routes.duration,routes.distanceMeters", request.headers["X-Goog-FieldMask"])
-        assertEquals("io.festiCore.co.stage", request.headers["X-Android-Package"])
+        assertEquals("io.festicore.co.stage", request.headers["X-Android-Package"])
         assertEquals("0873D391E987982FBBD30873D391E987982FBBD3", request.headers["X-Android-Cert"])
         assertEquals(
             """{"origin":{"location":{"latLng":{"latitude":37.39,"longitude":127.12}}},""" +
