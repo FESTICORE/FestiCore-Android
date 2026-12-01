@@ -98,6 +98,19 @@ class FlagViewModelTest {
     }
 
     @Test
+    fun blockingImmediatelyRemovesFlagAndIgnoresOlderResponses() = runTest {
+        val before = snapshot("festival", followed = listOf("flag", "another"))
+        val after = before.copy(activeFlags = emptyList(), followedFlags = listOf(FlagFixtures.flag("another")))
+        viewModel().test(this, initialState = FlagFixtures.loadedState(before)) {
+            containerHost.onFlagsBlocked(setOf("flag"), "호락호락")
+            expectState { copy(generation = 1, snapshot = after, directory = directory.copy(toast = "호락호락 깃발을 차단했어요")) }
+            containerHost.onLoaded("festival", 0, before).join()
+            assertEquals(after, containerHost.container.stateFlow.value.snapshot)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
     fun invalidResponseKeepsExistingFlagsForRecoveryDisplay() = runTest {
         val cached = snapshot("festival")
         val liveBoard = FakeLiveBoardUseCase(liveBoard = { throw FestivalLiveBoardError.InvalidResponse() })

@@ -62,16 +62,27 @@ fun FCCrewRow(
                 horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText(
-                    text = name,
-                    modifier = Modifier.weight(1f, fill = false),
-                    style = FestiCoreTextStyle.baseCalloutBold.textStyle.copy(color = primaryColor),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (isMe) {
-                    FCTag("나")
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = name,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = FestiCoreTextStyle.baseCalloutBold.textStyle.copy(color = primaryColor),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (isMe) FCTag("나")
                 }
+                BasicText(
+                    text = time,
+                    style = FestiCoreTextStyle.baseCaption1Regular.textStyleWithoutLineBox.copy(
+                        color = FestiCoreSemanticColor.labelAssistive.color,
+                    ),
+                    maxLines = 1,
+                )
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
@@ -88,13 +99,5 @@ fun FCCrewRow(
                 )
             }
         }
-        BasicText(
-            text = time,
-            style =
-                FestiCoreTextStyle.baseCaption1Regular.textStyleWithoutLineBox.copy(
-                    color = if (isStale) FestiCoreSemanticColor.labelDisable.color else FestiCoreSemanticColor.labelAssistive.color,
-                ),
-            maxLines = 1,
-        )
     }
 }

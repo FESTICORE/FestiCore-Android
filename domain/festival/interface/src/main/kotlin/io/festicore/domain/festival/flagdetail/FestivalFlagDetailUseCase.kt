@@ -17,6 +17,8 @@ interface FestivalFlagDetailUseCase {
     /** 실패는 [FestivalFlagReportError]. */
     suspend fun report(flagId: String, reason: FestivalFlagReportReason)
 
+    suspend fun block(flagId: String): Set<String>
+
     /** 실패는 [FestivalFlagPinError]. */
     suspend fun setPinnedFlag(flagId: String?): String?
 }

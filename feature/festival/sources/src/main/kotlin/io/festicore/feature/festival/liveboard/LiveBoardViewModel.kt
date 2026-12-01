@@ -113,7 +113,14 @@ class LiveBoardViewModel(
     fun onAppear() = intent {
         analyticsUseCase.track(AnalyticsEvent.ScreenView(screen = AnalyticsScreen.LiveBoard))
         val hidden = guideHidden(state.festivalId)
-        reduce { state.copy(isVisible = true, isFollowedFlagGuideHidden = hidden) }
+        val blocked = liveBoardUseCase.knownBlockedFlagIds()
+        reduce {
+            state.copy(
+                isVisible = true,
+                isFollowedFlagGuideHidden = hidden,
+                snapshot = state.snapshot?.hidingBlockedFlags(blocked),
+            )
+        }
         if (!state.hasStarted) {
             reduce { state.copy(hasStarted = true) }
             start()

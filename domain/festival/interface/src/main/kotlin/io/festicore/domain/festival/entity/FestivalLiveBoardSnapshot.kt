@@ -17,6 +17,17 @@ data class FestivalLiveBoardSnapshot(
     /** 이 축제에서 내가 기수인 깃발 ID(`me.bearerOf`). */
     val bearerFlagIds: List<String> = emptyList(),
 ) {
+    fun hidingBlockedFlags(ids: Set<String>): FestivalLiveBoardSnapshot = if (ids.isEmpty()) {
+        this
+    } else {
+        copy(
+            activeFlags = activeFlags.filterNot { it.id in ids },
+            followedFlags = followedFlags.filterNot { it.id in ids },
+            directoryFlags = directoryFlags.filterNot { it.id in ids },
+            pinnedFlagId = pinnedFlagId?.takeUnless { it in ids },
+        )
+    }
+
     data class Flag(
         val id: String,
         val name: String,

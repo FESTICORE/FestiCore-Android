@@ -46,6 +46,7 @@ import io.festicore.domain.festival.sources.repository.FestivalPackChangesReposi
 import io.festicore.domain.festival.sources.repository.FestivalPackRepositoryImpl
 import io.festicore.domain.festival.sources.repository.FestivalScheduleRepositoryImpl
 import io.festicore.domain.festival.sources.repository.FestivalZoneMapRepositoryImpl
+import io.festicore.domain.festival.sources.repository.FlagBlockStore
 import io.festicore.domain.festival.sources.schedule.FestivalScheduleSavedEvents
 import io.festicore.domain.festival.sources.schedule.FestivalScheduleUseCaseImpl
 import io.festicore.domain.festival.sources.selection.FestivalBoardSelectionStore
@@ -75,7 +76,8 @@ val domainFestivalModule = module {
     single<FestivalCatalogRepository> { FestivalCatalogRepositoryImpl(get()) }
     factory<FestivalCatalogUseCase> { FestivalCatalogUseCaseImpl(get()) }
     factory<FestivalLibraryUseCase> { FestivalLibraryUseCaseImpl(get()) }
-    single<FestivalLiveBoardRepository> { FestivalLiveBoardRepositoryImpl(get(), get(), get(), get()) }
+    single { FlagBlockStore(get(), get<AuthSession>()::currentSessionId) }
+    single<FestivalLiveBoardRepository> { FestivalLiveBoardRepositoryImpl(get(), get(), get(), get(), get()) }
     factory<FestivalLiveBoardUseCase> { FestivalLiveBoardUseCaseImpl(get()) }
     factory<FestivalLiveBoardPreferenceUseCase> { FestivalLiveBoardPreferenceUseCaseImpl(get(), get()) }
     // 목록 · 보드가 같은 팩 상태를 보도록 하나만 둔다(설계 D1).
@@ -98,6 +100,7 @@ val domainFestivalModule = module {
             catalogService = get(),
             currentSessionId = get<AuthSession>()::currentSessionId,
             widget = get(),
+            blocks = get(),
         )
     }
     factory<FestivalFlagDetailUseCase> { FestivalFlagDetailUseCaseImpl(get()) }

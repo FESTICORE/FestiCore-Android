@@ -18,20 +18,26 @@ internal class FestivalLiveBoardRepositoryImpl(
     private val officialNewsService: FestivalOfficialNewsService,
     private val catalogService: FestivalCatalogService,
     private val widget: FestivalWidgetRepository? = null,
+    private val blocks: FlagBlockStore? = null,
 ) : FestivalLiveBoardRepository {
     override suspend fun liveBoard(festivalId: String): FestivalLiveBoardSnapshot = mapLiveBoardErrors {
         val request = widgetAttempt { widget?.capture(festivalId) }.value
         val fetch = liveBoardService.refresh(festivalId)
-        fetch.board.toDomain(fetch.flags, catalogService::imageUrl, fetch.receivedAt).also { board ->
+        fetch.board.toDomain(fetch.flags, catalogService::imageUrl, fetch.receivedAt).withoutBlocked(refresh = true).also { board ->
             if (request != null) widgetAttempt { widget?.board(request, board) }
         }
     }
 
     override suspend fun cachedLiveBoard(festivalId: String): FestivalLiveBoardSnapshot? = mapLiveBoardErrors {
         liveBoardService.cachedFetch(festivalId)?.let { fetch ->
-            fetch.board.toDomain(fetch.flags, catalogService::imageUrl, fetch.receivedAt)
+            fetch.board.toDomain(fetch.flags, catalogService::imageUrl, fetch.receivedAt).withoutBlocked(refresh = false)
         }
     }
+
+    override suspend fun knownBlockedFlagIds(): Set<String> = blocks?.flagIds(refresh = false).orEmpty()
+
+    private suspend fun FestivalLiveBoardSnapshot.withoutBlocked(refresh: Boolean): FestivalLiveBoardSnapshot =
+        hidingBlockedFlags(blocks?.flagIds(refresh).orEmpty())
 
     override suspend fun officialNews(festivalId: String): FestivalOfficialNews = mapLiveBoardErrors {
         officialNewsService.officialNews(festivalId).toDomain()

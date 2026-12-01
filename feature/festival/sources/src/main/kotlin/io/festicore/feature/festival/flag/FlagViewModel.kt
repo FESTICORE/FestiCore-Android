@@ -67,6 +67,27 @@ class FlagViewModel(
     /** 당겨서 새로고침. */
     fun refresh() = intent { load() }
 
+    fun onFlagsBlocked(ids: Set<String>, flagName: String) = intent {
+        val blockedFollows = followJobs.filterKeys { it in ids }
+        blockedFollows.forEach { (id, job) ->
+            followJobs.remove(id, job)
+            job.cancel()
+        }
+        reduce {
+            state.copy(
+                generation = state.generation + 1,
+                snapshot = state.snapshot?.hidingBlockedFlags(ids),
+                directory = state.directory.copy(
+                    pendingFollows = state.directory.pendingFollows - ids,
+                    followOverrides = state.directory.followOverrides - ids,
+                    toast = "$flagName 깃발을 차단했어요",
+                ),
+            )
+        }
+        expireToast()
+        if (state.isVisible && state.viewState == FlagViewState.Loading) load()
+    }
+
     /** 부모가 선택 축제가 바뀌었음을 알린다. 같은 값이어도 iOS처럼 진행 중인 팔로우 · 토스트는 비운다. */
     fun onFestivalChanged(festivalId: String?) = intent {
         cancelFollowsAndToast()

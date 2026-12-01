@@ -24,7 +24,7 @@ sealed interface FlagDetailToast {
 
     data object FollowFailed : FlagDetailToast
 
-    data object Reported : FlagDetailToast
+    data object BlockFailed : FlagDetailToast
 
     data object AlreadyReported : FlagDetailToast
 
@@ -41,6 +41,8 @@ data class FlagDetailFollowOverride(
     val isFollowing: Boolean,
     val followerCount: Int,
 )
+
+enum class FlagModerationDialog { ReportReceived, ConfirmBlock }
 
 /** 신고 사유 시트(iOS `FestivalFlagReportFeature.State`). */
 data class FlagReportSheetState(val selectedReason: FestivalFlagReportReason? = null)
@@ -60,6 +62,9 @@ data class FlagDetailState(
     val isOffline: Boolean = false,
     val isFollowPending: Boolean = false,
     val isReportPending: Boolean = false,
+    val hasReported: Boolean = false,
+    val isBlockPending: Boolean = false,
+    val moderationDialog: FlagModerationDialog? = null,
     val isPinPending: Boolean = false,
     val pinOverride: Boolean? = null,
     val toast: FlagDetailToast? = null,
@@ -75,6 +80,8 @@ data class FlagDetailState(
 
     val isFollowing: Boolean get() = followOverride?.isFollowing ?: detail?.isFollowing ?: false
 
+    val canBlock: Boolean get() = detail?.let { it.isBearer != true } == true
+
     val showsWidgetPin: Boolean get() = detail != null && context.hasSession && isFollowing
 
     val isPinned: Boolean get() = showsWidgetPin && (pinOverride ?: detail?.isPinned ?: (context.pinnedFlagId == flagId))
@@ -88,6 +95,11 @@ data class FlagDetailState(
 /** iOS `FestivalFlagDetailDelegate`(잠금화면 · 뒤로 제외). 로그인 · 약관은 경계로만 알린다. */
 sealed interface FlagDetailSideEffect {
     data object PinChanged : FlagDetailSideEffect
+
+    data class Blocked(
+        val flagIds: Set<String>,
+        val flagName: String,
+    ) : FlagDetailSideEffect
 
     /** 비로그인 팔로우. 부모가 팔로우 로그인 시트를 띄운다(iOS `loginRequested`). */
     data object LoginRequested : FlagDetailSideEffect

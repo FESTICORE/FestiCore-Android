@@ -520,22 +520,29 @@ private fun MemberRow(member: CrewPresentation.Member) {
                     color = primary.color,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (member.isMe) FCTag("나")
+                if (member.isLeader) FCTag("크루장")
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 member.zone?.let { FCZoneChip(zone = it, onClick = {}) }
                 member.status?.let {
                     Text(text = it, style = FestiCoreTextStyle.baseFootnoteBold.textStyle, color = primary.color, maxLines = 1)
                 }
+                Spacer(Modifier.weight(1f))
+                member.time?.let {
+                    Text(
+                        text = it,
+                        style = FestiCoreTextStyle.baseCaption1Regular.textStyle,
+                        color = FestiCoreSemanticColor.labelAssistive.color,
+                    )
+                }
             }
-        }
-        member.time?.let {
-            Text(
-                text = it,
-                style = FestiCoreTextStyle.baseCaption1Regular.textStyle,
-                color = if (member.isInactive) FestiCoreSemanticColor.labelDisable.color else FestiCoreSemanticColor.labelAssistive.color,
-            )
         }
     }
 }

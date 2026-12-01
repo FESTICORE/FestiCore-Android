@@ -13,6 +13,8 @@ interface FestivalLiveBoardRepository {
     /** 현재 세션에서 마지막으로 [liveBoard]가 받은 결과를 같은 매핑으로 돌려준다. 없거나 세션이 바뀌었으면 null. 네트워크를 쓰지 않는다. */
     suspend fun cachedLiveBoard(festivalId: String): FestivalLiveBoardSnapshot?
 
+    suspend fun knownBlockedFlagIds(): Set<String>
+
     suspend fun officialNews(festivalId: String): FestivalOfficialNews
 
     /** 축제 상세(온라인 팩 문서). 저장하지 않는다. */

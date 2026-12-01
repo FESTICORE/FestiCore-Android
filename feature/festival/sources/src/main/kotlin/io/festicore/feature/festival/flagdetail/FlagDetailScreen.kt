@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -75,6 +76,9 @@ import io.festicore.ui.designkit.component.list.FCSectionHeader
 import io.festicore.ui.designkit.component.modal.FCSheet
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
+import io.festicore.ui.designkit.component.popup.FCDialog
+import io.festicore.ui.designkit.component.popup.FCDialogItem
+import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
 import io.festicore.ui.designkit.component.toast.FCToast
@@ -116,12 +120,15 @@ fun FlagDetailScreen(
     onPinChanged: () -> Unit = {},
     modifier: Modifier = Modifier,
     onFestivalTransferRequested: (flagId: String) -> Unit = {},
+    onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
 ) {
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             FlagDetailSideEffect.PinChanged -> onPinChanged()
+
+            is FlagDetailSideEffect.Blocked -> onBlocked(sideEffect)
 
             FlagDetailSideEffect.LoginRequested -> onLoginRequested()
 
@@ -156,6 +163,9 @@ fun FlagDetailScreen(
         onFollowTapped = viewModel::onFollowTapped,
         onWidgetPinChanged = viewModel::onWidgetPinChanged,
         onReportTapped = viewModel::onReportTapped,
+        onBlockTapped = viewModel::onBlockTapped,
+        onBlockConfirmed = viewModel::onBlockConfirmed,
+        onModerationDialogDismissed = viewModel::onModerationDialogDismissed,
         onReportReasonSelected = viewModel::onReportReasonSelected,
         onReportSubmitTapped = viewModel::onReportSubmitTapped,
         onReportSheetDismissed = viewModel::onReportSheetDismissed,
@@ -185,6 +195,9 @@ fun FlagDetailContent(
     onMenuShareTapped: () -> Unit = {},
     onMenuTransferTapped: () -> Unit = {},
     onWidgetPinChanged: (Boolean) -> Unit = {},
+    onBlockTapped: () -> Unit = {},
+    onBlockConfirmed: () -> Unit = {},
+    onModerationDialogDismissed: (FlagModerationDialog) -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     var topBarHeight by remember { mutableIntStateOf(0) }
@@ -269,12 +282,54 @@ fun FlagDetailContent(
                             onWidgetPinChanged = onWidgetPinChanged,
                             onFollowTapped = onFollowTapped,
                             onReportTapped = onReportTapped,
+                            onBlockTapped = onBlockTapped,
                         )
                     }
                 }
             }
         }
         Toast(toast = state.toast, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+    val detail = state.detail
+    if (detail != null) {
+        when (val dialog = state.moderationDialog) {
+            FlagModerationDialog.ReportReceived -> FCDialog(
+                item = FCDialogItem(
+                    title = "신고를 접수했어요",
+                    message = if (state.canBlock) {
+                        "운영팀이 확인할게요. 이 깃발을 더 보고 싶지 않다면 차단할 수 있어요."
+                    } else {
+                        "운영팀이 확인할게요."
+                    },
+                    confirmTitle = if (state.canBlock) "차단하기" else "닫기",
+                    cancelTitle = "닫기".takeIf { state.canBlock },
+                    onConfirm = if (state.canBlock) {
+                        onBlockConfirmed
+                    } else {
+                        { onModerationDialogDismissed(dialog) }
+                    },
+                ),
+                onDismiss = { onModerationDialogDismissed(dialog) },
+                textAlign = FCDialogTextAlign.Center,
+                confirmStyle = if (state.canBlock) FCButtonStyle.Negative else FCButtonStyle.Primary,
+                dismissOnConfirm = false,
+            )
+
+            FlagModerationDialog.ConfirmBlock -> FCDialog(
+                item = FCDialogItem(
+                    title = "${detail.name}을 차단할까요?",
+                    message = "이 깃발의 기수들이 차단돼요. 이 기수들의 깃발은 목록과 라이브 보드에서 보이지 않고 팔로우도 끊겨요.",
+                    confirmTitle = "차단하기",
+                    onConfirm = onBlockConfirmed,
+                ),
+                onDismiss = { onModerationDialogDismissed(dialog) },
+                textAlign = FCDialogTextAlign.Center,
+                confirmStyle = FCButtonStyle.Negative,
+                dismissOnConfirm = false,
+            )
+
+            null -> Unit
+        }
     }
     ReportSheet(
         sheet = state.reportSheet,
@@ -330,6 +385,7 @@ private fun Loaded(
     onHeroHeightChanged: (Int) -> Unit,
     onFollowTapped: () -> Unit,
     onReportTapped: () -> Unit,
+    onBlockTapped: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().testTag(
@@ -386,19 +442,33 @@ private fun Loaded(
                 )
             }
             PlanSection(detail, FlagDetailPresentation.planRows(state))
-            Text(
-                text = "신고하기",
-                modifier =
-                    Modifier
-                        .padding(top = FestiCoreSpacing.paddingP8)
-                        .fillMaxWidth()
-                        .clickable(role = Role.Button, onClick = onReportTapped),
-                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
-                color = FestiCoreSemanticColor.labelAssistive.color,
-                textAlign = TextAlign.Center,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
+                if (state.canBlock) {
+                    ModerationAction("차단하기", enabled = !state.isBlockPending, onClick = onBlockTapped)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun ModerationAction(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = label,
+        modifier = Modifier
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = FestiCoreSpacing.paddingP8, vertical = FestiCoreSpacing.paddingP16),
+        style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
+        color = FestiCoreSemanticColor.labelAssistive.color,
+    )
 }
 
 @Composable
@@ -545,7 +615,7 @@ private fun toastItem(toast: FlagDetailToast): FCToastItem = when (toast) {
     is FlagDetailToast.Followed -> FCToastItems.followed(toast.name)
     FlagDetailToast.FollowLimit -> info("팔로우는 100개까지 할 수 있어요")
     FlagDetailToast.FollowFailed -> info("팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요")
-    FlagDetailToast.Reported -> FCToastItem(icon = R.drawable.ic_check, message = "신고를 접수했어요")
+    FlagDetailToast.BlockFailed -> info("차단하지 못했어요. 잠시 후 다시 시도해 주세요.")
     FlagDetailToast.AlreadyReported -> info("이미 신고한 깃발이에요")
     FlagDetailToast.PinFailed -> info("홈 위젯 대표 깃발을 바꾸지 못했어요")
     FlagDetailToast.ReportFailed -> info("신고하지 못했어요. 잠시 후 다시 시도해 주세요")

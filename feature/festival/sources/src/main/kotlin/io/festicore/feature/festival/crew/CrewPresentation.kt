@@ -30,6 +30,7 @@ data class CrewPresentation(
         val time: String?,
         /** 내 줄이면 이름 옆에 "나" 태그를 붙인다. */
         val isMe: Boolean,
+        val isLeader: Boolean,
         /** 귀가 중이거나 60분 넘게 바뀌지 않은 크루원은 흐리게 그린다. */
         val isInactive: Boolean,
     )
@@ -87,6 +88,7 @@ data class CrewPresentation(
                                 member.updatedAt?.let(LiveBoardPresentation::monthDayTime)
                             },
                         isMe = member.id == crew.sessionUserId,
+                        isLeader = member.id == (crew.crew?.ownerId ?: live?.ownerId),
                         isInactive =
                             member.state == FestivalCrewState.LEAVING.rawValue ||
                                 (member.updatedAt?.let { Duration.between(it, now) >= INACTIVE_INTERVAL } ?: false),

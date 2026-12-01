@@ -23,6 +23,14 @@ internal class FakeFlagDetailUseCase(
         report.invoke(flagId, reason)
     }
 
+    var block: suspend (String) -> Set<String> = { setOf(it) }
+    val blocks = mutableListOf<String>()
+
+    override suspend fun block(flagId: String): Set<String> {
+        blocks += flagId
+        return block.invoke(flagId)
+    }
+
     val pins = mutableListOf<String?>()
 
     override suspend fun setPinnedFlag(flagId: String?): String? {

@@ -63,12 +63,13 @@ fun FCDialog(
     modifier: Modifier = Modifier,
     textAlign: FCDialogTextAlign = FCDialogTextAlign.Leading,
     confirmStyle: FCButtonStyle = FCButtonStyle.Primary,
+    dismissOnConfirm: Boolean = true,
 ) {
     val nightMode = currentNightMode()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         // 새 창이라 앱 화면 모드(야간 비트)를 잃는다. 띄운 화면의 값을 다시 넣는다.
         ProvideNightMode(nightMode) {
-            FCDialogCard(item, onDismiss, modifier, textAlign, confirmStyle)
+            FCDialogCard(item, onDismiss, modifier, textAlign, confirmStyle, dismissOnConfirm)
         }
     }
 }
@@ -80,6 +81,7 @@ internal fun FCDialogCard(
     modifier: Modifier = Modifier,
     textAlign: FCDialogTextAlign = FCDialogTextAlign.Leading,
     confirmStyle: FCButtonStyle = FCButtonStyle.Primary,
+    dismissOnConfirm: Boolean = true,
 ) {
     Column(
         modifier =
@@ -129,7 +131,7 @@ internal fun FCDialogCard(
                 isFullWidth = true,
             ) {
                 item.onConfirm()
-                onDismiss()
+                if (dismissOnConfirm) onDismiss()
             }
         }
     }

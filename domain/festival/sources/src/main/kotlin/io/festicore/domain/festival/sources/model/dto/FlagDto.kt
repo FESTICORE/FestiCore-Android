@@ -59,6 +59,15 @@ data class FlagFollowDto(
 @Serializable
 data class FlagReportDto(val reportId: String)
 
+@Serializable
+internal data class FlagBlockDto(
+    val flagId: String,
+    val blockedFlagIds: List<String>,
+)
+
+@Serializable
+internal data class BlockedFlagsDto(val flagIds: List<String>)
+
 /** 대표 깃발 응답 data. `pinnedFlagId` 키가 없으면 해석 실패다(null과 구분). iOS `FestivalPinnedFlagDataDTO`. */
 @Serializable(with = PinnedFlagDtoSerializer::class)
 data class PinnedFlagDto(val pinnedFlagId: String?)

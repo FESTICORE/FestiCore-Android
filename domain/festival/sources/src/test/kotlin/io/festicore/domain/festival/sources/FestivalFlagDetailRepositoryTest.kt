@@ -1,6 +1,7 @@
 package io.festicore.domain.festival.sources
 import io.festicore.core.network.FestiCoreJson
 import io.festicore.core.network.client.createFestiCoreHttpClient
+import io.festicore.domain.festival.entity.FestivalFlagBlockError
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagDetailError
 import io.festicore.domain.festival.entity.FestivalFlagPinError
@@ -8,6 +9,7 @@ import io.festicore.domain.festival.entity.FestivalFlagReportError
 import io.festicore.domain.festival.entity.FestivalFlagReportReason
 import io.festicore.domain.festival.sources.flag.FestivalFlagDetailUseCaseImpl
 import io.festicore.domain.festival.sources.repository.FestivalFlagDetailRepositoryImpl
+import io.festicore.domain.festival.sources.repository.FlagBlockStore
 import io.festicore.service.api.base.BearerAuthorization
 import io.festicore.service.api.base.BearerAuthorizationKey
 import io.festicore.service.apiendpoint.flag.FlagRequest
@@ -48,6 +50,8 @@ class FestivalFlagDetailRepositoryTest {
             respond(response.second, response.first, headersOf(HttpHeaders.ContentType, "application/json"))
         },
     )
+    private val blocks = FlagBlockStore(FlagRequest(client)) { sessionId }
+
     private val useCase = FestivalFlagDetailUseCaseImpl(
         FestivalFlagDetailRepositoryImpl(
             FlagRequest(client),
@@ -58,6 +62,7 @@ class FestivalFlagDetailRepositoryTest {
                 FestivalImageUrlResolver("https://example.test/"),
             ),
             currentSessionId = { sessionId },
+            blocks = blocks,
         ),
     )
 
@@ -149,6 +154,30 @@ class FestivalFlagDetailRepositoryTest {
         assertTrue(failure { useCase.report("", FestivalFlagReportReason.Fake) } is FestivalFlagReportError.InvalidRequest)
         assertTrue(failure { useCase.setPinnedFlag("a".repeat(65)) } is FestivalFlagPinError.InvalidRequest)
         assertTrue(requests.isEmpty())
+    }
+
+    @Test
+    fun `차단은 로그인 계정으로만 요청하고 서버의 관련 깃발 목록을 보관한다`() = runTest {
+        assertTrue(failure { useCase.block("flg_a") } is FestivalFlagBlockError.LoginRequired)
+        assertTrue(requests.isEmpty())
+        sessionId = "session-1"
+        response = ok("""{"flagId":"flg_a","blockedFlagIds":["flg_a","flg_b"]}""")
+
+        useCase.block("flg_a")
+
+        val request = requests.single()
+        assertEquals(HttpMethod.Post, request.method)
+        assertEquals("/api/v1/flags/flg_a/block", request.url.encodedPath)
+        assertEquals(BearerAuthorization("session-1"), request.attributes[BearerAuthorizationKey])
+        assertEquals(setOf("flg_a", "flg_b"), blocks.flagIds(refresh = false))
+
+        response = fail(HttpStatusCode.ServiceUnavailable, "UNAVAILABLE")
+        assertEquals(setOf("flg_a", "flg_b"), blocks.flagIds(refresh = true))
+        assertEquals("/api/v1/flags/blocked", requests.last().url.encodedPath)
+        assertEquals(HttpMethod.Get, requests.last().method)
+
+        sessionId = "session-2"
+        assertEquals(emptySet<String>(), blocks.flagIds(refresh = false))
     }
 
     @Test

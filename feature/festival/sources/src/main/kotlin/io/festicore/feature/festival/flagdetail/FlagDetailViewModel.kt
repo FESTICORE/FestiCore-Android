@@ -2,6 +2,7 @@ package io.festicore.feature.festival.flagdetail
 
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
+import io.festicore.domain.festival.entity.FestivalFlagBlockError
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagDetailError
 import io.festicore.domain.festival.entity.FestivalFlagFollowError
@@ -48,6 +49,7 @@ class FlagDetailViewModel(
     private val clockJob = AtomicReference<Job?>(null)
     private val followJob = AtomicReference<Job?>(null)
     private val reportJob = AtomicReference<Job?>(null)
+    private val blockJob = AtomicReference<Job?>(null)
     private val pinJob = AtomicReference<Job?>(null)
     private var pinGeneration = 0
     private val toastJob = AtomicReference<Job?>(null)
@@ -69,10 +71,16 @@ class FlagDetailViewModel(
 
     /** 닫은 화면에 늦은 조회 · 팔로우 · 신고 결과나 로그인 요청이 오지 않게 모두 멈춘다. */
     fun onDisappeared() = intent {
-        listOf(loadJob, clockJob, followJob, reportJob, pinJob).forEach { it.getAndSet(null)?.cancel() }
+        listOf(loadJob, clockJob, followJob, reportJob, blockJob, pinJob).forEach { it.getAndSet(null)?.cancel() }
         pinGeneration++
         reduce {
-            state.copy(loadGeneration = state.loadGeneration + 1, isFollowPending = false, isReportPending = false, isPinPending = false)
+            state.copy(
+                loadGeneration = state.loadGeneration + 1,
+                isFollowPending = false,
+                isReportPending = false,
+                isBlockPending = false,
+                isPinPending = false,
+            )
         }
     }
 
@@ -118,7 +126,51 @@ class FlagDetailViewModel(
             postSideEffect(FlagDetailSideEffect.ReportLoginRequested)
             return@intent
         }
+        if (state.hasReported) {
+            showToast(FlagDetailToast.AlreadyReported)
+            return@intent
+        }
         reduce { state.copy(reportSheet = FlagReportSheetState()) }
+    }
+
+    fun onBlockTapped() = intent {
+        if (!state.canBlock || state.isBlockPending) return@intent
+        if (!state.context.hasSession) {
+            postSideEffect(FlagDetailSideEffect.ReportLoginRequested)
+            return@intent
+        }
+        reduce { state.copy(moderationDialog = FlagModerationDialog.ConfirmBlock) }
+    }
+
+    fun onModerationDialogDismissed(dialog: FlagModerationDialog) = intent {
+        if (state.moderationDialog == dialog) reduce { state.copy(moderationDialog = null) }
+    }
+
+    fun onBlockConfirmed() = intent {
+        val detail = state.detail ?: return@intent
+        if (state.moderationDialog == null || detail.isBearer == true || state.isBlockPending) return@intent
+        val flagId = state.flagId
+        reduce { state.copy(moderationDialog = null, isBlockPending = true) }
+        val job =
+            intent {
+                val result =
+                    try {
+                        Result.success(detailUseCase.block(flagId))
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: FestivalFlagBlockError) {
+                        Result.failure(error)
+                    }
+                if (!state.isBlockPending) return@intent
+                reduce { state.copy(isBlockPending = false) }
+                when (result.exceptionOrNull()) {
+                    null -> postSideEffect(FlagDetailSideEffect.Blocked(result.getOrThrow(), detail.name))
+                    is FestivalFlagBlockError.LoginRequired -> postSideEffect(FlagDetailSideEffect.ReportLoginRequested)
+                    is FestivalFlagBlockError.TermsRequired -> postSideEffect(FlagDetailSideEffect.TermsAcceptanceRequested)
+                    else -> showToast(FlagDetailToast.BlockFailed)
+                }
+            }
+        blockJob.getAndSet(job)?.cancel()
     }
 
     /** 부모가 축제 팩 · 내 일정 · 계정이 바뀌었을 때 보내는 새 표시 입력. 계정이 바뀔 때만 다시 불러온다. */
@@ -131,6 +183,7 @@ class FlagDetailViewModel(
         // 다른 계정의 팔로우 값이 남지 않게 비우고 새 계정으로 다시 불러온다.
         followJob.getAndSet(null)?.cancel()
         reportJob.getAndSet(null)?.cancel()
+        blockJob.getAndSet(null)?.cancel()
         pinJob.getAndSet(null)?.cancel()
         pinGeneration++
         reduce {
@@ -139,6 +192,9 @@ class FlagDetailViewModel(
                 followOverride = null,
                 isFollowPending = false,
                 isReportPending = false,
+                hasReported = false,
+                isBlockPending = false,
+                moderationDialog = null,
                 isPinPending = false,
                 pinOverride = null,
                 toast = null,
@@ -405,8 +461,13 @@ class FlagDetailViewModel(
 
     private suspend fun onReported() = subIntent {
         if (!state.isReportPending) return@subIntent
-        reduce { state.copy(isReportPending = false) }
-        showToast(FlagDetailToast.Reported)
+        reduce {
+            state.copy(
+                isReportPending = false,
+                hasReported = true,
+                moderationDialog = FlagModerationDialog.ReportReceived,
+            )
+        }
     }
 
     internal fun onReportFailed(error: FestivalFlagReportError) = intent {
@@ -414,8 +475,14 @@ class FlagDetailViewModel(
         reduce { state.copy(isReportPending = false) }
         when (error) {
             is FestivalFlagReportError.LoginRequired -> postSideEffect(FlagDetailSideEffect.ReportLoginRequested)
+
             is FestivalFlagReportError.TermsRequired -> postSideEffect(FlagDetailSideEffect.TermsAcceptanceRequested)
-            is FestivalFlagReportError.AlreadyReported -> showToast(FlagDetailToast.AlreadyReported)
+
+            is FestivalFlagReportError.AlreadyReported -> {
+                reduce { state.copy(hasReported = true) }
+                showToast(FlagDetailToast.AlreadyReported)
+            }
+
             else -> showToast(FlagDetailToast.ReportFailed)
         }
     }

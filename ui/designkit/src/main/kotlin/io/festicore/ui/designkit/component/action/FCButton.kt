@@ -56,6 +56,7 @@ enum class FCButtonStyle {
     Inverse,
     Ink,
     InkOutline,
+    Negative,
 }
 
 enum class FCButtonSize {
@@ -84,6 +85,7 @@ fun FCButton(
             FCButtonStyle.Inverse -> FestiCoreSemanticColor.inverseBackground.color
             FCButtonStyle.Ink -> FestiCoreSemanticColor.staticInk.color
             FCButtonStyle.InkOutline -> FestiCoreSemanticColor.staticWhite.color
+            FCButtonStyle.Negative -> FestiCoreSemanticColor.statusNegative.color
         }
     val foreground =
         when (style) {
@@ -91,7 +93,7 @@ fun FCButton(
             FCButtonStyle.Secondary, FCButtonStyle.Ghost -> FestiCoreSemanticColor.labelNormal
             FCButtonStyle.Accent -> FestiCoreSemanticColor.staticInk
             FCButtonStyle.Inverse -> FestiCoreSemanticColor.inverseLabel
-            FCButtonStyle.Ink -> FestiCoreSemanticColor.staticWhite
+            FCButtonStyle.Ink, FCButtonStyle.Negative -> FestiCoreSemanticColor.staticWhite
             FCButtonStyle.InkOutline -> FestiCoreSemanticColor.staticInk
         }.color
     val hasBorder = style == FCButtonStyle.Secondary || style == FCButtonStyle.InkOutline
