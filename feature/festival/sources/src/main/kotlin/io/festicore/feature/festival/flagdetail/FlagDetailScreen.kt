@@ -56,6 +56,7 @@ import io.festicore.feature.festival.accessibility.FestivalAccessibilityId
 import io.festicore.feature.festival.crew.MenuRow
 import io.festicore.feature.festival.crew.MenuRowSpacing
 import io.festicore.feature.festival.crew.MenuTitleSpacing
+import io.festicore.feature.festival.crew.withEulReul
 import io.festicore.feature.festival.flag.FlagPresentation
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
@@ -121,6 +122,7 @@ fun FlagDetailScreen(
     modifier: Modifier = Modifier,
     onFestivalTransferRequested: (flagId: String) -> Unit = {},
     onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
+    onBlockedListRequested: () -> Unit = {},
 ) {
     val state by viewModel.collectAsState()
     val context = LocalContext.current
@@ -173,6 +175,7 @@ fun FlagDetailScreen(
         onMenuDismissed = viewModel::onMenuDismissed,
         onMenuShareTapped = viewModel::onMenuShareTapped,
         onMenuTransferTapped = viewModel::onMenuTransferTapped,
+        onBlockedListRequested = onBlockedListRequested,
     )
 }
 
@@ -198,6 +201,7 @@ fun FlagDetailContent(
     onBlockTapped: () -> Unit = {},
     onBlockConfirmed: () -> Unit = {},
     onModerationDialogDismissed: (FlagModerationDialog) -> Unit = {},
+    onBlockedListRequested: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     var topBarHeight by remember { mutableIntStateOf(0) }
@@ -257,6 +261,7 @@ fun FlagDetailContent(
                 is FlagDetailContent.Failed -> Box(Modifier.fillMaxSize().padding(top = headerPadding)) {
                     when (content.failure) {
                         FlagDetailFailure.NotFound -> NotFound()
+                        FlagDetailFailure.Blocked -> BlockedFlag(onBlockedListRequested)
                         FlagDetailFailure.Unavailable -> Retry(onRetryTapped)
                     }
                 }
@@ -317,8 +322,8 @@ fun FlagDetailContent(
 
             FlagModerationDialog.ConfirmBlock -> FCDialog(
                 item = FCDialogItem(
-                    title = "${detail.name}을 차단할까요?",
-                    message = "이 깃발의 기수들이 차단돼요. 이 기수들의 깃발은 목록과 라이브 보드에서 보이지 않고 팔로우도 끊겨요.",
+                    title = "${detail.name.withEulReul()} 차단할까요?",
+                    message = "이 기수의 깃발이 목록, 라이브 보드, 알림에서 보이지 않고 팔로우도 끊겨요.",
                     confirmTitle = "차단하기",
                     onConfirm = onBlockConfirmed,
                 ),
@@ -547,6 +552,29 @@ private fun NotFound() {
 }
 
 @Composable
+private fun BlockedFlag(onBlockedListRequested: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(FestiCoreSpacing.paddingP16),
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
+            Text(
+                "차단한 기수의 깃발이에요",
+                style = FestiCoreTextStyle.baseHeadlineBold.textStyleWithoutLineBox,
+                color = FestiCoreSemanticColor.labelNormal.color,
+            )
+            Text(
+                "차단 목록에서 차단을 풀면 볼 수 있어요",
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox,
+                color = FestiCoreSemanticColor.labelAssistive.color,
+            )
+        }
+        FCButton(title = "차단 목록 보기", style = FCButtonStyle.Secondary, size = FCButtonSize.Medium, onClick = onBlockedListRequested)
+    }
+}
+
+@Composable
 private fun Retry(onRetryTapped: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -616,7 +644,7 @@ private fun toastItem(toast: FlagDetailToast): FCToastItem = when (toast) {
     FlagDetailToast.FollowLimit -> info("팔로우는 100개까지 할 수 있어요")
     FlagDetailToast.FollowFailed -> info("팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요")
     FlagDetailToast.BlockFailed -> info("차단하지 못했어요. 잠시 후 다시 시도해 주세요.")
-    FlagDetailToast.AlreadyReported -> info("이미 신고한 깃발이에요")
+    FlagDetailToast.AlreadyReported -> FCToastItem(icon = null, message = "이미 신고한 깃발이에요")
     FlagDetailToast.PinFailed -> info("홈 위젯 대표 깃발을 바꾸지 못했어요")
     FlagDetailToast.ReportFailed -> info("신고하지 못했어요. 잠시 후 다시 시도해 주세요")
     FlagDetailToast.FestivalTransferred -> FCToastItem(icon = R.drawable.ic_check, message = "깃발을 다른 페스티벌로 옮겼어요")

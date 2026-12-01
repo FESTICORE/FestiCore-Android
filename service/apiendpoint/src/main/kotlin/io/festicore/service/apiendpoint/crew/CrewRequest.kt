@@ -5,6 +5,7 @@ import io.festicore.core.network.error.NetworkError
 import io.festicore.service.api.base.AuthSessionError
 import io.festicore.service.api.base.bearerAuthorization
 import io.festicore.service.api.crew.CrewApi
+import io.festicore.service.apiendpoint.common.deleteWithSession
 import io.festicore.service.apiendpoint.common.idempotencyKey
 import io.festicore.service.apiendpoint.common.newIdempotencyKey
 import io.ktor.client.HttpClient
@@ -71,6 +72,22 @@ class CrewRequest(@PublishedApi internal val client: HttpClient) {
     ) {
         send<JsonElement?>(HttpMethod.Delete, CrewApi.member(crewId, userId), expectedSessionId)
     }
+
+    suspend inline fun <reified T> reportMember(
+        crewId: String,
+        userId: String,
+        body: CrewMemberReportBody,
+        expectedSessionId: String,
+    ): T = send(HttpMethod.Post, CrewApi.reportMember(crewId, userId), expectedSessionId) { jsonBody(body) }
+
+    suspend inline fun <reified T> blockMember(
+        crewId: String,
+        userId: String,
+        expectedSessionId: String,
+    ): T = send(HttpMethod.Post, CrewApi.blockMember(crewId, userId), expectedSessionId)
+
+    suspend fun unblockMember(userId: String, expectedSessionId: String) =
+        client.deleteWithSession(CrewApi.blockedMember(userId), expectedSessionId)
 
     /** `GET api/v1/crews/invite/{code}`. 인증 없음. */
     suspend inline fun <reified T> invite(code: String): T = client.festiCoreRequest {

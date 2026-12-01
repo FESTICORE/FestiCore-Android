@@ -15,6 +15,8 @@ interface FestivalLiveBoardRepository {
 
     suspend fun knownBlockedFlagIds(): Set<String>
 
+    suspend fun knownBlockedCrewIds(): Set<String> = emptySet()
+
     suspend fun officialNews(festivalId: String): FestivalOfficialNews
 
     /** 축제 상세(온라인 팩 문서). 저장하지 않는다. */

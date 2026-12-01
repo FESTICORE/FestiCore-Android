@@ -30,6 +30,12 @@ data class CrewTransferBody(val toUserId: String)
 
 /** iOS `CrewJoinBody`. */
 @Serializable
+data class CrewMemberReportBody(
+    val reason: String,
+    val note: String? = null,
+)
+
+@Serializable
 data class CrewJoinBody(val inviteCode: String)
 
 /** iOS `CrewGatherBody`. */

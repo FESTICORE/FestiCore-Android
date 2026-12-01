@@ -96,7 +96,7 @@ class ProfileCoordinator(currentUserProvider: CurrentUserProvider) :
      * 마이 · 설정 홈 화면도 같은 알림을 보내므로 여러 번 불러도 결과가 같다.
      */
     fun onSessionLost() = intent {
-        if (ProfileRoute.Account !in state.routes) return@intent
+        if (ProfileRoute.Account !in state.routes && ProfileRoute.BlockedList !in state.routes) return@intent
         reduce { state.copy(routes = state.routes.take(1), isPresentingModal = false) }
     }
 
@@ -122,6 +122,13 @@ class ProfileCoordinator(currentUserProvider: CurrentUserProvider) :
     // 설정 홈
 
     fun onAccountRequested() = openOnSettings(ProfileRoute.Account)
+
+    fun onBlockedListRequested() = openOnSettings(ProfileRoute.BlockedList)
+
+    fun onOpenBlockedList() = intent {
+        if (lastUserId == null) return@intent
+        reduce { state.copy(routes = state.routes.take(1) + ProfileRoute.Settings + ProfileRoute.BlockedList, isPresentingModal = false) }
+    }
 
     fun onNotificationsRequested() = openOnSettings(ProfileRoute.Notifications)
 

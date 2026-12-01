@@ -22,6 +22,7 @@ import io.festicore.feature.profile.notice.NoticeDetailScreen
 import io.festicore.feature.profile.notice.NoticeListScreen
 import io.festicore.feature.profile.notification.NotificationSettingsScreen
 import io.festicore.feature.profile.packdetail.PackDetailScreen
+import io.festicore.feature.profile.settings.BlockedListScreen
 import io.festicore.feature.profile.settings.HomeWidgetSettingsScreen
 import io.festicore.feature.profile.settings.HomeWidgetStatus
 import io.festicore.feature.profile.settings.SettingsHomeScreen
@@ -151,10 +152,16 @@ fun rememberProfileFlowEntries(
                         onHomeWidgetRequested = coordinator::onHomeWidgetRequested,
                         onNotificationsRequested = coordinator::onNotificationsRequested,
                         onAccountRequested = coordinator::onAccountRequested,
+                        onBlockedListRequested = coordinator::onBlockedListRequested,
                         onNoticeListRequested = coordinator::onNoticeListRequested,
                         onLegalDocumentRequested = coordinator::onLegalDocumentRequested,
                         onSessionLost = coordinator::onSessionLost,
                     )
+                }
+                entry<ProfileRoute.BlockedList> {
+                    if (currentAccount.hasSession) {
+                        BlockedListScreen(viewModel = koinViewModel(), onBack = coordinator::goBack)
+                    }
                 }
                 entry<ProfileRoute.Account> {
                     AccountSettingsScreen(

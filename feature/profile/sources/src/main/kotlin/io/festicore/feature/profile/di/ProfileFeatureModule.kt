@@ -8,6 +8,7 @@ import io.festicore.feature.profile.notice.NoticeDetailViewModel
 import io.festicore.feature.profile.notice.NoticeListViewModel
 import io.festicore.feature.profile.notification.NotificationSettingsViewModel
 import io.festicore.feature.profile.packdetail.PackDetailViewModel
+import io.festicore.feature.profile.settings.BlockedListViewModel
 import io.festicore.feature.profile.settings.HomeWidgetSettingsViewModel
 import io.festicore.feature.profile.settings.SettingsHomeViewModel
 import org.koin.core.module.dsl.viewModel
@@ -53,4 +54,5 @@ val profileFeatureModule = module {
                 params.values.getOrNull(2) as? Boolean ?: false,
         )
     }
+    viewModel { BlockedListViewModel(get()) }
 }

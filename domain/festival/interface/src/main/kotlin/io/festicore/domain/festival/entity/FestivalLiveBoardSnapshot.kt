@@ -52,7 +52,17 @@ data class FestivalLiveBoardSnapshot(
         val ownerId: String? = null,
         val gatherRequest: GatherRequest? = null,
         val gatherAvailableAt: Instant? = null,
+        val memberCount: Int = members.size,
     ) {
+        fun hidingBlockedMembers(ids: Set<String>): Crew {
+            val hidden = if (ownerId == null) ids else ids - ownerId
+            if (hidden.isEmpty()) return this
+            return copy(
+                members = members.filterNot { it.id in hidden },
+                gatherRequest = gatherRequest?.takeUnless { it.byUserId in hidden }?.hidingBlockedResponses(hidden),
+            )
+        }
+
         data class Member(
             val id: String,
             val nickname: String,
@@ -79,6 +89,11 @@ data class FestivalLiveBoardSnapshot(
                     going = responses.count { it.response == FestivalCrewGatherResponse.GOING },
                     ack = responses.count { it.response == FestivalCrewGatherResponse.ACK },
                 )
+
+            internal fun hidingBlockedResponses(ids: Set<String>): GatherRequest {
+                val visible = responses.filterNot { it.userId in ids }
+                return if (visible.size == responses.size) this else copy(responses = visible, serverSummary = null)
+            }
 
             data class Response(
                 val userId: String,

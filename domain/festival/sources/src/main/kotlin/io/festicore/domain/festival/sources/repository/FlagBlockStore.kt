@@ -19,6 +19,7 @@ internal class FlagBlockStore(
     private val mutex = Mutex()
     private var sessionId: String? = null
     private var ids: Set<String> = emptySet()
+    private var crewIds: Set<String> = emptySet()
 
     suspend fun flagIds(refresh: Boolean): Set<String> = mutex.withLock {
         val session = session() ?: return@withLock emptySet()
@@ -61,11 +62,33 @@ internal class FlagBlockStore(
         ids
     }
 
+    suspend fun unblock(flagId: String, expectedSessionId: String) = mutex.withLock {
+        if (session() != expectedSessionId) throw AuthSessionError.NotAuthenticated()
+        api.unblock(flagId, expectedSessionId)
+        if (session() == expectedSessionId) ids = ids - flagId
+    }
+
+    suspend fun knownCrewIds(): Set<String> = mutex.withLock {
+        session()
+        crewIds
+    }
+
+    suspend fun rememberCrewBlock(
+        userId: String,
+        expectedSessionId: String,
+        isBlocked: Boolean,
+    ) = mutex.withLock {
+        if (session() == expectedSessionId) {
+            crewIds = if (isBlocked) crewIds + userId else crewIds - userId
+        }
+    }
+
     private suspend fun session(): String? {
         val active = currentSessionId()
         if (sessionId != active) {
             sessionId = active
             ids = emptySet()
+            crewIds = emptySet()
         }
         return active
     }

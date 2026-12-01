@@ -7,6 +7,10 @@ import io.festicore.domain.festival.entity.FestivalCrewGatherResponse
 import io.festicore.domain.festival.entity.FestivalCrewState
 import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.domain.festival.entity.FestivalPackDocument
+import io.festicore.domain.festival.moderation.CrewReportReason
+import io.festicore.domain.festival.moderation.FestivalBlockedEntry
+import io.festicore.domain.festival.moderation.FestivalBlockedList
+import io.festicore.domain.festival.moderation.FestivalModerationUseCase
 import io.festicore.feature.festival.festivallist.FakeCurrentUserProvider
 import io.festicore.feature.festival.liveboard.FakeBoardSelectionUseCase
 import io.festicore.feature.festival.liveboard.FakeLiveBoardUseCase
@@ -36,6 +40,16 @@ class CrewViewModelTest {
             liveBoardUseCase = FakeLiveBoardUseCase(),
             boardSelectionUseCase = FakeBoardSelectionUseCase(),
             currentUserProvider = FakeCurrentUserProvider("user_a"),
+            moderation = object : FestivalModerationUseCase {
+                override suspend fun reportCrewMember(
+                    crewId: String,
+                    userId: String,
+                    reason: CrewReportReason,
+                ) = Unit
+                override suspend fun blockCrewMember(crewId: String, userId: String) = Unit
+                override suspend fun blockedList() = FestivalBlockedList(emptyList(), emptyList())
+                override suspend fun unblock(entry: FestivalBlockedEntry) = Unit
+            },
             clock = MutableClock(now),
             sleep = sleep,
         )

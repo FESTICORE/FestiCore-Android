@@ -7,6 +7,7 @@ import io.festicore.domain.festival.entity.FestivalLiveBoardError
 import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.domain.festival.flagdetail.FestivalFlagUseCase
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
+import io.festicore.feature.festival.crew.withEulReul
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.FlagFollowData
@@ -80,7 +81,7 @@ class FlagViewModel(
                 directory = state.directory.copy(
                     pendingFollows = state.directory.pendingFollows - ids,
                     followOverrides = state.directory.followOverrides - ids,
-                    toast = "$flagName 깃발을 차단했어요",
+                    toast = FlagDirectoryToast("${flagName.withEulReul()} 차단했어요", showsIcon = false),
                 ),
             )
         }
@@ -308,8 +309,8 @@ class FlagViewModel(
         val toast =
             when (error) {
                 is FestivalFlagFollowError.LoginRequired, is FestivalFlagFollowError.TermsRequired -> null
-                is FestivalFlagFollowError.LimitReached -> LIMIT_TOAST
-                else -> FAILURE_TOAST
+                is FestivalFlagFollowError.LimitReached -> FlagDirectoryToast(LIMIT_TOAST)
+                else -> FlagDirectoryToast(FAILURE_TOAST)
             }
         reduce { state.copy(directory = state.directory.copy(pendingFollows = pending, toast = toast ?: state.directory.toast)) }
         when {

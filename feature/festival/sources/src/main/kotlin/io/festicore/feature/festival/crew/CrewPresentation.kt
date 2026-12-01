@@ -18,6 +18,7 @@ data class CrewPresentation(
     /** 크루가 끝나 기록만 보는 상태(S07 I). 모여! · 초대 · 내 상태를 숨긴다. */
     val isArchived: Boolean,
     val members: List<Member>,
+    val hiddenMemberCount: Int,
     val gather: Gather?,
     val gatherTitle: String,
     val canGather: Boolean,
@@ -63,7 +64,7 @@ data class CrewPresentation(
 
         fun of(crew: CrewState, now: Instant): CrewPresentation {
             val live = crew.live
-            val count = live?.members?.size ?: crew.crew?.members?.size ?: 0
+            val count = live?.memberCount ?: crew.crew?.memberCount ?: 0
             val archivedAt = crew.crew?.archivedAt
             val summary =
                 if (archivedAt != null) {
@@ -113,6 +114,7 @@ data class CrewPresentation(
                 memberCount = "$count / ${FestivalCrew.MAX_MEMBERS}",
                 isArchived = archivedAt != null,
                 members = members,
+                hiddenMemberCount = if (live == null) 0 else (count - members.size).coerceAtLeast(0),
                 gather = gather,
                 gatherTitle = gatherTitle,
                 canGather = canGather,
@@ -172,6 +174,8 @@ internal fun String.withEuro(): String {
     val jongseong = (last - HANGUL_FIRST) % JONGSEONG_COUNT
     return this + if (jongseong == 0 || jongseong == RIEUL) "로" else "으로"
 }
+
+internal fun String.withEulReul(): String = this + if (withIGa().endsWith("가")) "를" else "을"
 
 /** "…이/가". 숫자로 끝나면 읽는 소리(영 · 일 · 삼 · 육 · 칠 · 팔은 받침)로 고른다. 한글 · 숫자가 아니면 "이"를 쓴다(iOS `withIGa`). */
 internal fun String.withIGa(): String {

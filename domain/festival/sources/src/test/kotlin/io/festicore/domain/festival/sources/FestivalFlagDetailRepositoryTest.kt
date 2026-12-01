@@ -92,6 +92,15 @@ class FestivalFlagDetailRepositoryTest {
     }
 
     @Test
+    fun `차단된 깃발 404와 존재하지 않는 깃발 404를 구분한다`() = runTest {
+        sessionId = "session-1"
+        response = fail(HttpStatusCode.NotFound, "FLAG_BLOCKED")
+        assertTrue(failure { useCase.detail("flg_a") } is FestivalFlagDetailError.Blocked)
+        response = fail(HttpStatusCode.NotFound, "FLAG_NOT_FOUND")
+        assertTrue(failure { useCase.detail("flg_a") } is FestivalFlagDetailError.NotFound)
+    }
+
+    @Test
     fun `로그인 응답을 도메인 값으로 바꾸고 공개 상세 요청을 보낸다`() = runTest {
         sessionId = "session-1"
         response = ok(detailJson(viewer = ""","isFollowing":true,"isBearer":false,"isPinned":true"""))

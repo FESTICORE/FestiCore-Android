@@ -21,7 +21,7 @@ internal fun CrewDto.toDomain(): FestivalCrew {
         if (member.userId.isEmpty() || member.nickname.isEmpty() || joinedAt == null) throw FestivalCrewError.InvalidResponse()
         FestivalCrew.Member(userId = member.userId, nickname = member.nickname, joinedAt = joinedAt)
     }
-    if (live != null && live?.id != id) throw FestivalCrewError.InvalidResponse()
+    if (live != null && live.id != id) throw FestivalCrewError.InvalidResponse()
     return FestivalCrew(
         id = id,
         festivalId = festivalId,
@@ -32,6 +32,7 @@ internal fun CrewDto.toDomain(): FestivalCrew {
         inviteExpiresAt = optionalDate(inviteExpiresAt),
         live = live?.toDomain(),
         archivedAt = optionalDate(archivedAt),
+        memberCount = memberCount ?: members.size,
     )
 }
 

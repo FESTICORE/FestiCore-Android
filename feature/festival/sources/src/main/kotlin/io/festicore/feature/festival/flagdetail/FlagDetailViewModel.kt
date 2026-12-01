@@ -412,6 +412,9 @@ class FlagDetailViewModel(
             when {
                 generation != state.loadGeneration -> state
 
+                error is FestivalFlagDetailError.Blocked ->
+                    state.copy(content = FlagDetailContent.Failed(FlagDetailFailure.Blocked), isOffline = false)
+
                 error is FestivalFlagDetailError.NotFound ->
                     state.copy(content = FlagDetailContent.Failed(FlagDetailFailure.NotFound), isOffline = false)
 

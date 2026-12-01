@@ -29,6 +29,9 @@ object FlagApi {
     fun report(flagId: String) = "$FLAGS/$flagId/report"
 
     const val BLOCKED_FLAGS = "$FLAGS/blocked"
+    const val BLOCKED_LIST = "$BLOCKED_FLAGS/list"
+
+    fun blockedFlag(flagId: String) = "$BLOCKED_FLAGS/$flagId"
 
     fun block(flagId: String) = "$FLAGS/$flagId/block"
 

@@ -78,6 +78,7 @@ fun rememberFlagFlowEntries(
     detailContext: StateFlow<FlagDetailContext>,
     onLoginRequested: (FlagLoginContext?) -> Unit,
     onTermsAcceptanceRequested: () -> Unit,
+    onBlockedListRequested: () -> Unit = {},
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
     festivalTransferContent: @Composable (flagId: String, onTransferred: () -> Unit, onClose: () -> Unit) -> Unit = { _, _, _ -> },
@@ -137,6 +138,10 @@ fun rememberFlagFlowEntries(
                             )
                         },
                         onFestivalTransferRequested = coordinator::openFestivalTransfer,
+                        onBlockedListRequested = {
+                            coordinator.goBack()
+                            onBlockedListRequested()
+                        },
                     )
                 }
                 entry<FlagRoute.FestivalTransfer> { key ->

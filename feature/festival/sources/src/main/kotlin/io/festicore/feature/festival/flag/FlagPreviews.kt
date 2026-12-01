@@ -58,7 +58,7 @@ private fun FlagSortMenuPreview() {
             festivalId = "preview",
             snapshot = PreviewSnapshot,
             viewState = FlagViewState.Loaded,
-            directory = PreviewDirectory.copy(isSortMenuPresented = true, toast = "팔로우는 100개까지 할 수 있어요"),
+            directory = PreviewDirectory.copy(isSortMenuPresented = true, toast = FlagDirectoryToast("팔로우는 100개까지 할 수 있어요")),
         ),
     )
 }
@@ -132,6 +132,19 @@ private fun FlagEndedPreview() {
             ),
             viewState = FlagViewState.Loaded,
             directory = PreviewDirectory,
+        ),
+    )
+}
+
+@Preview(name = "S17-B · 깃발 차단 직후")
+@Composable
+private fun FlagBlockedToastPreview() {
+    FlagContent(
+        FlagState(
+            festivalId = "preview",
+            snapshot = PreviewSnapshot,
+            viewState = FlagViewState.Loaded,
+            directory = PreviewDirectory.copy(toast = FlagDirectoryToast("호락호락을 차단했어요", showsIcon = false)),
         ),
     )
 }

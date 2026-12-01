@@ -15,6 +15,7 @@ data class FestivalCrew(
     val live: FestivalLiveBoardSnapshot.Crew? = null,
     /** 축제가 끝나 보관된 시각. 보관된 크루는 읽기만 할 수 있다. */
     val archivedAt: Instant? = null,
+    val memberCount: Int = members.size,
 ) {
     data class Member(
         val userId: String,

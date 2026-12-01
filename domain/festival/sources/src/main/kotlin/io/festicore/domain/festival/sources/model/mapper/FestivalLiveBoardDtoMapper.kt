@@ -84,6 +84,7 @@ internal fun FestivalLiveCrewDto.toDomain() = FestivalLiveBoardSnapshot.Crew(
         )
     },
     ownerId = ownerId,
+    memberCount = memberCount ?: members.size,
     gatherRequest = gatherRequest?.let { request ->
         FestivalIsoTime.parse(request.at)?.let { at ->
             FestivalLiveBoardSnapshot.Crew.GatherRequest(

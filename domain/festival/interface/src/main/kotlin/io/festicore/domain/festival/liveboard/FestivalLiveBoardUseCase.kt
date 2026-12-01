@@ -20,6 +20,8 @@ interface FestivalLiveBoardUseCase {
 
     suspend fun knownBlockedFlagIds(): Set<String>
 
+    suspend fun knownBlockedCrewIds(): Set<String> = emptySet()
+
     /** 축제 공식 인스타그램 최근 게시물. */
     suspend fun officialNews(festivalId: String): FestivalOfficialNews
 

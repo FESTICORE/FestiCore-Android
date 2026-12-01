@@ -10,6 +10,7 @@ import io.festicore.core.network.response.ErrorBody
 import io.festicore.service.api.base.AuthSessionError
 import io.festicore.service.api.base.bearerAuthorization
 import io.festicore.service.api.flag.FlagApi
+import io.festicore.service.apiendpoint.common.deleteWithSession
 import io.festicore.service.apiendpoint.common.idempotencyKey
 import io.festicore.service.apiendpoint.common.newIdempotencyKey
 import io.ktor.client.HttpClient
@@ -96,6 +97,17 @@ class FlagRequest(@PublishedApi internal val client: HttpClient) {
             bearerAuthorization(expectedSessionId)
         }
     }
+
+    suspend inline fun <reified T> blockedList(expectedSessionId: String): T = unwrapAuth {
+        client.festiCoreRequest {
+            method = HttpMethod.Get
+            url(FlagApi.BLOCKED_LIST)
+            bearerAuthorization(expectedSessionId)
+        }
+    }
+
+    suspend fun unblock(flagId: String, expectedSessionId: String) =
+        client.deleteWithSession(FlagApi.blockedFlag(flagId), expectedSessionId)
 
     /** `PUT api/v1/me/pinned-flag` `{flagId}`. 해제는 `flagId: null`을 명시한다. Bearer 대상. */
     suspend inline fun <reified T> setPinnedFlag(body: PinnedFlagBody, expectedSessionId: String? = null): T = unwrapAuth {

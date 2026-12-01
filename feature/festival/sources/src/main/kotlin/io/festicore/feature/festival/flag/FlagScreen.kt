@@ -371,11 +371,13 @@ private fun LoadingContent() {
 
 /** 아래에서 올라오는 토스트. 만료(2초)는 ViewModel이 맡는다. 사라지는 동안 마지막 문구를 둔다. */
 @Composable
-internal fun FlagToast(message: String?, modifier: Modifier) {
+internal fun FlagToast(message: FlagDirectoryToast?, modifier: Modifier) {
     var lastMessage by remember { mutableStateOf(message) }
     if (message != null) lastMessage = message
     FCToastOverlay(visible = message != null, modifier = modifier) {
-        lastMessage?.let { FCToast(FCToastItem(R.drawable.ic_circle_info_16, it)) }
+        lastMessage?.let {
+            FCToast(FCToastItem(icon = R.drawable.ic_circle_info_16.takeIf { _ -> it.showsIcon }, message = it.message))
+        }
     }
 }
 

@@ -50,6 +50,7 @@ fun SettingsHomeScreen(
     onNoticeListRequested: () -> Unit,
     onLegalDocumentRequested: (WebPage) -> Unit,
     onSessionLost: () -> Unit,
+    onBlockedListRequested: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.collectAsState()
@@ -100,6 +101,7 @@ fun SettingsHomeScreen(
         onHomeWidgetTapped = viewModel::onHomeWidgetTapped,
         onNotificationsTapped = viewModel::onNotificationsTapped,
         onAccountTapped = viewModel::onAccountTapped,
+        onBlockedListTapped = onBlockedListRequested,
         onNoticeTapped = viewModel::onNoticeTapped,
         onContactTapped = viewModel::onContactTapped,
         onLegalDocumentTapped = viewModel::onLegalDocumentTapped,
@@ -130,6 +132,7 @@ fun SettingsHomeContent(
     onHomeWidgetTapped: () -> Unit = {},
     onNotificationsTapped: () -> Unit = {},
     onAccountTapped: () -> Unit = {},
+    onBlockedListTapped: () -> Unit = {},
     onNoticeTapped: () -> Unit = {},
     onContactTapped: () -> Unit = {},
     onLegalDocumentTapped: (SettingsLegalDocument) -> Unit = {},
@@ -166,6 +169,8 @@ fun SettingsHomeContent(
             if (state.showsAccount) {
                 SettingsSection(title = "계정") {
                     FCListRow(label = "계정", value = state.account.profile?.user?.nickname, onClick = onAccountTapped)
+                    SettingsRowDivider()
+                    FCListRow(label = "차단 목록", onClick = onBlockedListTapped)
                 }
             }
             SettingsSection(title = "정보") {

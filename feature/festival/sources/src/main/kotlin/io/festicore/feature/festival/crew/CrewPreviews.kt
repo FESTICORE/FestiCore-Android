@@ -203,3 +203,63 @@ private fun CrewJoinOtherCrewPreview() {
         onDismiss = {},
     )
 }
+
+private val ModerationPreviewState = PreviewState.copy(
+    live = PreviewLive.copy(
+        ownerId = "user_b",
+        members = PreviewLive.members.map {
+            when (it.id) {
+                "user_me" -> it.copy(nickname = "준호")
+                "user_b" -> it.copy(nickname = "한솔")
+                else -> it.copy(nickname = "민지")
+            }
+        },
+        gatherRequest = null,
+    ),
+    crew = PreviewCrew.copy(ownerId = "user_b"),
+)
+private val ModerationPreviewMembers = CrewPresentation.of(ModerationPreviewState, PreviewNow).members
+
+@Preview(name = "S16-E · 크루원 메뉴")
+@Composable
+private fun CrewMemberMenuPreview() {
+    CrewContent(state = ModerationPreviewState)
+    CrewModerationOverlay(CrewDestination.Moderation.MemberMenu(ModerationPreviewMembers.last()))
+}
+
+@Preview(name = "S16-G · 크루장 메뉴")
+@Composable
+private fun CrewLeaderReportMenuPreview() {
+    CrewContent(state = ModerationPreviewState)
+    CrewModerationOverlay(CrewDestination.Moderation.MemberMenu(ModerationPreviewMembers.first { it.isLeader }))
+}
+
+@Preview(name = "S16-F · 크루원 신고")
+@Composable
+private fun CrewMemberReportPreview() {
+    CrewContent(state = ModerationPreviewState)
+    CrewModerationOverlay(
+        CrewDestination.Moderation.Report(
+            ModerationPreviewMembers.last(),
+            io.festicore.domain.festival.moderation.CrewReportReason.Nickname,
+        ),
+    )
+}
+
+@Preview(name = "S17-C · 크루원 차단 확인")
+@Composable
+private fun CrewMemberBlockConfirmPreview() {
+    CrewContent(state = ModerationPreviewState)
+    CrewModerationOverlay(CrewDestination.Moderation.ConfirmBlock(ModerationPreviewMembers.last()))
+}
+
+@Preview(name = "S17-D · 크루원 차단 완료")
+@Composable
+private fun CrewMemberBlockedPreview() {
+    CrewContent(
+        state = ModerationPreviewState.copy(
+            live = ModerationPreviewState.live?.hidingBlockedMembers(setOf("user_c")),
+            toast = CrewToast.Blocked("민지"),
+        ),
+    )
+}

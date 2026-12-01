@@ -14,7 +14,7 @@ sealed interface FlagDetailContent {
 }
 
 /** 첫 조회 실패 종류. */
-enum class FlagDetailFailure { NotFound, Unavailable }
+enum class FlagDetailFailure { NotFound, Blocked, Unavailable }
 
 /** 화면 아래 짧은 안내(iOS `State.Toast`). 홈 위젯 대표 변경 실패도 같은 하단 토스트를 쓴다. */
 sealed interface FlagDetailToast {

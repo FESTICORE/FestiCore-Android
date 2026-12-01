@@ -103,7 +103,13 @@ class FlagViewModelTest {
         val after = before.copy(activeFlags = emptyList(), followedFlags = listOf(FlagFixtures.flag("another")))
         viewModel().test(this, initialState = FlagFixtures.loadedState(before)) {
             containerHost.onFlagsBlocked(setOf("flag"), "호락호락")
-            expectState { copy(generation = 1, snapshot = after, directory = directory.copy(toast = "호락호락 깃발을 차단했어요")) }
+            expectState {
+                copy(
+                    generation = 1,
+                    snapshot = after,
+                    directory = directory.copy(toast = FlagDirectoryToast("호락호락을 차단했어요", showsIcon = false)),
+                )
+            }
             containerHost.onLoaded("festival", 0, before).join()
             assertEquals(after, containerHost.container.stateFlow.value.snapshot)
             cancelAndIgnoreRemainingItems()

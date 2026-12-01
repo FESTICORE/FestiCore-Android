@@ -14,6 +14,7 @@ data class CrewDto(
     val inviteExpiresAt: String? = null,
     val archivedAt: String? = null,
     val live: FestivalLiveCrewDto? = null,
+    val memberCount: Int? = null,
 ) {
     @Serializable
     data class Member(

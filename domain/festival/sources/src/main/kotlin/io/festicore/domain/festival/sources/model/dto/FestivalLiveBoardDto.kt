@@ -42,6 +42,7 @@ data class FestivalLiveCrewDto(
     val ownerId: String? = null,
     val gatherRequest: FestivalLiveGatherRequestDto? = null,
     val gatherAvailableAt: String? = null,
+    val memberCount: Int? = null,
 )
 
 @Serializable

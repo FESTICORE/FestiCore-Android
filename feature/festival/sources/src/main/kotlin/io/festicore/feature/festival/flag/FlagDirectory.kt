@@ -42,12 +42,17 @@ data class FlagDirectoryState(
     val sort: FlagSort = FlagSort.Active,
     val isSortMenuPresented: Boolean = false,
     val zoneNames: Map<String, String> = emptyMap(),
-    val toast: String? = null,
+    val toast: FlagDirectoryToast? = null,
     val pendingFollows: Map<String, Int?> = emptyMap(),
     val followOverrides: Map<String, FlagFollowOverride> = emptyMap(),
 ) {
     fun isPending(id: String): Boolean = pendingFollows.containsKey(id)
 }
+
+data class FlagDirectoryToast(
+    val message: String,
+    val showsIcon: Boolean = true,
+)
 
 /** 디렉토리의 정렬 · 필터 · reconcile 순수 함수(iOS `FestivalFlagDirectory` 확장). */
 internal object FlagDirectory {

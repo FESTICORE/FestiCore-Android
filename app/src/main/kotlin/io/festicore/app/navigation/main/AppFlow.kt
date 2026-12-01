@@ -75,6 +75,7 @@ import io.festicore.feature.timetable.rememberTimetableFlowEntries
 import io.festicore.feature.timetable.schedulepick.SchedulePickScreen
 import io.festicore.feature.web.WebPage
 import io.festicore.feature.web.WebScreen
+import io.festicore.ui.designkit.component.navigation.FCTabBarTab
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -271,6 +272,10 @@ private fun HomeWithCovers(
             onTermsAcceptanceRequested = coordinator::onTermsAcceptanceRequested,
             coordinator = flagCoordinator,
             flagViewModel = flagViewModel,
+            onBlockedListRequested = {
+                profileCoordinator.onOpenBlockedList()
+                mainTab.onTabSelected(FCTabBarTab.My)
+            },
             festivalTransferContent = { flagId, onTransferred, onClose ->
                 BearerFestivalTransferScreen(flagId = flagId, onTransferred = { onTransferred() }, onClose = onClose)
             },

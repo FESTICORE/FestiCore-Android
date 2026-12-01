@@ -136,6 +136,18 @@ fun CrewScreen(
         onGatherResponseTapped = viewModel::onGatherResponseTapped,
         onRetryTapped = viewModel::onRetryTapped,
         onShareTapped = { url -> shareInvite(context, url) },
+        onMemberMenuTapped = viewModel::onMemberMenuTapped,
+    )
+
+    CrewModerationOverlay(
+        destination = state.destination as? CrewDestination.Moderation,
+        sending = state.isSendingModeration,
+        onDismiss = viewModel::onDestinationDismissed,
+        onReportTapped = viewModel::onReportMemberTapped,
+        onBlockTapped = viewModel::onBlockMemberTapped,
+        onReasonSelected = viewModel::onReportReasonSelected,
+        onReportSubmitted = viewModel::onReportMemberSubmitted,
+        onBlockConfirmed = viewModel::onBlockMemberConfirmed,
     )
 
     CrewGatherSheet(
@@ -193,6 +205,7 @@ fun CrewContent(
     onGatherResponseTapped: (FestivalCrewGatherResponse) -> Unit = {},
     onRetryTapped: () -> Unit = {},
     onShareTapped: (String) -> Unit = {},
+    onMemberMenuTapped: (String) -> Unit = {},
 ) {
     val presentation = CrewPresentation.of(state, state.now)
     var statusPanelHeight by remember { mutableIntStateOf(0) }
@@ -241,7 +254,7 @@ fun CrewContent(
                             onClick = onGatherTapped,
                         )
                     }
-                    Members(state, presentation, onRetryTapped, onShareTapped)
+                    Members(state, presentation, onRetryTapped, onShareTapped, onMemberMenuTapped)
                 }
                 CrewToastView(state.toast, Modifier.align(Alignment.BottomCenter))
             }
@@ -402,6 +415,7 @@ private fun Members(
     presentation: CrewPresentation,
     onRetryTapped: () -> Unit,
     onShareTapped: (String) -> Unit,
+    onMemberMenuTapped: (String) -> Unit,
 ) {
     when {
         presentation.members.isEmpty() && state.load == CrewLoad.Loading ->
@@ -426,8 +440,24 @@ private fun Members(
                         .background(FestiCoreSemanticColor.backgroundElevated.color, RoundedCornerShape(FestiCoreRadius.r16)),
             ) {
                 CardHeader(presentation.memberCount)
-                presentation.members.forEach { MemberRow(it) }
-                if (presentation.members.size == 1 && !presentation.isArchived) AloneEmpty(state.inviteUrl, onShareTapped)
+                presentation.members.forEach { member ->
+                    val onMore = if (!member.isMe && state.sessionUserId != null) {
+                        { onMemberMenuTapped(member.id) }
+                    } else {
+                        null
+                    }
+                    MemberRow(member, onMore)
+                }
+                if (presentation.hiddenMemberCount > 0) {
+                    Text(
+                        text = "차단한 크루원 ${presentation.hiddenMemberCount}명은 보이지 않아요",
+                        style = FestiCoreTextStyle.baseCaption1Regular.textStyle,
+                        color = FestiCoreSemanticColor.labelAssistive.color,
+                        modifier = Modifier.padding(horizontal = FestiCoreSpacing.paddingP16, vertical = FestiCoreSpacing.paddingP12),
+                    )
+                } else if (presentation.members.size == 1 && !presentation.isArchived) {
+                    AloneEmpty(state.inviteUrl, onShareTapped)
+                }
             }
     }
 }
@@ -499,7 +529,7 @@ private fun AloneEmpty(inviteUrl: String?, onShareTapped: (String) -> Unit) {
 
 /** `FCCrewRow`와 같은 구성. 존이 없으면 칩을 그리지 않는다(Figma S07 Crew Row). */
 @Composable
-private fun MemberRow(member: CrewPresentation.Member) {
+private fun MemberRow(member: CrewPresentation.Member, onMore: (() -> Unit)?) {
     val primary = if (member.isInactive) FestiCoreSemanticColor.labelAssistive else FestiCoreSemanticColor.labelNormal
     Row(
         modifier =
@@ -513,7 +543,11 @@ private fun MemberRow(member: CrewPresentation.Member) {
     ) {
         FCAvatar(initial = member.nickname)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = member.nickname,
                     style = FestiCoreTextStyle.baseCalloutBold.textStyle,
@@ -524,6 +558,17 @@ private fun MemberRow(member: CrewPresentation.Member) {
                 )
                 if (member.isMe) FCTag("나")
                 if (member.isLeader) FCTag("크루장")
+                if (onMore != null) {
+                    Spacer(Modifier.weight(1f))
+                    Image(
+                        painter = painterResource(R.drawable.ic_ellipsis_24),
+                        contentDescription = "${member.nickname} 메뉴",
+                        modifier = Modifier.size(24.dp)
+                            .alpha(if (member.isInactive) 1f else INACTIVE_OPACITY)
+                            .clickable(role = Role.Button, onClick = onMore),
+                        colorFilter = ColorFilter.tint(FestiCoreSemanticColor.labelAssistive.color),
+                    )
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -617,6 +662,8 @@ private fun toastItem(toast: CrewToast): FCToastItem = when (toast) {
     is CrewToast.Removed -> FCToastItem(icon = R.drawable.ic_check, message = "${toast.nickname}님을 내보냈어요")
     CrewToast.StatusFailed -> FCToastItem(icon = R.drawable.ic_circle_info_16, message = "상태를 보내지 못했어요. 다시 눌러 주세요")
     CrewToast.GatherExpired -> FCToastItem(icon = R.drawable.ic_circle_info_16, message = "모여 요청이 끝나서 응답하지 못했어요")
+    CrewToast.AlreadyReported -> FCToastItem(icon = null, message = "이미 신고한 크루원이에요")
+    is CrewToast.Blocked -> FCToastItem(icon = null, message = "${toast.nickname}님을 차단했어요")
 }
 
 /** 크루장 메뉴 시트 내용(iOS `FestivalCrewMenuView`). 이름 바꾸기와 크루원 고르기는 같은 시트 안에서 이어진다. */

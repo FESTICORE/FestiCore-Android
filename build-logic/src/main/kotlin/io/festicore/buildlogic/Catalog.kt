@@ -17,7 +17,7 @@ object AndroidConfig {
     const val TARGET_SDK = 36
     const val MIN_SDK = 26
     const val JVM_TOOLCHAIN = 21
-    const val APPLICATION_ID = "io.festiCore.co"
+    const val APPLICATION_ID = "io.festicore.co"
     const val VERSION_NAME = "1.0.0"
 }
 

@@ -29,7 +29,7 @@ android {
     compileSdk = AndroidConfig.COMPILE_SDK
 
     defaultConfig {
-        // 기존 Firebase Android 등록의 패키지 이름
+        // 정식 Android 앱의 패키지 이름
         applicationId = AndroidConfig.APPLICATION_ID
         minSdk = AndroidConfig.MIN_SDK
         targetSdk = AndroidConfig.TARGET_SDK

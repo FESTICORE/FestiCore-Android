@@ -15,6 +15,7 @@ import io.festicore.domain.festival.library.FestivalLibraryUseCase
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardPreferenceUseCase
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardRepository
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
+import io.festicore.domain.festival.moderation.FestivalModerationUseCase
 import io.festicore.domain.festival.notificationsettings.FestivalNotificationSettingsUseCase
 import io.festicore.domain.festival.pack.FestivalPackRepository
 import io.festicore.domain.festival.pack.FestivalPackUseCase
@@ -32,6 +33,7 @@ import io.festicore.domain.festival.sources.flag.FestivalFlagUseCaseImpl
 import io.festicore.domain.festival.sources.library.FestivalLibraryUseCaseImpl
 import io.festicore.domain.festival.sources.liveboard.FestivalLiveBoardPreferenceUseCaseImpl
 import io.festicore.domain.festival.sources.liveboard.FestivalLiveBoardUseCaseImpl
+import io.festicore.domain.festival.sources.moderation.FestivalModerationUseCaseImpl
 import io.festicore.domain.festival.sources.notificationsettings.FestivalNotificationSettingsUseCaseImpl
 import io.festicore.domain.festival.sources.pack.FestivalPackUseCaseImpl
 import io.festicore.domain.festival.sources.packdetail.FestivalPackDetailUseCaseImpl
@@ -77,6 +79,7 @@ val domainFestivalModule = module {
     factory<FestivalCatalogUseCase> { FestivalCatalogUseCaseImpl(get()) }
     factory<FestivalLibraryUseCase> { FestivalLibraryUseCaseImpl(get()) }
     single { FlagBlockStore(get(), get<AuthSession>()::currentSessionId) }
+    single<FestivalModerationUseCase> { FestivalModerationUseCaseImpl(get(), get(), get(), get<AuthSession>()::currentSessionId) }
     single<FestivalLiveBoardRepository> { FestivalLiveBoardRepositoryImpl(get(), get(), get(), get(), get()) }
     factory<FestivalLiveBoardUseCase> { FestivalLiveBoardUseCaseImpl(get()) }
     factory<FestivalLiveBoardPreferenceUseCase> { FestivalLiveBoardPreferenceUseCaseImpl(get(), get()) }

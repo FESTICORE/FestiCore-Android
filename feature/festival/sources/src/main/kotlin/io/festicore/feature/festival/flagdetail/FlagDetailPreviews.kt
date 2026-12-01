@@ -151,3 +151,15 @@ private fun FlagDetailFollowToastPreview() {
         ).copy(toast = FlagDetailToast.Followed(PreviewDetail.name)),
     )
 }
+
+@Preview(name = "S16-D · 이미 신고한 깃발")
+@Composable
+private fun FlagDetailAlreadyReportedPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail)).copy(toast = FlagDetailToast.AlreadyReported))
+}
+
+@Preview(name = "S17-I · 차단한 깃발 링크")
+@Composable
+private fun FlagDetailBlockedPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Failed(FlagDetailFailure.Blocked)))
+}

@@ -36,8 +36,15 @@ internal class FestivalLiveBoardRepositoryImpl(
 
     override suspend fun knownBlockedFlagIds(): Set<String> = blocks?.flagIds(refresh = false).orEmpty()
 
-    private suspend fun FestivalLiveBoardSnapshot.withoutBlocked(refresh: Boolean): FestivalLiveBoardSnapshot =
-        hidingBlockedFlags(blocks?.flagIds(refresh).orEmpty())
+    override suspend fun knownBlockedCrewIds(): Set<String> = blocks?.knownCrewIds().orEmpty()
+
+    private suspend fun FestivalLiveBoardSnapshot.withoutBlocked(refresh: Boolean): FestivalLiveBoardSnapshot {
+        val blockedFlags = blocks?.flagIds(refresh).orEmpty()
+        val blockedCrew = blocks?.knownCrewIds().orEmpty()
+        return hidingBlockedFlags(blockedFlags).let { board ->
+            if (blockedCrew.isEmpty()) board else board.copy(crew = board.crew?.hidingBlockedMembers(blockedCrew))
+        }
+    }
 
     override suspend fun officialNews(festivalId: String): FestivalOfficialNews = mapLiveBoardErrors {
         officialNewsService.officialNews(festivalId).toDomain()
