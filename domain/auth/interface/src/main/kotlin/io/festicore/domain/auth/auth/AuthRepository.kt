@@ -39,6 +39,9 @@ interface AuthRepository {
      */
     suspend fun updateNickname(nickname: String): AuthUser
 
+    /** 계정 기수 모드를 요청 세션에만 저장하고 서버 응답을 돌려준다. */
+    suspend fun setBearerMode(enabled: Boolean, expectedSessionId: String): Boolean
+
     /**
      * 서버에 로그아웃하고 로컬 세션을 지운다. 세션이 없으면 요청하지 않고 끝낸다.
      * 성공 · 401이면 요청한 세션만 지우고 끝낸다. 그 외 실패는 세션을 두고 오류를 던진다.

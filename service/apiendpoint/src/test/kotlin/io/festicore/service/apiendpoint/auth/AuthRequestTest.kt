@@ -104,6 +104,19 @@ class AuthRequestTest {
     }
 
     @Test
+    fun `기수 모드 PUT은 세션과 enabled false를 보내고 저장된 값을 읽는다`() = runTest {
+        val response = api("""{"code":"SUCCESS","message":"ok","data":{"bearerMode":false}}""")
+            .putBearerMode(BearerModeBody(enabled = false), expectedSessionId = "s1")
+
+        assertFalse(response.bearerMode)
+        val request = requests.single()
+        assertEquals(HttpMethod.Put, request.method)
+        assertEquals("https://example.test/api/v1/me/bearer-mode", request.url.toString())
+        assertEquals("""{"enabled":false}""", request.textBody)
+        assertEquals(BearerAuthorization("s1"), request.attributes[BearerAuthorizationKey])
+    }
+
+    @Test
     fun `patchMe는 PATCH로 가입 본문을 보내고 user를 읽는다`() = runTest {
         val user = api(
             """{"code":"SUCCESS","message":"ok","data":{"id":"u1","provider":"google","nickname":"roy","nicknameConfirmed":true,""" +

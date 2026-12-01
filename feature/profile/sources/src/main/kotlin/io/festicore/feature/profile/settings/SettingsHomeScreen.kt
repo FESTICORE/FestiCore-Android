@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.core.net.toUri
 import io.festicore.feature.profile.AccountState
 import io.festicore.feature.web.WebPage
+import io.festicore.ui.designkit.component.ad.LocalFestiCoreAdPrivacyAction
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.list.FCListRow
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -155,6 +156,10 @@ fun SettingsHomeContent(
                 FCListRow(label = "화면 모드", value = state.appearanceMode.summary, onClick = onAppearanceTapped)
                 SettingsRowDivider()
                 FCListRow(label = "홈 화면 위젯", onClick = onHomeWidgetTapped)
+                LocalFestiCoreAdPrivacyAction.current?.let { showPrivacyOptions ->
+                    SettingsRowDivider()
+                    FCListRow(label = "광고 개인정보 옵션", onClick = showPrivacyOptions)
+                }
             }
             SettingsSection(title = "선택적 분석·진단") {
                 FCListRow(label = "분석·진단 공유", value = if (state.analyticsEnabled) "켜짐" else "꺼짐", onClick = onAnalyticsTapped)

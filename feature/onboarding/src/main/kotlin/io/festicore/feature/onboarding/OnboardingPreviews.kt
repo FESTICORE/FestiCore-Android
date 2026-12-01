@@ -19,3 +19,15 @@ private fun OnboardingFirstPagePreview() {
 private fun OnboardingLastPagePreview() {
     OnboardingContent(state = OnboardingState(page = 3), onPageChanged = {}, onNextTapped = {}, onSkipTapped = {})
 }
+
+@OnboardingPreviews
+@Composable
+private fun OnboardingSecondPagePreview() {
+    OnboardingContent(state = OnboardingState(page = 1), onPageChanged = {}, onNextTapped = {}, onSkipTapped = {})
+}
+
+@OnboardingPreviews
+@Composable
+private fun OnboardingThirdPagePreview() {
+    OnboardingContent(state = OnboardingState(page = 2), onPageChanged = {}, onNextTapped = {}, onSkipTapped = {})
+}

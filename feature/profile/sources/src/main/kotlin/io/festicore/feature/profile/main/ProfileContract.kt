@@ -20,6 +20,7 @@ data class ProfileState(
     val bearerFlagsLoadFailed: Boolean = false,
     val packChangedSets: Map<String, Int> = emptyMap(),
     val packLoad: ProfilePackLoad = ProfilePackLoad.Idle,
+    val confirmingBearerModeOff: Boolean = false,
 ) {
     /** 로그인하지 않았으면 맨 위에 로그인 카드를 보인다. 계정 상태를 확인하는 동안에는 숨긴다. */
     val showsLoginPrompt: Boolean
@@ -28,6 +29,12 @@ data class ProfileState(
     /** 세션이 없을 때 상단 바 아래에 보이는 계정 문구. */
     val guestMessage: String?
         get() = account.message?.takeIf { !account.hasSession && it.isNotEmpty() }
+
+    val isBearerMode: Boolean
+        get() = account.profile?.bearerMode == true && bearerFlags.any { it.isOwner }
+
+    val visibleBearerFlag: BearerOwnedFlag?
+        get() = bearerFlags.firstOrNull { account.profile?.bearerMode != false || !it.isOwner }
 }
 
 /** 받은 팩 목록을 읽는 상태. 처음 읽는 동안만 스켈레톤을 보인다. iOS `ProfileFeature.PackLoad`. */
@@ -60,6 +67,8 @@ sealed interface ProfileSideEffect {
 
     /** 새 깃발 등록 흐름을 연다. */
     data object BearerEntryRequested : ProfileSideEffect
+
+    data class BearerModeRequested(val enabled: Boolean) : ProfileSideEffect
 
     /** 내 깃발의 프로필 또는 보드를 연다. */
     data class BearerFlagRequested(

@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.festicore.app.ads.NativeAdHost
 import io.festicore.app.application.AppearanceModeProvider
 import io.festicore.app.application.MainActivityProvider
 import io.festicore.app.application.applySystemBarStyle
@@ -39,7 +40,9 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(current) { applySystemBarStyle(current) }
                 AppearanceModeProvider(current) {
                     FestiCoreTheme {
-                        AppFlow(onLaunchContentReady = { isLaunchContentReady = true })
+                        NativeAdHost(this@MainActivity) {
+                            AppFlow(onLaunchContentReady = { isLaunchContentReady = true })
+                        }
                     }
                 }
             }

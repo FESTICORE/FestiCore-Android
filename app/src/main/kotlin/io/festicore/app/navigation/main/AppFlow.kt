@@ -217,6 +217,8 @@ private fun HomeWithCovers(
     }
     coordinator.collectSideEffect { sideEffect ->
         when (sideEffect) {
+            AppCoordinatorSideEffect.BearerModeUpdated -> flagViewModel.refresh()
+
             is AppCoordinatorSideEffect.OpenDeeplink -> {
                 festivalCoordinator.onExternalNavigation()
                 mainTab.open(sideEffect.deeplink)
@@ -296,6 +298,7 @@ private fun HomeWithCovers(
             onWithdrawRequested = coordinator::onWithdrawRequested,
             onRefreshRequested = coordinator::onProfileRefreshRequested,
             onNicknameUpdated = coordinator::onNicknameUpdated,
+            onBearerModeRequested = coordinator::onBearerModeRequested,
             profileViewModel = profileViewModel,
             onBearerEntryRequested = {
                 profileBearerRoute = BearerRoute.Register()
@@ -320,6 +323,7 @@ private fun HomeWithCovers(
                         startRoute = route,
                         viewerUserId = accountId,
                         onRegistered = { festivalId ->
+                            coordinator.onProfileRefreshRequested()
                             coroutineScope.launch {
                                 try {
                                     liveBoardPreferenceUseCase.saveSelectedFestivalId(festivalId)

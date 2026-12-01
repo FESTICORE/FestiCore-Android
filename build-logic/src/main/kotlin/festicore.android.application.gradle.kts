@@ -52,6 +52,21 @@ android {
                 applicationIdSuffix = config.getProperty("APPLICATION_ID_SUFFIX").orEmpty().ifEmpty { null }
                 resValue("string", "app_name", config.getProperty("APP_NAME"))
                 buildConfigField("Boolean", "IS_STAGE", (name == "stage").toString())
+                val admobAppId = if (name == "stage") {
+                    "ca-app-pub-3940256099942544~3347511713"
+                } else {
+                    secretValue("FESTICORE_ADMOB_ANDROID_APP_ID").trim()
+                }
+                val validAdMobAppId = Regex("ca-app-pub-[0-9]{16}~[0-9]{10}").matches(admobAppId)
+                val admobOptInKey = if (name == "stage") "FESTICORE_ADMOB_ANDROID_STAGE_TEST" else "FESTICORE_ADMOB_ANDROID_ENABLED"
+                manifestPlaceholders["admobAppId"] = if (validAdMobAppId) admobAppId else "ca-app-pub-3940256099942544~3347511713"
+                buildConfigField("String", "ADMOB_APP_ID", buildConfigString(admobAppId))
+                buildConfigField(
+                    "String",
+                    "ADMOB_NATIVE_UNIT",
+                    buildConfigString(secretValue("FESTICORE_ADMOB_ANDROID_NATIVE_UNIT").trim()),
+                )
+                buildConfigField("Boolean", "ADMOB_ENABLED", (secretValue(admobOptInKey) == "true").toString())
                 buildConfigField("String", "BASE_URL", "\"${config.getProperty("BASE_URL").orEmpty()}\"")
                 // 공개 값(웹 OAuth 클라이언트 ID · 약관 주소). 비밀 값은 여기에 두지 않는다.
                 buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"${config.getProperty("GOOGLE_SERVER_CLIENT_ID").orEmpty()}\"")

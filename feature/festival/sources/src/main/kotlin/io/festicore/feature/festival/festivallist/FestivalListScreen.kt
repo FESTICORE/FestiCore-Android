@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +60,8 @@ import androidx.lifecycle.LifecycleOwner
 import io.festicore.domain.festival.entity.FestivalOverview
 import io.festicore.feature.festival.accessibility.FestivalAccessibilityId
 import io.festicore.ui.designkit.R
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCCardAction
 import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.card.FCFestivalCard
@@ -298,17 +301,24 @@ private fun ListMode(
                     visibleFestivals.isEmpty() -> item(key = "empty") { ListEmptyCard(state, onRefreshRequested, onListFilterChanged) }
 
                     else -> {
-                        items(visibleFestivals, key = { it.id }) { festival ->
-                            FestivalCard(
-                                festival = festival,
-                                now = now,
-                                imageRevision = state.imageRevision,
-                                isBooked = festival.id in state.bookedFestivalIds,
-                                download = FestivalListPresentation.packDownloadDisplay(state.packDownloads, festival.id),
-                                onSelect = { onSelectFestival(festival.id) },
-                                onTicketLink = { onTicketLinkTapped(festival.id) },
-                                onDownloadPack = { onDownloadPack(festival.id) },
-                            )
+                        itemsIndexed(visibleFestivals, key = { _, festival -> festival.id }) { index, festival ->
+                            Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16)) {
+                                FestivalCard(
+                                    festival = festival,
+                                    now = now,
+                                    imageRevision = state.imageRevision,
+                                    isBooked = festival.id in state.bookedFestivalIds,
+                                    download = FestivalListPresentation.packDownloadDisplay(state.packDownloads, festival.id),
+                                    onSelect = { onSelectFestival(festival.id) },
+                                    onTicketLink = { onTicketLinkTapped(festival.id) },
+                                    onDownloadPack = { onDownloadPack(festival.id) },
+                                )
+                                if (state.filter == FestivalListFilter.All && !state.catalogRefreshFailed &&
+                                    state.offlineMessage == null && index == minOf(1, visibleFestivals.lastIndex)
+                                ) {
+                                    FestiCoreAdSlot(FestiCoreAdPlacement.FestivalList)
+                                }
+                            }
                         }
                         val cursor = state.nextCursor
                         if (state.filter == FestivalListFilter.All && cursor != null && !state.catalogRefreshFailed) {

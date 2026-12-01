@@ -42,6 +42,8 @@ import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCChip
 import io.festicore.ui.designkit.component.action.FCSortButton
 import io.festicore.ui.designkit.component.action.FCSortMenu
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.card.FCFlagCard
 import io.festicore.ui.designkit.component.card.FCFlagCardContext
@@ -296,7 +298,12 @@ private fun FlagList(
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12)) {
-                rows.forEach { row -> FlagCard(row, state.isOffline, onFollowTapped, onCardTapped) }
+                rows.forEachIndexed { index, row ->
+                    FlagCard(row, state.isOffline, onFollowTapped, onCardTapped)
+                    if (!state.isOffline && !state.isRefreshFailed && index == minOf(2, rows.lastIndex)) {
+                        FestiCoreAdSlot(FestiCoreAdPlacement.FlagDirectory)
+                    }
+                }
             }
         }
     }

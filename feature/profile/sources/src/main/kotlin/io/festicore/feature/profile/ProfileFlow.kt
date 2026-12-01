@@ -91,6 +91,7 @@ fun rememberProfileFlowEntries(
     readHomeWidgetStatus: () -> HomeWidgetStatus,
     onHomeWidgetPinRequested: () -> Boolean,
     homeWidgetInstallationChanges: kotlinx.coroutines.flow.Flow<Unit> = kotlinx.coroutines.flow.emptyFlow(),
+    onBearerModeRequested: (Boolean) -> Unit = {},
     onBearerEntryRequested: () -> Unit = {},
     onBearerFlagsRetryTapped: () -> Unit = {},
     onBearerFlagsLoadFailed: () -> Unit = {},
@@ -127,6 +128,7 @@ fun rememberProfileFlowEntries(
                         onBearerFlagsRetryTapped = onBearerFlagsRetryTapped,
                         onBearerFlagsLoadFailed = onBearerFlagsLoadFailed,
                         onBearerFlagRequested = onBearerFlagRequested,
+                        onBearerModeRequested = onBearerModeRequested,
                     )
                 }
                 entry<ProfileRoute.PackDetail> { key ->

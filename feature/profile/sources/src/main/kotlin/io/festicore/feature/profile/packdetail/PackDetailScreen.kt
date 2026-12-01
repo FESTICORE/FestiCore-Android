@@ -49,6 +49,8 @@ import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCLastRideCard
 import io.festicore.ui.designkit.component.label.FCChecklistProgress
 import io.festicore.ui.designkit.component.label.FCSourceLine
@@ -454,6 +456,7 @@ private fun Checklist(
             }
         }
     }
+    if (!state.isEditingChecklist) FestiCoreAdSlot(FestiCoreAdPlacement.Checklist)
 }
 
 /** Figma Add Item Row(default): plus 20, 간격 10, Callout/Medium · Label/Neutral. 누르면 편집을 켠다. */

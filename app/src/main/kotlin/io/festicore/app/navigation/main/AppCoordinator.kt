@@ -21,6 +21,7 @@ import io.festicore.feature.profile.AccountState
 import io.festicore.service.auth.expiry.SessionExpiry
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -79,6 +80,8 @@ data class AppCoordinatorState(
 sealed interface AppCoordinatorSideEffect {
     /** 대기에서 꺼낸 딥링크를 메인 탭에서 연다(iOS `openDeeplink`). */
     data class OpenDeeplink(val deeplink: FestiCoreDeeplink) : AppCoordinatorSideEffect
+
+    data object BearerModeUpdated : AppCoordinatorSideEffect
 }
 
 /**
@@ -113,8 +116,7 @@ class AppCoordinator(
         }
 
     private val hasSplashStarted = AtomicBoolean(false)
-    private val isCheckingProfile = AtomicBoolean(false)
-    private val isRecheckPending = AtomicBoolean(false)
+    private val profileRequest = AtomicReference(ProfileRequest.Idle)
 
     private val accountState = MutableStateFlow(AccountState())
 
@@ -312,6 +314,64 @@ class AppCoordinator(
 
     /** 계정 화면 회원 탈퇴 확인(iOS `AccountCoordinator.withdrawRequested`). */
     fun onWithdrawRequested() = startAccountOperation(AccountOperation.Withdraw)
+
+    fun onBearerModeRequested(enabled: Boolean) = intent {
+        if (!profileRequest.compareAndSet(ProfileRequest.Idle, ProfileRequest.Running)) {
+            showBearerModeBusyMessage()
+            return@intent
+        }
+        val generation = accountOperationGeneration.get()
+        var updating = false
+        try {
+            val previous = accountState.value
+            val profile = previous.profile ?: return@intent
+            if (!previous.hasSession || profile.bearerMode == null || profile.bearerMode == enabled) return@intent
+            if (previous.isLoading) {
+                showBearerModeBusyMessage()
+                return@intent
+            }
+            updating = true
+            accountState.update { it.copy(isLoading = true, bearerModeMessage = null) }
+            val sessionId = currentSessionId() ?: return@intent
+            if (accountOperationGeneration.get() != generation || accountState.value.profile?.user?.id != profile.user.id) return@intent
+            val result = try {
+                Result.success(authRepository.setBearerMode(enabled, sessionId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure<Boolean>(e)
+            }
+            if (accountOperationGeneration.get() != generation) return@intent
+            val current = currentSessionId()
+            val error = result.exceptionOrNull()
+            if (error is AuthDomainError.NotAuthenticated && (current == null || current == sessionId)) {
+                onProfileRechecked(sessionId, Result.failure(error))
+                return@intent
+            }
+            if (current != sessionId) return@intent
+            val confirmed = result.getOrNull()
+            accountState.update { account ->
+                val current = account.profile
+                if (current == null || current.user.id != profile.user.id) {
+                    account
+                } else if (confirmed == null) {
+                    account.copy(bearerModeMessage = "기수 모드를 바꾸지 못했어요. 다시 시도해 주세요.")
+                } else {
+                    account.copy(profile = current.copy(bearerMode = confirmed))
+                }
+            }
+            if (confirmed != null) postSideEffect(AppCoordinatorSideEffect.BearerModeUpdated)
+        } finally {
+            if (updating && accountOperationGeneration.get() == generation) accountState.update { it.copy(isLoading = false) }
+            finishProfileRequest()
+        }
+    }
+
+    private fun showBearerModeBusyMessage() {
+        accountState.update {
+            if (it.hasSession) it.copy(bearerModeMessage = BEARER_MODE_BUSY_MESSAGE) else it
+        }
+    }
 
     /** 닉네임을 바꿨다(iOS `session.profileUpdated`). 지금 계정과 같은 사용자일 때만 계정 상태의 사용자를 바꾼다. */
     fun onNicknameUpdated(user: AuthUser) {
@@ -564,11 +624,10 @@ class AppCoordinator(
     private suspend fun recheckProfile(): Unit = subIntent {
         if (state.launchLogin && state.coverTop !is AuthRoute.SignUp) return@subIntent
         if (runningAccountOperation != null) return@subIntent
-        if (!isCheckingProfile.compareAndSet(false, true)) {
-            // 진행 중에 온 요청은 하나로 모아 끝난 뒤 한 번만 다시 확인한다.
-            isRecheckPending.set(true)
-            return@subIntent
+        val previous = profileRequest.getAndUpdate {
+            if (it == ProfileRequest.Idle) ProfileRequest.Running else ProfileRequest.RecheckPending
         }
+        if (previous != ProfileRequest.Idle) return@subIntent
         try {
             val sessionId = currentSessionId()
             if (sessionId == null) {
@@ -586,9 +645,13 @@ class AppCoordinator(
                 onProfileRechecked(sessionId, result)
             }
         } finally {
-            isCheckingProfile.set(false)
+            finishProfileRequest()
         }
-        if (isRecheckPending.getAndSet(false)) recheckProfile()
+    }
+
+    /** 조회와 변경이 겹치면 프로필 조회를 다음 한 번으로 모은다. */
+    private fun finishProfileRequest() {
+        if (profileRequest.getAndSet(ProfileRequest.Idle) == ProfileRequest.RecheckPending) intent { recheckProfile() }
     }
 
     /**
@@ -617,7 +680,14 @@ class AppCoordinator(
         }
         // iOS `handleProfileLoaded`와 같이 가입 조건과 관계없이 확인한 사용자를 둔다.
         updateCurrentUserId(profile.user.id)
-        accountState.update { it.copy(profile = profile, hasSession = true, isLoading = false) }
+        accountState.update {
+            it.copy(
+                profile = profile,
+                hasSession = true,
+                isLoading = false,
+                bearerModeMessage = it.bearerModeMessage.takeIf { message -> message == BEARER_MODE_BUSY_MESSAGE },
+            )
+        }
         if (profile.isEligible) {
             if (state.showsSignUp) closeCover()
             return@subIntent
@@ -649,7 +719,10 @@ class AppCoordinator(
         }
     }
 
+    private enum class ProfileRequest { Idle, Running, RecheckPending }
+
     private companion object {
         val SplashDuration = 2.seconds
+        const val BEARER_MODE_BUSY_MESSAGE = "기수 모드를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요."
     }
 }

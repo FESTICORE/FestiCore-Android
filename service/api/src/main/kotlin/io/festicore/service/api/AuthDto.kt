@@ -49,4 +49,8 @@ data class MeResponse(
     val pushOptIn: Boolean,
     val profileImageUrl: String? = null,
     val currentTermsVersion: String,
+    val bearerMode: Boolean? = null,
 )
+
+@Serializable
+data class BearerModeResponse(val bearerMode: Boolean)

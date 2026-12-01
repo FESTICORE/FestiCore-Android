@@ -16,4 +16,5 @@ data class AccountState(
     val hasSession: Boolean = false,
     val isLoading: Boolean = false,
     val message: String? = null,
+    val bearerModeMessage: String? = null,
 )

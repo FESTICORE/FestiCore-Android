@@ -38,13 +38,15 @@ class ProfileViewModel(
         val hasAccount = account.hasSession || account.profile != null
         val newUserId = account.profile?.user?.id
         val changedAccount = newUserId != null && newUserId != state.account.profile?.user?.id
-        val shouldFetchBearerFlags = account.hasSession && (!state.account.hasSession || changedAccount)
+        val bearerModeChanged = account.profile?.bearerMode != state.account.profile?.bearerMode
+        val shouldFetchBearerFlags = account.hasSession && (!state.account.hasSession || changedAccount || bearerModeChanged)
         reduce {
             state.copy(
                 account = account,
                 bearerFlags = if (hasAccount && !changedAccount) state.bearerFlags else emptyList(),
                 bearerFlagsLoaded = if (hasAccount && !changedAccount) state.bearerFlagsLoaded else false,
                 bearerFlagsLoadFailed = false,
+                confirmingBearerModeOff = state.confirmingBearerModeOff && hasAccount && !changedAccount && !bearerModeChanged,
             )
         }
         if (shouldFetchBearerFlags) fetchBearerFlags()
@@ -76,6 +78,29 @@ class ProfileViewModel(
     }
 
     fun onBearerEntryTapped() = intent { postSideEffect(ProfileSideEffect.BearerEntryRequested) }
+
+    fun onBearerModeToggled(enabled: Boolean) = intent {
+        if (!state.account.hasSession || state.account.profile?.bearerMode == null || state.account.isLoading ||
+            !state.bearerFlagsLoaded || state.bearerFlagsLoading || state.bearerFlagsLoadFailed || enabled == state.isBearerMode
+        ) {
+            return@intent
+        }
+        if (!enabled) {
+            reduce { state.copy(confirmingBearerModeOff = true) }
+        } else if (state.bearerFlags.none { it.isOwner }) {
+            postSideEffect(ProfileSideEffect.BearerEntryRequested)
+        } else {
+            postSideEffect(ProfileSideEffect.BearerModeRequested(enabled = true))
+        }
+    }
+
+    fun onBearerModeOffConfirmed() = intent {
+        if (!state.confirmingBearerModeOff || !state.account.hasSession || !state.isBearerMode) return@intent
+        reduce { state.copy(confirmingBearerModeOff = false) }
+        postSideEffect(ProfileSideEffect.BearerModeRequested(enabled = false))
+    }
+
+    fun onBearerModeOffDismissed() = intent { reduce { state.copy(confirmingBearerModeOff = false) } }
 
     /** 기수 흐름을 닫으면 새로 등록 · 인증한 깃발을 다시 읽는다(iOS `bearerEntryClosed`). */
     fun onBearerEntryClosed() = intent { fetchBearerFlags() }

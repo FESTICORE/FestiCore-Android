@@ -48,6 +48,8 @@ import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherSheet
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCCardAction
 import io.festicore.ui.designkit.component.card.FCCountdownCard
 import io.festicore.ui.designkit.component.card.FCDoneCard
@@ -502,6 +504,9 @@ private fun Board(
                 crew()
                 if (pack?.flagsEnabled != false) {
                     followed()
+                    if (state.snapshot != null && !state.isPackLoading && !state.isUnavailable && !model.showsOfflineStatus) {
+                        FestiCoreAdSlot(FestiCoreAdPlacement.LiveBoard)
+                    }
                     LiveBoardActiveFlagSection(
                         snapshot = state.snapshot,
                         isUnavailable = state.isUnavailable,

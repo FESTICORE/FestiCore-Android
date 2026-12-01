@@ -62,6 +62,8 @@ import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.card.FCFlagHero
 import io.festicore.ui.designkit.component.card.FCFlagNowCard
@@ -447,6 +449,7 @@ private fun Loaded(
                 )
             }
             PlanSection(detail, FlagDetailPresentation.planRows(state))
+            if (!state.isOffline) FestiCoreAdSlot(FestiCoreAdPlacement.FlagDetail)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
