@@ -285,6 +285,7 @@ fun FlagDetailContent(
                             detail = content.detail,
                             scrollState = scrollState,
                             headerHeight = headerHeight,
+                            isOnImage = isOnImage,
                             onHeroHeightChanged = { heroHeight = it },
                             onWidgetPinChanged = onWidgetPinChanged,
                             onFollowTapped = onFollowTapped,
@@ -388,6 +389,7 @@ private fun Loaded(
     detail: FestivalFlagDetail,
     scrollState: ScrollState,
     headerHeight: Int,
+    isOnImage: Boolean,
     onWidgetPinChanged: (Boolean) -> Unit,
     onHeroHeightChanged: (Int) -> Unit,
     onFollowTapped: () -> Unit,
@@ -411,7 +413,10 @@ private fun Loaded(
             isFollowEnabled = !state.isOffline && !state.isFollowPending,
             onFollow = onFollowTapped,
         ) {
-            HeroBackground(detail)
+            HeroBackground(
+                detail,
+                imageModifier = if (isOnImage) flagHeroHeaderBlur(scrollState, headerHeight) else Modifier,
+            )
         }
         Column(
             modifier =
@@ -480,7 +485,7 @@ private fun ModerationAction(
 }
 
 @Composable
-private fun HeroBackground(detail: FestivalFlagDetail) {
+private fun HeroBackground(detail: FestivalFlagDetail, imageModifier: Modifier) {
     val url = detail.photoUrl ?: detail.thumbnailUrl
     if (url != null) {
         FCRemoteImage(
@@ -488,6 +493,7 @@ private fun HeroBackground(detail: FestivalFlagDetail) {
             modifier = Modifier.fillMaxSize(),
             placeholderIcon = R.drawable.ic_flag,
             placeholderIconSize = PlaceholderIconSize,
+            imageModifier = imageModifier,
         )
     } else {
         Box(modifier = Modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundElevated.color))

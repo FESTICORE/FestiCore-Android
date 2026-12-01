@@ -48,6 +48,7 @@ internal const val FC_REMOTE_IMAGE_CONTENT_TAG = "FCRemoteImage.content"
  * @param contentScale 영역 채우기(`Crop`, iOS `.fill`, 기본) 또는 전체 보이기(`Fit`, iOS `.fit`). iOS `content(_:)`.
  * @param placeholderIcon 없음 · 실패 때 가운데 아이콘(iOS `placeholderIcon(_:size:)`). `null`이면 바탕만 그린다.
  * @param placeholderIconSize 아이콘 크기(iOS 기본 24).
+ * @param imageModifier 로딩에 성공한 이미지에만 적용할 modifier.
  */
 @Composable
 fun FCRemoteImage(
@@ -56,6 +57,7 @@ fun FCRemoteImage(
     contentScale: ContentScale = ContentScale.Crop,
     @DrawableRes placeholderIcon: Int? = null,
     placeholderIconSize: Dp = DefaultIconSize,
+    imageModifier: Modifier = Modifier,
 ) {
     val boxModifier = modifier.clipToBounds()
     if (url == null) {
@@ -63,7 +65,7 @@ fun FCRemoteImage(
         return
     }
     key(url) {
-        RemoteContent(url, contentScale, placeholderIcon, placeholderIconSize, boxModifier)
+        RemoteContent(url, contentScale, placeholderIcon, placeholderIconSize, boxModifier, imageModifier)
     }
 }
 
@@ -74,6 +76,7 @@ private fun RemoteContent(
     @DrawableRes placeholderIcon: Int?,
     placeholderIconSize: Dp,
     modifier: Modifier,
+    imageModifier: Modifier,
 ) {
     val context = LocalPlatformContext.current
     val request = remember(url) { ImageRequest.Builder(context).data(url).crossfade(FADE_MILLIS).build() }
@@ -103,7 +106,10 @@ private fun RemoteContent(
             Image(
                 painter = painter,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().testTag(FC_REMOTE_IMAGE_CONTENT_TAG),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag(FC_REMOTE_IMAGE_CONTENT_TAG)
+                    .then(if (state is AsyncImagePainter.State.Success) imageModifier else Modifier),
                 contentScale = contentScale,
             )
         }

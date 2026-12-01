@@ -60,8 +60,17 @@ class FlagDetailHeaderDesignParityTest {
     @Config(qualifiers = "w393dp-h852dp-night-mdpi")
     fun `다크 모드에서도 스크롤한 히어로는 고정 헤더 아래까지 표시된다`() = assertHeroOverlap()
 
-    private fun assertHeroOverlap() {
-        mount()
+    @Test
+    @Config(sdk = [30])
+    fun `Android 11에서 사진이 있어도 스크롤과 헤더 버튼이 동작한다`() {
+        var shared = 0
+        assertHeroOverlap(onShare = { shared++ }, photoUrl = "android.resource://android/drawable/ic_menu_gallery")
+        composeRule.onNodeWithContentDescription("공유").performTouchInput { click() }
+        assertEquals(1, shared)
+    }
+
+    private fun assertHeroOverlap(onShare: () -> Unit = {}, photoUrl: String? = null) {
+        mount(state = { loadedState(photoUrl) }, onShare = onShare)
         val root = bounds("screen")
         val header = bounds("flagDetailHeader")
         assertEquals("주입된 상태바 24 + 상단바 52", 76f, header.height, 1f)
@@ -280,7 +289,7 @@ class FlagDetailHeaderDesignParityTest {
 
     private fun bounds(tag: String): Rect = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
-    private fun loadedState(): FlagDetailState {
+    private fun loadedState(photoUrl: String? = null): FlagDetailState {
         val now = Instant.parse("2026-11-26T03:00:00Z")
         val performances = (0 until 20).associate { index ->
             "set-$index" to FlagDetailContext.Performance(
@@ -294,7 +303,7 @@ class FlagDetailHeaderDesignParityTest {
             id = "flag",
             name = "호락호락",
             thumbnailUrl = null,
-            photoUrl = null,
+            photoUrl = photoUrl,
             tags = listOf("slam"),
             bio = "같이 즐겨요",
             followerCount = 100,
