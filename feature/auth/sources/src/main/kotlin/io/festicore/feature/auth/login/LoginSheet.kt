@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import io.festicore.feature.auth.AuthRoute
 import io.festicore.feature.auth.LaunchLoginResult
 import io.festicore.feature.auth.LoginContext
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R as DesignKitR
 import io.festicore.ui.designkit.component.action.FCLoginButton
 import io.festicore.ui.designkit.component.action.FCLoginButtonProvider
@@ -66,6 +68,7 @@ fun LoginSheet(
     startsSignIn: Boolean = false,
     onSignInFailed: (showsMessage: Boolean) -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.LoginSheet)
     val viewModel: LaunchLoginViewModel = koinViewModel(key = "loginSheet-$presentationId")
     val state by viewModel.collectAsState()
 

@@ -11,6 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import io.festicore.feature.profile.settings.SettingsRowDivider
 import io.festicore.feature.profile.settings.SettingsSection
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.list.FCListRow
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -27,6 +29,7 @@ fun AppearanceSettingsScreen(
     onBackRequested: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.AppearanceSettings)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

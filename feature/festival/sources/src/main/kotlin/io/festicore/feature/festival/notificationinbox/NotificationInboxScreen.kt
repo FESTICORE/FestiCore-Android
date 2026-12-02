@@ -46,6 +46,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.usernotification.entity.UserNotificationItem
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
@@ -89,6 +91,7 @@ fun NotificationInboxScreen(
     modifier: Modifier = Modifier,
     clock: Clock = Clock.systemUTC(),
 ) {
+    TrackScreen(AnalyticsScreen.NotificationInbox)
     val state by viewModel.collectAsState()
     val currentOnFestivalOpened by rememberUpdatedState(onFestivalOpened)
     viewModel.collectSideEffect { sideEffect ->

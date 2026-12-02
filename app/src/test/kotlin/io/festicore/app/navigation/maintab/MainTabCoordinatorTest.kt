@@ -4,6 +4,9 @@ import io.festicore.core.utility.deeplink.FestiCoreDeeplink
 import io.festicore.feature.auth.LoginContext
 import io.festicore.feature.festival.FestivalLoginContext
 import io.festicore.feature.festival.FlagLoginContext
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.testing.RecordingAnalyticsUseCase
 import io.festicore.ui.designkit.component.navigation.FCTabBarTab
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -71,6 +74,20 @@ class MainTabCoordinatorTest {
             containerHost.onFlagTabRequested()
             expectState { copy(selectedTab = FCTabBarTab.Flag) }
         }
+    }
+
+    @Test
+    fun `탭 바를 누르면 탭별 ui_action을 남기고 다른 흐름의 탭 요청은 남기지 않는다`() = runTest {
+        val analytics = RecordingAnalyticsUseCase()
+        MainTabCoordinator(analytics).test(this) {
+            containerHost.onTabSelected(FCTabBarTab.Timetable)
+            expectState { copy(selectedTab = FCTabBarTab.Timetable) }
+            containerHost.onTabSelected(FCTabBarTab.My)
+            expectState { copy(selectedTab = FCTabBarTab.My) }
+            containerHost.onFlagTabRequested()
+            expectState { copy(selectedTab = FCTabBarTab.Flag) }
+        }
+        assertEquals(listOf(AnalyticsButton.TabTimetable, AnalyticsButton.TabMy), analytics.actions(AnalyticsScreen.MainTab))
     }
 
     /** iOS `browseFestivalsOpensFestivalList`: 마이 빈 팩 "페스티벌 둘러보기"는 라이브 탭으로 바꿔 축제 목록만 남긴다. */

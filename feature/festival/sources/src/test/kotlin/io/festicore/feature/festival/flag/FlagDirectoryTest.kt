@@ -190,7 +190,12 @@ class FlagDirectoryTest {
             assertEquals(listOf(true to "a"), follow.calls)
         }
         // iOS `FestivalFlagDirectory.followResponse` 성공: 요청한 깃발 ID와 응답 팔로우 여부.
-        assertEquals(listOf(AnalyticsEvent.FlagFollow(FlagFollowData("a", true))), analytics.events)
+        assertEquals(
+            listOf(AnalyticsEvent.FlagFollow(FlagFollowData("a", true))),
+            analytics.events.filterNot {
+                it is AnalyticsEvent.UiAction
+            },
+        )
     }
 
     @Test

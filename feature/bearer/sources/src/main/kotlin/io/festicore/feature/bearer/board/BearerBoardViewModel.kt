@@ -10,6 +10,11 @@ import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerOutboxEvent
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -39,6 +44,7 @@ class BearerBoardViewModel(
     viewerUserId: String?,
     private val bearerUseCase: BearerUseCase,
     private val clock: Clock = Clock.systemUTC(),
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<BearerBoardState, BearerBoardState, BearerBoardSideEffect> {
     override val container =
@@ -68,10 +74,14 @@ class BearerBoardViewModel(
         if (state.board != null) load()
     }
 
-    fun onRetryTapped() = intent { load() }
+    fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.BearerBoard)
+        load()
+    }
 
     /** 상단 닫기 · 시스템 뒤로. 못 보낸 변경이 있으면 한 번 알린다(닫아도 대기열은 이어 보낸다). */
     fun onCloseTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerBoard)
         if (state.pending.isEmpty()) {
             postSideEffect(BearerBoardSideEffect.CloseRequested)
         } else {
@@ -80,17 +90,20 @@ class BearerBoardViewModel(
     }
 
     fun onRetrySendTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.RetrySend, AnalyticsScreen.BearerBoard)
         reduce { state.copy(isSendPaused = false, errorMessage = null) }
         bearerUseCase.retryPendingStatus()
     }
 
     fun onZoneTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenZone, AnalyticsScreen.BearerBoard)
         val current = state.current ?: return@intent
         if (!current.isLive) return@intent
         presentZonePicker(sheet = BearerBoardSheet.Move, selected = current.zoneId)
     }
 
     fun onActivityTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenActivity, AnalyticsScreen.BearerBoard)
         val current = state.current ?: return@intent
         if (!current.isLive) return@intent
         reduce {
@@ -102,11 +115,13 @@ class BearerBoardViewModel(
     }
 
     fun onRestTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Pause, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Active) return@intent
         enqueue(BearerStatusChange.Rest)
     }
 
     fun onResumeTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Resume, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Resting) return@intent
         val activity = state.lastActivity
         if (activity != null) {
@@ -119,17 +134,20 @@ class BearerBoardViewModel(
     }
 
     fun onEndTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Stop, AnalyticsScreen.BearerBoard)
         val lifecycle = state.current?.lifecycle ?: return@intent
         if (lifecycle == BearerFlagLifecycle.Ended) return@intent
         reduce { state.copy(destination = BearerBoardDestination.EndConfirm) }
     }
 
     fun onRaiseTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Start, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Scheduled) return@intent
         presentZonePicker(sheet = BearerBoardSheet.StartZone, selected = state.board?.profile?.homeZoneId)
     }
 
     fun onRestartTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Restart, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Ended || state.restartUsedToday) return@intent
         presentZonePicker(sheet = BearerBoardSheet.RestartZone, selected = state.board?.profile?.homeZoneId)
     }
@@ -138,6 +156,7 @@ class BearerBoardViewModel(
 
     /** 존 시트에서 골랐다(iOS `zonePicker(.delegate(.picked))`). */
     fun onZonePicked(zoneId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerZonePicker)
         when (state.sheet) {
             BearerBoardSheet.Move -> {
                 reduce { state.copy(sheet = null, destination = null) }
@@ -164,6 +183,7 @@ class BearerBoardViewModel(
 
     /** 활동 시트에서 골랐다(iOS `activityPicker(.delegate(.picked))`). */
     fun onActivityPicked(activity: BearerActivity) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerActivityPicker)
         val sheet = state.sheet
         reduce { state.copy(sheet = null, destination = null) }
         when (sheet) {
@@ -184,23 +204,27 @@ class BearerBoardViewModel(
 
     /** 종료 팝업 "깃발 내리기" */
     fun onEndConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BearerBoard)
         reduce { state.copy(destination = null) }
         enqueue(BearerStatusChange.End)
     }
 
     /** 닫기 팝업 "닫기" */
     fun onCloseConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BearerBoard)
         reduce { state.copy(destination = null) }
         postSideEffect(BearerBoardSideEffect.CloseRequested)
     }
 
     /** 종료 팝업 "닫기" · 닫기 팝업 "계속 보기" */
     fun onDialogDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.BearerBoard)
         reduce { state.copy(destination = null) }
     }
 
     /** 사용자가 시트를 내렸다(끌어내리기 · 바깥 누르기). 고른 뒤 다음 시트로 넘어갈 때는 부르지 않는다. iOS `.dismiss`. */
     fun onSheetDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.BearerBoard)
         reduce { state.copy(sheet = null, destination = null) }
     }
 

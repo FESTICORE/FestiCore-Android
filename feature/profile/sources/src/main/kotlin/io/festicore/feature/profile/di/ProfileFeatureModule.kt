@@ -41,7 +41,9 @@ val profileFeatureModule = module {
     // 공지 읽기는 domain/notice `NoticeUseCase`(domainNoticeModule).
     viewModelOf(::NoticeListViewModel)
     // 인자: 목록에서 고른 공지 id · 제목.
-    viewModel { (id: String, title: String) -> NoticeDetailViewModel(id = id, title = title, noticeUseCase = get()) }
+    viewModel { (id: String, title: String) ->
+        NoticeDetailViewModel(id = id, title = title, noticeUseCase = get(), analyticsUseCase = get())
+    }
     // 지도 앱 설치 여부(설계 쟁점 M10). 패키지 이름은 app 매니페스트 `<queries>`에 적는다.
     // 인자: 팩 축제 id · 넘겨받은 축제 이름. 팩 읽기 · 업데이트 · 삭제 · 준비물은 domain/festival `FestivalPackDetailUseCase`.
     viewModel { params ->
@@ -52,7 +54,8 @@ val profileFeatureModule = module {
             mapAppClient = get(),
             tracksChecklistWrites =
                 params.values.getOrNull(2) as? Boolean ?: false,
+            analyticsUseCase = get(),
         )
     }
-    viewModel { BlockedListViewModel(get()) }
+    viewModel { BlockedListViewModel(get(), analyticsUseCase = get()) }
 }

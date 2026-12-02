@@ -1,9 +1,12 @@
 package io.festicore.feature.web
 
 import androidx.lifecycle.ViewModel
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
@@ -22,9 +25,13 @@ class WebViewModel(
         analyticsUseCase.track(AnalyticsEvent.ScreenView(screen = AnalyticsScreen.Web))
     }
 
-    fun onCloseTapped() = intent { postSideEffect(WebSideEffect.BackToRoot) }
+    fun onCloseTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.Web)
+        postSideEffect(WebSideEffect.BackToRoot)
+    }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.Web)
         reduce { state.copy(loadId = state.loadId + 1, phase = WebPhase.Loading) }
     }
 

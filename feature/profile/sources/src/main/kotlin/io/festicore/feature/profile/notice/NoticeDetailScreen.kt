@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.notice.entity.NoticeDetail
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
@@ -48,6 +50,7 @@ fun NoticeDetailScreen(
     onBackRequested: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.NoticeDetail)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

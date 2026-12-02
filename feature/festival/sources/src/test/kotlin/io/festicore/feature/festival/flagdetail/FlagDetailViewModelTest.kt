@@ -143,7 +143,12 @@ class FlagDetailViewModelTest {
                     )
                 }
                 assertEquals(listOf(true to "flg_1"), flagUseCase.calls)
-                assertEquals(listOf(AnalyticsEvent.FlagFollow(FlagFollowData("flg_1", true))), analytics.events)
+                assertEquals(
+                    listOf(AnalyticsEvent.FlagFollow(FlagFollowData("flg_1", true))),
+                    analytics.events.filterNot {
+                        it is AnalyticsEvent.UiAction
+                    },
+                )
                 expectSideEffect(FlagDetailSideEffect.FollowChanged(flagId = "flg_1", isFollowing = true, followerCount = 1_285))
                 expectState { copy(toast = FlagDetailToast.Followed("호락호락")) }
                 val loaded = awaitState()

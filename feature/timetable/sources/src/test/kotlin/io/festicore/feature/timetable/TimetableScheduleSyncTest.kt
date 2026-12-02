@@ -99,7 +99,7 @@ class TimetableScheduleSyncTest {
         }
         assertEquals(
             listOf(AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.ScheduleToggle, "fst", setId = "lime"))),
-            analytics.events,
+            analytics.events.filterNot { it is AnalyticsEvent.UiAction },
         )
     }
 
@@ -110,7 +110,7 @@ class TimetableScheduleSyncTest {
             containerHost.onScheduleToggled()
             expectNoItems()
         }
-        assertTrue(analytics.events.isEmpty())
+        assertTrue(analytics.events.filterNot { it is AnalyticsEvent.UiAction }.isEmpty())
     }
 
     @Test

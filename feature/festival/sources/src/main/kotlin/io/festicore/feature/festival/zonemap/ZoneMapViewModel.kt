@@ -9,6 +9,11 @@ import io.festicore.domain.festival.entity.PackSyncResult
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
 import io.festicore.domain.festival.pack.FestivalPackUseCase
 import io.festicore.domain.festival.zonemap.FestivalZoneMapUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -32,6 +37,7 @@ class ZoneMapViewModel(
     currentUserProvider: CurrentUserProvider,
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<ZoneMapState, ZoneMapState, ZoneMapSideEffect> {
     override val container =
@@ -75,25 +81,37 @@ class ZoneMapViewModel(
         if (isForeground) watchLive()
     }
 
-    fun onBackTapped() = intent { postSideEffect(ZoneMapSideEffect.BackRequested) }
+    fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.ZoneMap)
+        postSideEffect(ZoneMapSideEffect.BackRequested)
+    }
 
     /** 같은 존이면 카드를 닫고, 아니면 그 존을 고른다. */
     fun onZoneTapped(zoneId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.ZoneMap)
         reduce { state.copy(selectedZoneId = if (state.selectedZoneId == zoneId) null else zoneId) }
     }
 
-    fun onMapBackgroundTapped() = intent { reduce { state.copy(selectedZoneId = null) } }
+    fun onMapBackgroundTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.ClearSelection, AnalyticsScreen.ZoneMap)
+        reduce { state.copy(selectedZoneId = null) }
+    }
 
     /** "지도가 바뀌었어요" 배너. 진행 중이면 무시한다. */
     fun onUpdatePackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Update, AnalyticsScreen.ZoneMap)
         if (state.isUpdatingPack) return@intent
         reduce { state.copy(isUpdatingPack = true) }
         updatePack()
     }
 
-    fun onFollowGuideTapped() = intent { postSideEffect(ZoneMapSideEffect.FlagDirectoryRequested) }
+    fun onFollowGuideTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenFlag, AnalyticsScreen.ZoneMap)
+        postSideEffect(ZoneMapSideEffect.FlagDirectoryRequested)
+    }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.ZoneMap)
         reduce { state.copy(map = ZoneMapLoad.Loading) }
         loadMap()
     }

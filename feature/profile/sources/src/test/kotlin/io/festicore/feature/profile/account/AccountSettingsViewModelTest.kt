@@ -130,7 +130,7 @@ class AccountSettingsViewModelTest {
                 AnalyticsEvent.UiAction(AnalyticsButton.ProfileWithdraw, AnalyticsScreen.Profile),
                 AnalyticsEvent.UiAction(AnalyticsButton.ProfileLogout, AnalyticsScreen.Profile),
             ),
-            analytics.events,
+            analytics.events.filterNot { it == AnalyticsEvent.UiAction(AnalyticsButton.Cancel, AnalyticsScreen.AccountSettings) },
         )
     }
 

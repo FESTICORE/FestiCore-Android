@@ -9,6 +9,11 @@ import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerProfileChange
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
@@ -30,6 +35,7 @@ class BearerProfileViewModel(
     isNewBearer: Boolean,
     private val bearerUseCase: BearerUseCase,
     isEditMode: Boolean = false,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<BearerProfileState, BearerProfileState, BearerProfileSideEffect> {
     override val container =
@@ -66,6 +72,7 @@ class BearerProfileViewModel(
     }
 
     fun onTagTapped(tag: BearerFlagTag) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectTag, AnalyticsScreen.BearerProfile)
         val tags = state.tags
         when {
             tag in tags -> reduce { state.copy(tags = tags - tag) }
@@ -74,14 +81,17 @@ class BearerProfileViewModel(
     }
 
     fun onZoneTapped(zoneId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenZone, AnalyticsScreen.BearerProfile)
         reduce { state.copy(homeZoneId = if (state.homeZoneId == zoneId) null else zoneId) }
     }
 
     fun onPlanVisibleChanged(isVisible: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerProfile)
         reduce { state.copy(planVisible = isVisible) }
     }
 
     fun onPlanTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenPlan, AnalyticsScreen.BearerProfile)
         if (state.isSaving) return@intent
         postSideEffect(BearerProfileSideEffect.PlanRequested(festivalId = state.festivalId))
     }
@@ -92,6 +102,7 @@ class BearerProfileViewModel(
     }
 
     fun onPhotoPicked(data: ByteArray) = intent {
+        analyticsUseCase.action(AnalyticsButton.Add, AnalyticsScreen.BearerProfile)
         if (state.isSaving) return@intent
         reduce { state.copy(photoUpload = BearerPhotoUpload.Uploading(data = data, progress = 0.0)) }
         uploadPhoto(data)
@@ -105,34 +116,40 @@ class BearerProfileViewModel(
     }
 
     fun onPhotoCancelTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.CancelPhoto, AnalyticsScreen.BearerProfile)
         if (!state.isUploadingPhoto) return@intent
         uploadJob.getAndSet(null)?.cancel()
         reduce { state.copy(photoUpload = BearerPhotoUpload.Idle) }
     }
 
     fun onInviteTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Invite, AnalyticsScreen.BearerProfile)
         if (state.isInviting || state.isSaving) return@intent
         reduce { state.copy(isInviting = true) }
         invite()
     }
 
     fun onSaveTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Save, AnalyticsScreen.BearerProfile)
         if (!state.canSave) return@intent
         reduce { state.copy(isSaving = true, saveError = null) }
         save(state.change)
     }
 
     fun onDoneTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Finish, AnalyticsScreen.BearerProfile)
         postSideEffect(BearerProfileSideEffect.Finished(flagId = state.flagId))
     }
 
     fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerProfile)
         uploadJob.getAndSet(null)?.cancel()
         postSideEffect(BearerProfileSideEffect.CloseRequested)
     }
 
     /** 팝업의 확인 · 닫기(iOS `.destination(.presented(.alert(...)))`). */
     fun onAlertDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerProfile)
         reduce { state.copy(alert = null) }
     }
 

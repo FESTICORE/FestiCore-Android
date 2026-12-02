@@ -33,6 +33,8 @@ import io.festicore.domain.timetable.entity.TimetableDay
 import io.festicore.feature.timetable.SchedulePickResult
 import io.festicore.feature.timetable.TimetablePushGate
 import io.festicore.feature.timetable.TimetableRoute
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
 import io.festicore.ui.designkit.component.navigation.FCSegmented
@@ -66,6 +68,7 @@ fun SchedulePickScreen(
     onNavigationBlocked: (Boolean) -> Unit = {},
     onBack: (() -> Unit)? = null,
 ) {
+    TrackScreen(AnalyticsScreen.SchedulePick)
     val state by viewModel.collectAsState()
     if (onBack != null) {
         BackHandler { if (!viewModel.container.stateFlow.value.isSaving) onBack() }

@@ -10,6 +10,11 @@ import io.festicore.domain.timetable.TimetableOverlapCalculator
 import io.festicore.feature.timetable.SchedulePickResult
 import io.festicore.feature.timetable.TimetableRoute
 import io.festicore.feature.timetable.main.TimetableState
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
@@ -34,6 +39,7 @@ class SchedulePickViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val packUseCase: io.festicore.domain.festival.pack.FestivalPackUseCase? = null,
     private val saveTimeoutMillis: Long? = null,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<SchedulePickState, SchedulePickState, SchedulePickSideEffect> {
     override val container: OrbitContainer<SchedulePickState, SchedulePickState, SchedulePickSideEffect> =
@@ -60,12 +66,14 @@ class SchedulePickViewModel(
 
     /** 날짜 세그먼트(iOS `dayTapped`). 범위 밖은 무시한다. */
     fun onDayTapped(index: Int) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectDay, AnalyticsScreen.SchedulePick)
         if (index !in state.days.indices) return@intent
         update { it.copy(selectedDayIndex = index) }
     }
 
     /** 공연 행(iOS `setTapped`). 저장 중이면 무시하고, 넣거나 빼면 안내를 지운다. 60개면 넣지 않고 한도 안내를 띄운다. */
     fun onSetTapped(setId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.SchedulePick)
         if (state.isSaving) return@intent
         update { current ->
             when {
@@ -81,6 +89,7 @@ class SchedulePickViewModel(
 
     /** "다음 · N개 선택"(iOS `nextTapped`). 하나 이상 골랐고 저장 중이 아닐 때만 저장한다. */
     fun onNextTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Next, AnalyticsScreen.SchedulePick)
         if (!state.canSubmit) return@intent
         update { it.copy(isSaving = true, errorMessage = null) }
         save()
@@ -88,12 +97,14 @@ class SchedulePickViewModel(
 
     /** "건너뛰기"(iOS `skipTapped`). */
     fun onSkipTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Skip, AnalyticsScreen.SchedulePick)
         if (state.isSaving) return@intent
         postSideEffect(SchedulePickSideEffect.Finished(SchedulePickResult.Skipped))
     }
 
     /** "나중에 할게요"(iOS `laterTapped`). */
     fun onLaterTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.SchedulePick)
         if (state.isSaving) return@intent
         postSideEffect(SchedulePickSideEffect.Finished(SchedulePickResult.Later))
     }

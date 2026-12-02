@@ -51,6 +51,8 @@ import io.festicore.domain.festival.entity.FestivalCrewState
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
 import io.festicore.feature.festival.liveboard.crewcreate.shareInvite
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherSheet
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCBigButton
 import io.festicore.ui.designkit.component.action.FCBigButtonSize
@@ -113,6 +115,7 @@ fun CrewScreen(
     onCrewClosed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.Crew)
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->
@@ -681,6 +684,7 @@ fun CrewMenuContent(
     onMemberTapped: (String) -> Unit = {},
     onBackTapped: () -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.CrewMenu)
     val title =
         when (menu.step) {
             CrewMenuStep.Menu -> "크루 관리"

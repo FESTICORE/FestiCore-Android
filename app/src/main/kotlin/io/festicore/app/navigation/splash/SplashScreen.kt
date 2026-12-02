@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import io.festicore.app.navigation.main.AppCoordinator
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.animation.lottie.FestiCoreAnimationAsset
 import io.festicore.ui.animation.lottie.FestiCoreLottieView
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
@@ -26,6 +28,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 @Composable
 fun SplashScreen(onAppear: () -> Unit) {
+    TrackScreen(AnalyticsScreen.Splash)
     val window = LocalActivity.current?.window
     val view = LocalView.current
     DisposableEffect(window, view) {

@@ -15,6 +15,11 @@ import io.festicore.domain.festival.moderation.FestivalModerationError
 import io.festicore.domain.festival.moderation.FestivalModerationUseCase
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherInput
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -40,6 +45,7 @@ class CrewViewModel(
     private val moderation: FestivalModerationUseCase,
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<CrewState, CrewState, CrewSideEffect> {
     override val container =
@@ -73,20 +79,26 @@ class CrewViewModel(
     fun onDisappear() = intent { clockJob.getAndSet(null)?.cancel() }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.Crew)
         reduce { state.copy(load = CrewLoad.Loading) }
         load()
     }
 
-    fun onBackTapped() = intent { postSideEffect(CrewSideEffect.BackRequested) }
+    fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.Crew)
+        postSideEffect(CrewSideEffect.BackRequested)
+    }
 
     /** 크루장만 연다. 넘기기 · 내보내기 대상은 나를 뺀 크루원이다. */
     fun onMenuTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenMenu, AnalyticsScreen.Crew)
         if (!state.isLeader) return@intent
         val members = state.live?.members.orEmpty().filter { it.id != state.sessionUserId }.map { CrewMenuState.Member(it.id, it.nickname) }
         reduce { state.copy(destination = CrewDestination.Menu(CrewMenuState(crewName = state.title, members = members))) }
     }
 
     fun onGatherTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenGather, AnalyticsScreen.Crew)
         if (!CrewPresentation.of(state, clock.instant()).canGather) return@intent
         val count = state.gatherCount + 1
         val input =
@@ -102,6 +114,7 @@ class CrewViewModel(
 
     /** 누르면 바로 내 줄에 반영하고, 보내지 못하면 서버 값으로 다시 받는다. */
     fun onStateTapped(newState: FestivalCrewState) = intent {
+        analyticsUseCase.action(AnalyticsButton.CrewStateShare, AnalyticsScreen.Crew)
         val me = state.sessionUserId ?: return@intent
         val live = state.live ?: return@intent
         if (state.isSendingStatus || state.myState == newState) return@intent
@@ -117,6 +130,7 @@ class CrewViewModel(
     }
 
     fun onMemberMenuTapped(userId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenMenu, AnalyticsScreen.Crew)
         val me = currentUserProvider.currentUserId.value ?: return@intent
         if (me != state.sessionUserId || userId == me || state.isSendingModeration) return@intent
         val member = CrewPresentation.of(state, state.now).members.firstOrNull { it.id == userId } ?: return@intent
@@ -124,16 +138,19 @@ class CrewViewModel(
     }
 
     fun onReportMemberTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenReport, AnalyticsScreen.Crew)
         val menu = state.destination as? CrewDestination.Moderation.MemberMenu ?: return@intent
         reduce { state.copy(destination = CrewDestination.Moderation.Report(menu.member)) }
     }
 
     fun onReportReasonSelected(reason: CrewReportReason) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.Crew)
         val report = state.destination as? CrewDestination.Moderation.Report ?: return@intent
         if (!state.isSendingModeration) reduce { state.copy(destination = report.copy(reason = reason)) }
     }
 
     fun onReportMemberSubmitted() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.Crew)
         val report = state.destination as? CrewDestination.Moderation.Report ?: return@intent
         val reason = report.reason ?: return@intent
         val sessionUser = state.sessionUserId ?: return@intent
@@ -158,12 +175,14 @@ class CrewViewModel(
     }
 
     fun onBlockMemberTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Block, AnalyticsScreen.Crew)
         val menu = state.destination as? CrewDestination.Moderation.MemberMenu ?: return@intent
         if (menu.member.isLeader) return@intent
         reduce { state.copy(destination = CrewDestination.Moderation.ConfirmBlock(menu.member)) }
     }
 
     fun onBlockMemberConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.Crew)
         val destination = state.destination
         if (destination !is CrewDestination.Moderation.ConfirmBlock &&
             destination !is CrewDestination.Moderation.ReportReceived
@@ -218,6 +237,7 @@ class CrewViewModel(
 
     /** 받은 크루원만 응답한다. 보낸 사람 · 끝난 크루 · 응답 중에는 보내지 않는다. */
     fun onGatherResponseTapped(response: FestivalCrewGatherResponse) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.Crew)
         val me = state.sessionUserId ?: return@intent
         val request = state.live?.gatherRequest ?: return@intent
         val gatherId = request.id ?: return@intent
@@ -242,6 +262,7 @@ class CrewViewModel(
 
     /** 확인 다이얼로그의 확인(iOS `confirm(.confirmTapped)`). */
     fun onConfirmTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.Crew)
         val confirm = state.pendingConfirm
         reduce { state.copy(destination = null, pendingConfirm = null) }
         when (confirm) {
@@ -254,18 +275,31 @@ class CrewViewModel(
 
     // MARK: - Scope: 크루장 메뉴
 
-    fun onMenuRenameTapped() = menu { it.copy(step = CrewMenuStep.Rename, nameDraft = it.crewName) }
+    fun onMenuRenameTapped(): Job {
+        analyticsUseCase.action(AnalyticsButton.OpenEditor, AnalyticsScreen.CrewMenu)
+        return menu { it.copy(step = CrewMenuStep.Rename, nameDraft = it.crewName) }
+    }
 
-    fun onMenuTransferTapped() = menu { it.copy(step = CrewMenuStep.Transfer) }
+    fun onMenuTransferTapped(): Job {
+        analyticsUseCase.action(AnalyticsButton.OpenTransfer, AnalyticsScreen.CrewMenu)
+        return menu { it.copy(step = CrewMenuStep.Transfer) }
+    }
 
-    fun onMenuRemoveTapped() = menu { it.copy(step = CrewMenuStep.Remove) }
+    fun onMenuRemoveTapped(): Job {
+        analyticsUseCase.action(AnalyticsButton.RemoveMember, AnalyticsScreen.CrewMenu)
+        return menu { it.copy(step = CrewMenuStep.Remove) }
+    }
 
-    fun onMenuBackTapped() = menu { it.copy(step = CrewMenuStep.Menu) }
+    fun onMenuBackTapped(): Job {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.CrewMenu)
+        return menu { it.copy(step = CrewMenuStep.Menu) }
+    }
 
     fun onMenuNameDraftChanged(value: String) = menu { it.copy(nameDraft = value) }
 
     /** 초대 링크 다시 만들기. 확인 없이 시트를 닫고 보낸다. */
     fun onMenuRotateInviteTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.RenewInvite, AnalyticsScreen.CrewMenu)
         if (state.destination !is CrewDestination.Menu) return@intent
         reduce { state.copy(destination = null) }
         perform { onInviteRotated(crewUseCase.rotateInvite(state.crewId)) }
@@ -273,6 +307,7 @@ class CrewViewModel(
 
     /** 이름 저장. 확인 없이 시트를 닫고 보낸다. */
     fun onMenuSaveNameTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Save, AnalyticsScreen.CrewMenu)
         val menu = (state.destination as? CrewDestination.Menu)?.menu ?: return@intent
         if (!menu.canSaveName) return@intent
         val name = menu.nameDraft.trim()
@@ -281,6 +316,7 @@ class CrewViewModel(
     }
 
     fun onMenuMemberTapped(userId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.CrewMenu)
         val menu = (state.destination as? CrewDestination.Menu)?.menu ?: return@intent
         val member = menu.members.firstOrNull { it.id == userId } ?: return@intent
         when (menu.step) {
@@ -291,6 +327,7 @@ class CrewViewModel(
     }
 
     fun onMenuDissolveTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Dissolve, AnalyticsScreen.CrewMenu)
         if (state.destination !is CrewDestination.Menu) return@intent
         askConfirm(CrewConfirm.Dissolve)
     }

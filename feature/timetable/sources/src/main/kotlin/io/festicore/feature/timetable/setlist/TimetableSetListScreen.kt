@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import io.festicore.feature.timetable.TimetableSetListMode
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.list.FCSearchResultRow
 import io.festicore.ui.designkit.component.list.FCSearchResultRowKind
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -30,6 +32,7 @@ fun TimetableSetListScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.TimetableSetList)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

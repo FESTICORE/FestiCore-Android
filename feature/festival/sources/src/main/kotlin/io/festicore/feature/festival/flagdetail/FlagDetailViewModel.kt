@@ -12,9 +12,13 @@ import io.festicore.domain.festival.entity.FestivalFlagReportError
 import io.festicore.domain.festival.entity.FestivalFlagReportReason
 import io.festicore.domain.festival.flagdetail.FestivalFlagDetailUseCase
 import io.festicore.domain.festival.flagdetail.FestivalFlagUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.FlagFollowData
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
@@ -85,6 +89,7 @@ class FlagDetailViewModel(
     }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.FlagDetail)
         reduce {
             state.copy(
                 loadGeneration = state.loadGeneration + 1,
@@ -95,6 +100,7 @@ class FlagDetailViewModel(
     }
 
     fun onFollowTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.FlagFollow, AnalyticsScreen.FlagDetail)
         if (state.detail == null || state.isFollowPending || state.isOffline) return@intent
         if (!state.context.hasSession) {
             postSideEffect(FlagDetailSideEffect.LoginRequested)
@@ -107,6 +113,7 @@ class FlagDetailViewModel(
     }
 
     fun onWidgetPinChanged(isOn: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.FlagDetail)
         if (!state.showsWidgetPin || state.isPinPending || state.isFollowPending || state.isOffline || isOn == state.isPinned) return@intent
         val generation = ++pinGeneration
         loadJob.getAndSet(null)?.cancel()
@@ -116,11 +123,13 @@ class FlagDetailViewModel(
 
     /** 상세를 받은 뒤에만 공유한다. */
     fun onShareTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Share, AnalyticsScreen.FlagDetail)
         val detail = state.detail ?: return@intent
         postSideEffect(FlagDetailSideEffect.ShareRequested(url = state.shareUrl, title = detail.name))
     }
 
     fun onReportTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenReport, AnalyticsScreen.FlagDetail)
         if (state.detail == null || state.isReportPending) return@intent
         if (!state.context.hasSession) {
             postSideEffect(FlagDetailSideEffect.ReportLoginRequested)
@@ -134,6 +143,7 @@ class FlagDetailViewModel(
     }
 
     fun onBlockTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Block, AnalyticsScreen.FlagDetail)
         if (!state.canBlock || state.isBlockPending) return@intent
         if (!state.context.hasSession) {
             postSideEffect(FlagDetailSideEffect.ReportLoginRequested)
@@ -143,10 +153,12 @@ class FlagDetailViewModel(
     }
 
     fun onModerationDialogDismissed(dialog: FlagModerationDialog) = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.FlagDetail)
         if (state.moderationDialog == dialog) reduce { state.copy(moderationDialog = null) }
     }
 
     fun onBlockConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.FlagDetail)
         val detail = state.detail ?: return@intent
         if (state.moderationDialog == null || detail.isBearer == true || state.isBlockPending) return@intent
         val flagId = state.flagId
@@ -211,21 +223,25 @@ class FlagDetailViewModel(
 
     /** 깃발 관리 메뉴. 옮길 수 있는 내 깃발이 아니면 열지 않는다. */
     fun onMenuTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenMenu, AnalyticsScreen.FlagDetail)
         if (!state.canTransferFestival) return@intent
         reduce { state.copy(isMenuPresented = true) }
     }
 
     fun onMenuDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.FlagDetail)
         reduce { state.copy(isMenuPresented = false) }
     }
 
     fun onMenuShareTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Share, AnalyticsScreen.FlagDetail)
         if (!state.isMenuPresented) return@intent
         reduce { state.copy(isMenuPresented = false) }
         onShareTapped()
     }
 
     fun onMenuTransferTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenTransfer, AnalyticsScreen.FlagDetail)
         if (!state.isMenuPresented) return@intent
         reduce { state.copy(isMenuPresented = false) }
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
@@ -241,18 +257,21 @@ class FlagDetailViewModel(
     // MARK: - Scope (신고 시트, iOS `FestivalFlagReportFeature`)
 
     fun onReportReasonSelected(reason: FestivalFlagReportReason) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.FlagReport)
         val sheet = state.reportSheet ?: return@intent
         reduce { state.copy(reportSheet = sheet.copy(selectedReason = reason)) }
     }
 
     /** 사유를 고르기 전에는 버튼이 꺼져 있지만 접근성 동작으로 들어와도 보내지 않는다. */
     fun onReportSubmitTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.FlagReport)
         val reason = state.reportSheet?.selectedReason ?: return@intent
         reduce { state.copy(reportSheet = null, isReportPending = true) }
         report(reason)
     }
 
     fun onReportSheetDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.FlagReport)
         reduce { state.copy(reportSheet = null) }
     }
 

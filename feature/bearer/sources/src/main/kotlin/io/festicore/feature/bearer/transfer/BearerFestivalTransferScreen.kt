@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.festicore.feature.bearer.profile.ActionBar
 import io.festicore.feature.bearer.register.BearerFestivalPicker
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -51,6 +53,7 @@ fun BearerFestivalTransferScreen(
     modifier: Modifier = Modifier,
     viewModel: BearerFestivalTransferViewModel = koinViewModel(key = "festivalTransfer-$flagId") { parametersOf(flagId) },
 ) {
+    TrackScreen(AnalyticsScreen.BearerFestivalTransfer)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

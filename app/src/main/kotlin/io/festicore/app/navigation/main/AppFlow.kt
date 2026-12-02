@@ -276,7 +276,7 @@ private fun HomeWithCovers(
             flagViewModel = flagViewModel,
             onBlockedListRequested = {
                 profileCoordinator.onOpenBlockedList()
-                mainTab.onTabSelected(FCTabBarTab.My)
+                mainTab.onTabRequested(FCTabBarTab.My)
             },
             festivalTransferContent = { flagId, onTransferred, onClose ->
                 BearerFestivalTransferScreen(flagId = flagId, onTransferred = { onTransferred() }, onClose = onClose)

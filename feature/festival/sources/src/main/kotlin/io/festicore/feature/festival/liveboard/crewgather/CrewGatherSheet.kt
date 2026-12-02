@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.modal.FCSheet
@@ -44,6 +46,7 @@ fun CrewGatherSheet(
     onDismiss: () -> Unit,
     onGathered: () -> Unit,
 ) {
+    TrackScreen(AnalyticsScreen.CrewGather)
     val viewModel =
         input?.let {
             koinViewModel<CrewGatherViewModel>(key = "crewGather-${it.crewId}-${it.presentation}") { parametersOf(it) }
