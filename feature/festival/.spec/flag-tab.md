@@ -102,7 +102,7 @@ iOS `FestivalFlagDetailFeature` · `FestivalFlagDetailView`. `FlagDetailViewMode
 
 ### 전환 (FlagFlow · FlagCoordinator)
 
-- 깃발 탭 루트는 목록(`FlagRoute.Directory`)이다. 목록 카드 · 깃발 링크(`FlagCoordinator.openDetail`)는 상세(`FlagRoute.Detail`)를 push한다. 기존 상세는 지우고 하나만 둔다.
+- 깃발 탭 루트는 목록(`FlagRoute.Directory`)이다. 목록 카드 · 깃발 링크(`FlagCoordinator.openDetail`)는 상세(`FlagRoute.Detail`)를 push한다. 다른 깃발을 열면 기존 상세와 이동 화면을 지우고 새 상세 하나만 둔다. 이동 중 같은 깃발 링크가 다시 들어오면 현재 이동 화면을 유지한다.
 - 상세 뒤로 · 시스템 뒤로는 목록으로 pop한다. 목록뿐이면 스택을 비우지 않는다. 전환은 라이브 탭과 같은 `FestivalTransitions`다(쟁점 F7).
 - 상세에서 바꾼 팔로우는 목록 카드에 반영한다. 기준 수는 목록 스냅샷 `directoryFlags`의 같은 깃발 팔로워 수다.
 - 계정이 바뀌면 목록에 알리고 스택은 그대로 둔다. 열린 상세는 새 문맥(`FlagDetailContext`)으로 다시 불러온다.

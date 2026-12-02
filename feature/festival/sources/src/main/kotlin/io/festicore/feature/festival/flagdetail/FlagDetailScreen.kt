@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,11 +56,14 @@ import io.festicore.feature.festival.accessibility.FestivalAccessibilityId
 import io.festicore.feature.festival.crew.MenuRow
 import io.festicore.feature.festival.crew.MenuRowSpacing
 import io.festicore.feature.festival.crew.MenuTitleSpacing
+import io.festicore.feature.festival.crew.withEulReul
 import io.festicore.feature.festival.flag.FlagPresentation
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.card.FCFlagHero
 import io.festicore.ui.designkit.component.card.FCFlagNowCard
@@ -75,6 +79,9 @@ import io.festicore.ui.designkit.component.list.FCSectionHeader
 import io.festicore.ui.designkit.component.modal.FCSheet
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
+import io.festicore.ui.designkit.component.popup.FCDialog
+import io.festicore.ui.designkit.component.popup.FCDialogItem
+import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
 import io.festicore.ui.designkit.component.toast.FCToast
@@ -116,12 +123,16 @@ fun FlagDetailScreen(
     onPinChanged: () -> Unit = {},
     modifier: Modifier = Modifier,
     onFestivalTransferRequested: (flagId: String) -> Unit = {},
+    onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
+    onBlockedListRequested: () -> Unit = {},
 ) {
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             FlagDetailSideEffect.PinChanged -> onPinChanged()
+
+            is FlagDetailSideEffect.Blocked -> onBlocked(sideEffect)
 
             FlagDetailSideEffect.LoginRequested -> onLoginRequested()
 
@@ -156,6 +167,9 @@ fun FlagDetailScreen(
         onFollowTapped = viewModel::onFollowTapped,
         onWidgetPinChanged = viewModel::onWidgetPinChanged,
         onReportTapped = viewModel::onReportTapped,
+        onBlockTapped = viewModel::onBlockTapped,
+        onBlockConfirmed = viewModel::onBlockConfirmed,
+        onModerationDialogDismissed = viewModel::onModerationDialogDismissed,
         onReportReasonSelected = viewModel::onReportReasonSelected,
         onReportSubmitTapped = viewModel::onReportSubmitTapped,
         onReportSheetDismissed = viewModel::onReportSheetDismissed,
@@ -163,6 +177,7 @@ fun FlagDetailScreen(
         onMenuDismissed = viewModel::onMenuDismissed,
         onMenuShareTapped = viewModel::onMenuShareTapped,
         onMenuTransferTapped = viewModel::onMenuTransferTapped,
+        onBlockedListRequested = onBlockedListRequested,
     )
 }
 
@@ -185,6 +200,10 @@ fun FlagDetailContent(
     onMenuShareTapped: () -> Unit = {},
     onMenuTransferTapped: () -> Unit = {},
     onWidgetPinChanged: (Boolean) -> Unit = {},
+    onBlockTapped: () -> Unit = {},
+    onBlockConfirmed: () -> Unit = {},
+    onModerationDialogDismissed: (FlagModerationDialog) -> Unit = {},
+    onBlockedListRequested: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     var topBarHeight by remember { mutableIntStateOf(0) }
@@ -244,6 +263,7 @@ fun FlagDetailContent(
                 is FlagDetailContent.Failed -> Box(Modifier.fillMaxSize().padding(top = headerPadding)) {
                     when (content.failure) {
                         FlagDetailFailure.NotFound -> NotFound()
+                        FlagDetailFailure.Blocked -> BlockedFlag(onBlockedListRequested)
                         FlagDetailFailure.Unavailable -> Retry(onRetryTapped)
                     }
                 }
@@ -265,16 +285,59 @@ fun FlagDetailContent(
                             detail = content.detail,
                             scrollState = scrollState,
                             headerHeight = headerHeight,
+                            isOnImage = isOnImage,
                             onHeroHeightChanged = { heroHeight = it },
                             onWidgetPinChanged = onWidgetPinChanged,
                             onFollowTapped = onFollowTapped,
                             onReportTapped = onReportTapped,
+                            onBlockTapped = onBlockTapped,
                         )
                     }
                 }
             }
         }
         Toast(toast = state.toast, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+    val detail = state.detail
+    if (detail != null) {
+        when (val dialog = state.moderationDialog) {
+            FlagModerationDialog.ReportReceived -> FCDialog(
+                item = FCDialogItem(
+                    title = "신고를 접수했어요",
+                    message = if (state.canBlock) {
+                        "운영팀이 확인할게요. 이 깃발을 더 보고 싶지 않다면 차단할 수 있어요."
+                    } else {
+                        "운영팀이 확인할게요."
+                    },
+                    confirmTitle = if (state.canBlock) "차단하기" else "닫기",
+                    cancelTitle = "닫기".takeIf { state.canBlock },
+                    onConfirm = if (state.canBlock) {
+                        onBlockConfirmed
+                    } else {
+                        { onModerationDialogDismissed(dialog) }
+                    },
+                ),
+                onDismiss = { onModerationDialogDismissed(dialog) },
+                textAlign = FCDialogTextAlign.Center,
+                confirmStyle = if (state.canBlock) FCButtonStyle.Negative else FCButtonStyle.Primary,
+                dismissOnConfirm = false,
+            )
+
+            FlagModerationDialog.ConfirmBlock -> FCDialog(
+                item = FCDialogItem(
+                    title = "${detail.name.withEulReul()} 차단할까요?",
+                    message = "이 기수의 깃발이 목록, 라이브 보드, 알림에서 보이지 않고 팔로우도 끊겨요.",
+                    confirmTitle = "차단하기",
+                    onConfirm = onBlockConfirmed,
+                ),
+                onDismiss = { onModerationDialogDismissed(dialog) },
+                textAlign = FCDialogTextAlign.Center,
+                confirmStyle = FCButtonStyle.Negative,
+                dismissOnConfirm = false,
+            )
+
+            null -> Unit
+        }
     }
     ReportSheet(
         sheet = state.reportSheet,
@@ -326,10 +389,12 @@ private fun Loaded(
     detail: FestivalFlagDetail,
     scrollState: ScrollState,
     headerHeight: Int,
+    isOnImage: Boolean,
     onWidgetPinChanged: (Boolean) -> Unit,
     onHeroHeightChanged: (Int) -> Unit,
     onFollowTapped: () -> Unit,
     onReportTapped: () -> Unit,
+    onBlockTapped: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().testTag(
@@ -348,7 +413,10 @@ private fun Loaded(
             isFollowEnabled = !state.isOffline && !state.isFollowPending,
             onFollow = onFollowTapped,
         ) {
-            HeroBackground(detail)
+            HeroBackground(
+                detail,
+                imageModifier = if (isOnImage) flagHeroHeaderBlur(scrollState, headerHeight) else Modifier,
+            )
         }
         Column(
             modifier =
@@ -386,23 +454,38 @@ private fun Loaded(
                 )
             }
             PlanSection(detail, FlagDetailPresentation.planRows(state))
-            Text(
-                text = "신고하기",
-                modifier =
-                    Modifier
-                        .padding(top = FestiCoreSpacing.paddingP8)
-                        .fillMaxWidth()
-                        .clickable(role = Role.Button, onClick = onReportTapped),
-                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
-                color = FestiCoreSemanticColor.labelAssistive.color,
-                textAlign = TextAlign.Center,
-            )
+            if (!state.isOffline) FestiCoreAdSlot(FestiCoreAdPlacement.FlagDetail)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
+                if (state.canBlock) {
+                    ModerationAction("차단하기", enabled = !state.isBlockPending, onClick = onBlockTapped)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun HeroBackground(detail: FestivalFlagDetail) {
+private fun ModerationAction(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Text(
+        text = label,
+        modifier = Modifier
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = FestiCoreSpacing.paddingP8, vertical = FestiCoreSpacing.paddingP16),
+        style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
+        color = FestiCoreSemanticColor.labelAssistive.color,
+    )
+}
+
+@Composable
+private fun HeroBackground(detail: FestivalFlagDetail, imageModifier: Modifier) {
     val url = detail.photoUrl ?: detail.thumbnailUrl
     if (url != null) {
         FCRemoteImage(
@@ -410,6 +493,7 @@ private fun HeroBackground(detail: FestivalFlagDetail) {
             modifier = Modifier.fillMaxSize(),
             placeholderIcon = R.drawable.ic_flag,
             placeholderIconSize = PlaceholderIconSize,
+            imageModifier = imageModifier,
         )
     } else {
         Box(modifier = Modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundElevated.color))
@@ -474,6 +558,29 @@ private fun NotFound() {
         message = "숨겨졌거나 더 이상 공개하지 않는 깃발이에요.",
         modifier = Modifier.fillMaxWidth().padding(FestiCoreSpacing.paddingP16),
     )
+}
+
+@Composable
+private fun BlockedFlag(onBlockedListRequested: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(FestiCoreSpacing.paddingP16),
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
+            Text(
+                "차단한 기수의 깃발이에요",
+                style = FestiCoreTextStyle.baseHeadlineBold.textStyleWithoutLineBox,
+                color = FestiCoreSemanticColor.labelNormal.color,
+            )
+            Text(
+                "차단 목록에서 차단을 풀면 볼 수 있어요",
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox,
+                color = FestiCoreSemanticColor.labelAssistive.color,
+            )
+        }
+        FCButton(title = "차단 목록 보기", style = FCButtonStyle.Secondary, size = FCButtonSize.Medium, onClick = onBlockedListRequested)
+    }
 }
 
 @Composable
@@ -545,8 +652,8 @@ private fun toastItem(toast: FlagDetailToast): FCToastItem = when (toast) {
     is FlagDetailToast.Followed -> FCToastItems.followed(toast.name)
     FlagDetailToast.FollowLimit -> info("팔로우는 100개까지 할 수 있어요")
     FlagDetailToast.FollowFailed -> info("팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요")
-    FlagDetailToast.Reported -> FCToastItem(icon = R.drawable.ic_check, message = "신고를 접수했어요")
-    FlagDetailToast.AlreadyReported -> info("이미 신고한 깃발이에요")
+    FlagDetailToast.BlockFailed -> info("차단하지 못했어요. 잠시 후 다시 시도해 주세요.")
+    FlagDetailToast.AlreadyReported -> FCToastItem(icon = null, message = "이미 신고한 깃발이에요")
     FlagDetailToast.PinFailed -> info("홈 위젯 대표 깃발을 바꾸지 못했어요")
     FlagDetailToast.ReportFailed -> info("신고하지 못했어요. 잠시 후 다시 시도해 주세요")
     FlagDetailToast.FestivalTransferred -> FCToastItem(icon = R.drawable.ic_check, message = "깃발을 다른 페스티벌로 옮겼어요")

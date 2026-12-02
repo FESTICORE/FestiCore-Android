@@ -3,6 +3,9 @@ package io.festicore.ui.sharedui.remoteimage
 import android.app.Application
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
@@ -43,6 +46,7 @@ class FCRemoteImageTest {
 
         show(url = null)
 
+        composeRule.onNode(DecoratedImage).assertDoesNotExist()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_PLACEHOLDER_TAG).assertExists()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_LOADING_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_CONTENT_TAG).assertDoesNotExist()
@@ -55,6 +59,7 @@ class FCRemoteImageTest {
         show(url = URL)
 
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_LOADING_TAG).assertExists()
+        composeRule.onNode(DecoratedImage).assertDoesNotExist()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_PLACEHOLDER_TAG).assertDoesNotExist()
     }
 
@@ -65,6 +70,7 @@ class FCRemoteImageTest {
         show(url = URL)
 
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_CONTENT_TAG).assertExists()
+        composeRule.onNode(DecoratedImage).assertExists()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_LOADING_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_PLACEHOLDER_TAG).assertDoesNotExist()
     }
@@ -81,6 +87,7 @@ class FCRemoteImageTest {
         show(url = URL)
 
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_PLACEHOLDER_TAG).assertExists()
+        composeRule.onNode(DecoratedImage).assertDoesNotExist()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_CONTENT_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(FC_REMOTE_IMAGE_LOADING_TAG).assertDoesNotExist()
     }
@@ -92,7 +99,11 @@ class FCRemoteImageTest {
 
     private fun show(url: String?) {
         composeRule.setContent {
-            FCRemoteImage(url = url, modifier = Modifier.size(SIZE))
+            FCRemoteImage(
+                url = url,
+                modifier = Modifier.size(SIZE),
+                imageModifier = Modifier.semantics { this[ImageDecoration] = true },
+            )
         }
         composeRule.waitForIdle()
     }
@@ -100,5 +111,7 @@ class FCRemoteImageTest {
     private companion object {
         const val URL = "https://example.com/poster.webp"
         val SIZE = 40.dp
+        val ImageDecoration = SemanticsPropertyKey<Boolean>("ImageDecoration")
+        val DecoratedImage = SemanticsMatcher.expectValue(ImageDecoration, true)
     }
 }

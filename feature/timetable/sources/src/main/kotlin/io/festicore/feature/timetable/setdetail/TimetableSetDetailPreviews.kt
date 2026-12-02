@@ -18,11 +18,12 @@ private val PreviewDetail = TimetableSetDetail(
 )
 
 @Composable
-private fun DetailPreviewContent(detail: TimetableSetDetail) {
+private fun DetailPreviewContent(detail: TimetableSetDetail, isScheduleToastVisible: Boolean = false) {
     val start = Instant.parse("2026-11-20T08:00:00Z")
     TimetableSetDetailSheet(
         state = TimetableSetDetailState(
             setId = "preview",
+            isScheduleToastVisible = isScheduleToastVisible,
             content = TimetableSetDetailContent(
                 detail = detail,
                 interval = TimetableInterval(start, start.plusSeconds(3000)),
@@ -61,4 +62,11 @@ private fun SetDetailChangedPreview() = DetailPreviewContent(PreviewDetail.copy(
 @Composable
 private fun SetDetailOverlapPreview() = DetailPreviewContent(
     PreviewDetail.copy(overlap = TimetableSetOverlap("크라잉버드", "원더 스테이지", "15:55–16:45", 35)),
+)
+
+@Preview(name = "S03 · 내 일정 추가 완료")
+@Composable
+private fun SetDetailScheduleAddedPreview() = DetailPreviewContent(
+    detail = PreviewDetail.copy(isScheduled = true),
+    isScheduleToastVisible = true,
 )

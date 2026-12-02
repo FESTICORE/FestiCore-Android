@@ -2,6 +2,11 @@ package io.festicore.feature.profile.main
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import io.festicore.domain.auth.entity.AuthProfile
+import io.festicore.domain.auth.entity.AuthUser
+import io.festicore.domain.bearer.entity.BearerFlagLifecycle
+import io.festicore.domain.bearer.entity.BearerFlagProfile
+import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.feature.profile.AccountState
 import io.festicore.ui.designkit.theme.FestiCoreTheme
@@ -55,25 +60,34 @@ private fun ProfileSignedInPacksPreview() {
     )
 }
 
-@androidx.compose.ui.tooling.preview.Preview
-@androidx.compose.runtime.Composable
-private fun ProfileBearerPacksPreview() {
-    ProfileContent(
-        state = ProfileState(
-            account = AccountState(hasSession = true),
-            packs = PreviewPacks.take(2),
-            packLoad = ProfilePackLoad.Loaded,
-            bearerFlagsLoaded = true,
-            bearerFlags = listOf(
-                io.festicore.domain.bearer.entity.BearerOwnedFlag(
-                    "preview_a",
-                    true,
-                    null,
-                    io.festicore.domain.bearer.entity.BearerFlagProfile(id = "preview", name = "호락호락"),
-                    io.festicore.domain.bearer.entity.BearerFlagLifecycle.Active,
-                    false,
-                ),
-            ),
+private val PreviewBearerState = ProfileState(
+    account = AccountState(
+        profile = AuthProfile(
+            user = AuthUser("preview", "google", null, "호락호락", true, "2026-10-01", "2026-10", false, null),
+            currentTermsVersion = "2026-10",
+            bearerMode = true,
         ),
-    )
-}
+        hasSession = true,
+    ),
+    packs = PreviewPacks.take(2),
+    packLoad = ProfilePackLoad.Loaded,
+    bearerFlagsLoaded = true,
+    bearerFlags = listOf(
+        BearerOwnedFlag(
+            festivalId = "preview_a",
+            isOwner = true,
+            joinedAt = null,
+            profile = BearerFlagProfile(id = "preview", name = "호락호락"),
+            lifecycle = BearerFlagLifecycle.Active,
+            isHidden = false,
+        ),
+    ),
+)
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileBearerPacksPreview() = ProfileContent(state = PreviewBearerState)
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileBearerModeOffConfirmPreview() = ProfileContent(state = PreviewBearerState.copy(confirmingBearerModeOff = true))

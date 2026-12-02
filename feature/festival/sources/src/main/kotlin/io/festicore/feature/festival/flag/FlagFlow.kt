@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -21,6 +22,7 @@ import io.festicore.feature.festival.flagdetail.FlagDetailContext
 import io.festicore.feature.festival.flagdetail.FlagDetailScreen
 import io.festicore.feature.festival.flagdetail.FlagDetailViewModel
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
@@ -76,12 +78,14 @@ fun rememberFlagFlowEntries(
     detailContext: StateFlow<FlagDetailContext>,
     onLoginRequested: (FlagLoginContext?) -> Unit,
     onTermsAcceptanceRequested: () -> Unit,
+    onBlockedListRequested: () -> Unit = {},
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
     festivalTransferContent: @Composable (flagId: String, onTransferred: () -> Unit, onClose: () -> Unit) -> Unit = { _, _, _ -> },
 ): List<NavEntry<NavKey>> {
     val state by coordinator.collectAsState()
     val context by detailContext.collectAsState()
+    val scope = rememberCoroutineScope()
     // 깃발 탭이 안 보여도 축제 · 존 이름 · 계정 변화를 바로 반영한다(iOS `TabView`의 숨은 탭도 동기화를 받는다).
     LaunchedEffect(input.selectedFestivalId) { flagViewModel.onFestivalChanged(input.selectedFestivalId) }
     LaunchedEffect(input.zoneNames) { flagViewModel.onZoneNamesChanged(input.zoneNames) }
@@ -118,6 +122,12 @@ fun rememberFlagFlowEntries(
                         viewModel = detailViewModel,
                         onBack = coordinator::goBack,
                         onPinChanged = { flagViewModel.refresh() },
+                        onBlocked = { blocked ->
+                            scope.launch {
+                                flagViewModel.onFlagsBlocked(blocked.flagIds, blocked.flagName).join()
+                                coordinator.goBack()
+                            }
+                        },
                         onLoginRequested = { onLoginRequested(FlagLoginContext.Follow) },
                         onReportLoginRequested = { onLoginRequested(FlagLoginContext.Report) },
                         onTermsAcceptanceRequested = onTermsAcceptanceRequested,
@@ -128,6 +138,10 @@ fun rememberFlagFlowEntries(
                             )
                         },
                         onFestivalTransferRequested = coordinator::openFestivalTransfer,
+                        onBlockedListRequested = {
+                            coordinator.goBack()
+                            onBlockedListRequested()
+                        },
                     )
                 }
                 entry<FlagRoute.FestivalTransfer> { key ->

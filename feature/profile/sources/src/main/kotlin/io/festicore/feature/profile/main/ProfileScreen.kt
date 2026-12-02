@@ -46,6 +46,8 @@ import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
 import io.festicore.ui.designkit.component.action.FCLoginButton
 import io.festicore.ui.designkit.component.action.FCLoginButtonProvider
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCCardAction
 import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
@@ -53,6 +55,9 @@ import io.festicore.ui.designkit.component.list.FCListRow
 import io.festicore.ui.designkit.component.list.FCPackRow
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
+import io.festicore.ui.designkit.component.popup.FCDialog
+import io.festicore.ui.designkit.component.popup.FCDialogItem
+import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
@@ -95,6 +100,7 @@ fun ProfileScreen(
     onBearerFlagsRetryTapped: () -> Unit,
     onBearerFlagsLoadFailed: () -> Unit,
     onBearerFlagRequested: (flag: BearerOwnedFlag, opensBoard: Boolean) -> Unit,
+    onBearerModeRequested: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.collectAsState()
@@ -108,6 +114,7 @@ fun ProfileScreen(
             ProfileSideEffect.SessionLost -> onSessionLost()
             ProfileSideEffect.BearerFlagsLoadFailed -> onBearerFlagsLoadFailed()
             ProfileSideEffect.BearerEntryRequested -> onBearerEntryRequested()
+            is ProfileSideEffect.BearerModeRequested -> onBearerModeRequested(sideEffect.enabled)
             is ProfileSideEffect.BearerFlagRequested -> onBearerFlagRequested(sideEffect.flag, sideEffect.opensBoard)
         }
     }
@@ -124,6 +131,9 @@ fun ProfileScreen(
         onBearerEntryTapped = viewModel::onBearerEntryTapped,
         onBearerFlagsRetryTapped = onBearerFlagsRetryTapped,
         onBearerFlagTapped = viewModel::onBearerFlagTapped,
+        onBearerModeToggled = viewModel::onBearerModeToggled,
+        onBearerModeOffConfirmed = viewModel::onBearerModeOffConfirmed,
+        onBearerModeOffDismissed = viewModel::onBearerModeOffDismissed,
     )
 }
 
@@ -140,6 +150,9 @@ fun ProfileContent(
     onBearerEntryTapped: () -> Unit = {},
     onBearerFlagsRetryTapped: () -> Unit = {},
     onBearerFlagTapped: (String, Boolean) -> Unit = { _, _ -> },
+    onBearerModeToggled: (Boolean) -> Unit = {},
+    onBearerModeOffConfirmed: () -> Unit = {},
+    onBearerModeOffDismissed: () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundNormal.color)) {
         TopBar(onSettingsTapped = onSettingsTapped)
@@ -166,7 +179,12 @@ fun ProfileContent(
             verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP24),
         ) {
             if (state.showsLoginPrompt) LoginPrompt(onGoogleLoginTapped = onGoogleLoginTapped)
-            if ((state.account.hasSession || state.account.profile != null) && state.bearerFlagsLoaded) {
+            if (state.account.hasSession && state.account.profile?.bearerMode != null) {
+                BearerRoleSection(state = state, onModeToggled = onBearerModeToggled)
+            }
+            if ((state.account.hasSession || state.account.profile != null) && state.bearerFlagsLoaded &&
+                (state.account.profile?.bearerMode != false || state.bearerFlagsLoadFailed || state.visibleBearerFlag != null)
+            ) {
                 BearerSection(
                     state = state,
                     onEntryTapped = onBearerEntryTapped,
@@ -180,7 +198,52 @@ fun ProfileContent(
                 onBrowseFestivalsTapped = onBrowseFestivalsTapped,
                 onPackTapped = onPackTapped,
             )
+            val bearerStatusKnown =
+                !state.account.hasSession || (state.bearerFlagsLoaded && !state.bearerFlagsLoading && !state.bearerFlagsLoadFailed)
+            if (state.packLoad == ProfilePackLoad.Loaded && bearerStatusKnown && !state.isBearerMode) {
+                FestiCoreAdSlot(FestiCoreAdPlacement.Profile)
+            }
         }
+    }
+    if (state.confirmingBearerModeOff) {
+        FCDialog(
+            item = FCDialogItem(
+                title = "기수 모드를 끌까요?",
+                message = "관객으로 바뀌어요. 내 깃발은 깃발 목록과 지도에서 숨겨지고, 프로필과 팔로워는 그대로 남아요. 다시 켜면 바로 보여요.",
+                confirmTitle = "끄기",
+                onConfirm = onBearerModeOffConfirmed,
+            ),
+            onDismiss = onBearerModeOffDismissed,
+            textAlign = FCDialogTextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
+        SectionTitle("내 역할")
+        FCListRow(
+            label = "기수 모드",
+            isOn = state.isBearerMode,
+            enabled = !state.account.isLoading && state.bearerFlagsLoaded && !state.bearerFlagsLoading && !state.bearerFlagsLoadFailed,
+            modifier = Modifier.background(FestiCoreSemanticColor.backgroundElevated.color, RoundedCornerShape(FestiCoreRadius.r16)),
+            onIsOnChange = onModeToggled,
+        )
+        Text(
+            text = state.account.bearerModeMessage ?: if (state.isBearerMode) {
+                "지금 기수예요. 끄면 내 깃발이 목록·지도에서 숨겨지고, 프로필과 팔로워는 그대로 남아요."
+            } else {
+                "지금 관객이에요. 기수 모드를 켜면 내 깃발을 보여줄 수 있어요."
+            },
+            style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
+            color = if (state.account.bearerModeMessage == null) {
+                FestiCoreSemanticColor.labelAssistive.color
+            } else {
+                FestiCoreSemanticColor.statusNegative.color
+            },
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
     }
 }
 
@@ -199,11 +262,11 @@ private fun BearerSection(
             modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onRetryTapped),
         )
     }
-    if (state.bearerFlags.isEmpty()) {
+    val flag = state.visibleBearerFlag
+    if (flag == null) {
         if (!state.bearerFlagsLoadFailed) FCBearerPrompt(sub = "깃발 프로필을 만들면 바로 기수로 시작해요", onClick = onEntryTapped)
         return
     }
-    val flag = state.bearerFlags.first()
     val festivalName = state.packs.firstOrNull { it.id == flag.festivalId }?.name
     val lifecycle = flag.lifecycle?.profileTitle
     val meta = listOfNotNull(festivalName, "팔로워 ${flag.profile.followerCount}", lifecycle).joinToString(" · ")

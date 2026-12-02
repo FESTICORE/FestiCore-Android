@@ -457,14 +457,28 @@ private fun CrewMemberRow(
         FCAvatar(initial = member.nickname, tint = tint)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
             Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = member.nickname,
-                    style = FestiCoreTextStyle.baseCalloutBold.textStyle,
-                    color = primary.color,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (member.isMe) FCTag(label = "나")
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = member.nickname,
+                        style = FestiCoreTextStyle.baseCalloutBold.textStyle,
+                        color = primary.color,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (member.isMe) FCTag(label = "나")
+                }
+                member.time?.let {
+                    Text(
+                        text = it,
+                        style = FestiCoreTextStyle.baseCaption1Regular.textStyle,
+                        color = FestiCoreSemanticColor.labelAssistive.color,
+                    )
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8), verticalAlignment = Alignment.CenterVertically) {
                 member.zone?.let { zone -> FCZoneChip(zone = zone, onClick = { member.zoneId?.let(onZoneTap) }) }
@@ -472,13 +486,6 @@ private fun CrewMemberRow(
                     Text(text = it, style = FestiCoreTextStyle.baseFootnoteBold.textStyle, color = primary.color, maxLines = 1)
                 }
             }
-        }
-        member.time?.let {
-            Text(
-                text = it,
-                style = FestiCoreTextStyle.baseCaption1Regular.textStyle,
-                color = (if (member.isLeaving) FestiCoreSemanticColor.labelDisable else FestiCoreSemanticColor.labelAssistive).color,
-            )
         }
     }
 }

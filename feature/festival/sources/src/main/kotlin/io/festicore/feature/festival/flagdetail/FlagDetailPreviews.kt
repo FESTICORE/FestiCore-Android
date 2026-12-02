@@ -114,6 +114,22 @@ private fun FlagDetailReportPreview() {
     FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail)).copy(reportSheet = FlagReportSheetState()))
 }
 
+@Preview(name = "FlagDetail · 신고 접수")
+@Composable
+private fun FlagDetailReportReceivedPreview() {
+    FlagDetailContent(
+        state = previewState(FlagDetailContent.Loaded(PreviewDetail)).copy(moderationDialog = FlagModerationDialog.ReportReceived),
+    )
+}
+
+@Preview(name = "FlagDetail · 차단 확인")
+@Composable
+private fun FlagDetailConfirmBlockPreview() {
+    FlagDetailContent(
+        state = previewState(FlagDetailContent.Loaded(PreviewDetail)).copy(moderationDialog = FlagModerationDialog.ConfirmBlock),
+    )
+}
+
 @androidx.compose.ui.tooling.preview.Preview
 @androidx.compose.runtime.Composable
 private fun FlagDetailRestingPreview() {
@@ -134,4 +150,16 @@ private fun FlagDetailFollowToastPreview() {
             FlagDetailContent.Loaded(PreviewDetail.copy(isFollowing = true)),
         ).copy(toast = FlagDetailToast.Followed(PreviewDetail.name)),
     )
+}
+
+@Preview(name = "S16-D · 이미 신고한 깃발")
+@Composable
+private fun FlagDetailAlreadyReportedPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Loaded(PreviewDetail)).copy(toast = FlagDetailToast.AlreadyReported))
+}
+
+@Preview(name = "S17-I · 차단한 깃발 링크")
+@Composable
+private fun FlagDetailBlockedPreview() {
+    FlagDetailContent(state = previewState(FlagDetailContent.Failed(FlagDetailFailure.Blocked)))
 }

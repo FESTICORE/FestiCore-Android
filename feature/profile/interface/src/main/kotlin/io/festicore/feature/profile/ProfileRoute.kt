@@ -34,6 +34,9 @@ sealed interface ProfileRoute : NavKey {
     @Serializable
     data object Account : ProfileRoute
 
+    @Serializable
+    data object BlockedList : ProfileRoute
+
     /** 화면 모드(iOS `appearance`). */
     @Serializable
     data object Appearance : ProfileRoute

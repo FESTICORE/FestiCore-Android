@@ -44,6 +44,9 @@ class AppCoordinatorAccountTest {
         /** 기본: 서버 성공 → 요청한 세션을 지운다. */
         var signOutResult: suspend () -> Unit = { sessionId = null }
         var withdrawResult: suspend () -> Unit = { sessionId = null }
+        var bearerModeResult: suspend (Boolean, String) -> Boolean = { enabled, _ -> enabled }
+        var profileReads = 0
+        var beforeProfileRead: suspend () -> Unit = {}
 
         override val sessionExpired: Flow<Unit> = emptyFlow()
 
@@ -51,7 +54,11 @@ class AppCoordinatorAccountTest {
 
         override suspend fun login(idToken: String): AuthLoginResult = throw AuthDomainError.Unavailable()
 
-        override suspend fun fetchProfile(expectedSessionId: String?): AuthProfile = profile
+        override suspend fun fetchProfile(expectedSessionId: String?): AuthProfile {
+            profileReads++
+            beforeProfileRead()
+            return profile
+        }
 
         override suspend fun signUp(
             nickname: String,
@@ -61,6 +68,9 @@ class AppCoordinatorAccountTest {
         ): AuthUser = throw AuthDomainError.Unavailable()
 
         override suspend fun updateNickname(nickname: String): AuthUser = throw AuthDomainError.Unavailable()
+
+        override suspend fun setBearerMode(enabled: Boolean, expectedSessionId: String): Boolean =
+            bearerModeResult(enabled, expectedSessionId)
 
         override suspend fun signOut() {
             calls += "signOut"
@@ -132,6 +142,129 @@ class AppCoordinatorAccountTest {
     }
 
     private fun TestScope.settle() = testScheduler.runCurrent()
+
+    @Test
+    fun `기수 모드는 서버 응답 전에는 그대로이고 응답 뒤에만 바뀐다`() = runTest {
+        val scope = this
+        val auth = FakeAuth().apply { profile = eligible.copy(bearerMode = true) }
+        val confirmed = CompletableDeferred<Boolean>()
+        auth.bearerModeResult = { enabled, session ->
+            assertFalse(enabled)
+            assertEquals("s1", session)
+            confirmed.await()
+        }
+        coordinator(auth).test(this, home) {
+            containerHost.onProfileRefreshRequested()
+            scope.settle()
+            containerHost.onBearerModeRequested(false)
+            scope.settle()
+            assertEquals(true, containerHost.account.value.profile?.bearerMode)
+            assertTrue(containerHost.account.value.isLoading)
+            confirmed.complete(false)
+            scope.settle()
+            expectSideEffect(AppCoordinatorSideEffect.BearerModeUpdated)
+            assertEquals(false, containerHost.account.value.profile?.bearerMode)
+            assertFalse(containerHost.account.value.isLoading)
+        }
+    }
+
+    @Test
+    fun `기수 모드 변경 도중 요청한 프로필 재확인은 PUT 이후 한 번으로 모은다`() = runTest {
+        val scope = this
+        val auth = FakeAuth().apply { profile = eligible.copy(bearerMode = true) }
+        val finished = CompletableDeferred<Unit>()
+        auth.bearerModeResult = { enabled, _ ->
+            finished.await()
+            auth.profile = auth.profile.copy(bearerMode = enabled)
+            enabled
+        }
+        coordinator(auth).test(this, home) {
+            containerHost.onProfileRefreshRequested()
+            scope.settle()
+            containerHost.onBearerModeRequested(false)
+            scope.settle()
+            repeat(2) { containerHost.onProfileRefreshRequested() }
+            scope.settle()
+            assertEquals(1, auth.profileReads)
+            assertTrue(containerHost.account.value.isLoading)
+            finished.complete(Unit)
+            scope.settle()
+            expectSideEffect(AppCoordinatorSideEffect.BearerModeUpdated)
+            assertEquals(2, auth.profileReads)
+            assertEquals(false, containerHost.account.value.profile?.bearerMode)
+            assertFalse(containerHost.account.value.isLoading)
+        }
+    }
+
+    @Test
+    fun `기수 모드 401은 이미 지워진 로그인과 사용자 데이터를 UI에도 반영한다`() = runTest {
+        val scope = this
+        val users = CurrentUserStore()
+        val auth = FakeAuth().apply { profile = eligible.copy(bearerMode = true) }
+        auth.bearerModeResult = { _, _ ->
+            auth.sessionId = null
+            throw AuthDomainError.NotAuthenticated()
+        }
+        coordinator(auth, users).test(this, home) {
+            containerHost.onProfileRefreshRequested()
+            scope.settle()
+            containerHost.onBearerModeRequested(false)
+            scope.settle()
+            assertEquals(AccountState(), containerHost.account.value)
+        }
+        assertNull(users.currentUserId.value)
+        assertEquals(1, analyticsResetCount)
+        assertEquals(1, widgetInvalidationCount)
+    }
+
+    @Test
+    fun `프로필 재확인 중 뒤늦게 수신한 기수 모드 확정에는 다시 시도할 안내를 표시한다`() = runTest {
+        val scope = this
+        val auth = FakeAuth().apply { profile = eligible.copy(bearerMode = true) }
+        val finished = CompletableDeferred<Unit>()
+        var putCount = 0
+        auth.bearerModeResult = { enabled, _ ->
+            putCount++
+            enabled
+        }
+        coordinator(auth).test(this, home) {
+            containerHost.onProfileRefreshRequested()
+            scope.settle()
+            auth.beforeProfileRead = { finished.await() }
+            containerHost.onProfileRefreshRequested()
+            scope.settle()
+            containerHost.onBearerModeRequested(false)
+            scope.settle()
+            assertEquals(0, putCount)
+            assertTrue(containerHost.account.value.bearerModeMessage.orEmpty().contains("다시 시도"))
+            finished.complete(Unit)
+            scope.settle()
+            assertTrue(containerHost.account.value.bearerModeMessage.orEmpty().contains("다시 시도"))
+            containerHost.onBearerModeRequested(false)
+            scope.settle()
+            expectSideEffect(AppCoordinatorSideEffect.BearerModeUpdated)
+            assertEquals(1, putCount)
+            assertNull(containerHost.account.value.bearerModeMessage)
+        }
+    }
+
+    @Test
+    fun `기수 모드 실패는 기존 서버 값을 유지한다`() = runTest {
+        val scope = this
+        val auth = FakeAuth().apply {
+            profile = eligible.copy(bearerMode = true)
+            bearerModeResult = { _, _ -> throw AuthDomainError.Unavailable() }
+        }
+        coordinator(auth).test(this, home) {
+            containerHost.onProfileRefreshRequested()
+            scope.settle()
+            containerHost.onBearerModeRequested(false)
+            scope.settle()
+            assertEquals(true, containerHost.account.value.profile?.bearerMode)
+            assertFalse(containerHost.account.value.isLoading)
+            assertTrue(containerHost.account.value.bearerModeMessage.orEmpty().isNotEmpty())
+        }
+    }
 
     @Test
     fun `로그아웃은 성공한 뒤에만 보이는 계정을 비운다`() = runTest {

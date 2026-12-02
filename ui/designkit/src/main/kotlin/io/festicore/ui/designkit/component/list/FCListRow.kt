@@ -89,10 +89,11 @@ fun FCListRow(
     label: String,
     isOn: Boolean,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onIsOnChange: (Boolean) -> Unit,
 ) {
     FCListRowContent(label, modifier) {
-        FCToggle(isOn = isOn, onIsOnChange = onIsOnChange, accessibilityLabel = label)
+        FCToggle(isOn = isOn, onIsOnChange = onIsOnChange, accessibilityLabel = label, enabled = enabled)
     }
 }
 

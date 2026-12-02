@@ -2,6 +2,8 @@ package io.festicore.feature.profile.main
 
 import io.festicore.domain.auth.entity.AuthProfile
 import io.festicore.domain.auth.entity.AuthUser
+import io.festicore.domain.bearer.entity.BearerFlagProfile
+import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
 import io.festicore.domain.festival.entity.FestivalChecklist
 import io.festicore.domain.festival.entity.FestivalPackChanges
@@ -174,6 +176,34 @@ class ProfileViewModelTest {
         viewModel().test(this) {
             containerHost.onBrowseFestivalsTapped()
             expectSideEffect(ProfileSideEffect.FestivalListRequested)
+        }
+    }
+
+    @Test
+    fun bearerModeOffOnlySendsRequestAfterConfirmation() = runTest {
+        val account = AccountState(
+            profile = AuthProfile(
+                user = AuthUser("user-a", "google", null, "테스트", true, "2026-10-01", "2026-10", false, null),
+                currentTermsVersion = "2026-10",
+                bearerMode = true,
+            ),
+            hasSession = true,
+        )
+        val ownerFlag = BearerOwnedFlag("festival", true, null, BearerFlagProfile(id = "flag", name = "테스트"), null, false)
+        val initialState = ProfileState(account = account, bearerFlags = listOf(ownerFlag), bearerFlagsLoaded = true)
+        viewModel(account = account).test(this, initialState) {
+            containerHost.onBearerModeToggled(false)
+            expectState { copy(confirmingBearerModeOff = true) }
+            containerHost.onBearerModeOffDismissed()
+            expectState { copy(confirmingBearerModeOff = false) }
+            containerHost.onBearerModeToggled(false)
+            expectState { copy(confirmingBearerModeOff = true) }
+            val loading = account.copy(isLoading = true)
+            containerHost.onAccountChanged(loading)
+            expectState { copy(account = loading) }
+            containerHost.onBearerModeOffConfirmed()
+            expectState { copy(confirmingBearerModeOff = false) }
+            expectSideEffect(ProfileSideEffect.BearerModeRequested(enabled = false))
         }
     }
 

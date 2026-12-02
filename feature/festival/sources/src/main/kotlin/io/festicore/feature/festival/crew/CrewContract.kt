@@ -7,6 +7,7 @@ import io.festicore.domain.festival.entity.FestivalCrewState
 import io.festicore.domain.festival.entity.FestivalIsoTime
 import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.domain.festival.entity.FestivalPackDocument
+import io.festicore.domain.festival.moderation.CrewReportReason
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherInput
 import java.time.Instant
@@ -31,6 +32,10 @@ sealed interface CrewToast {
     data object StatusFailed : CrewToast
 
     data object GatherExpired : CrewToast
+
+    data object AlreadyReported : CrewToast
+
+    data class Blocked(val nickname: String) : CrewToast
 }
 
 /** 확인 다이얼로그에서 확인을 누르면 실행할 크루장 동작(iOS `Confirm`). */
@@ -53,6 +58,21 @@ sealed interface CrewDestination {
     data class Gather(val input: CrewGatherInput) : CrewDestination
 
     data class Menu(val menu: CrewMenuState) : CrewDestination
+
+    sealed interface Moderation : CrewDestination {
+        val member: CrewPresentation.Member
+
+        data class MemberMenu(override val member: CrewPresentation.Member) : Moderation
+
+        data class Report(
+            override val member: CrewPresentation.Member,
+            val reason: CrewReportReason? = null,
+        ) : Moderation
+
+        data class ReportReceived(override val member: CrewPresentation.Member) : Moderation
+
+        data class ConfirmBlock(override val member: CrewPresentation.Member) : Moderation
+    }
 
     /** 실패 안내(iOS `alert`). */
     data class Alert(
@@ -111,6 +131,7 @@ data class CrewState(
     val live: FestivalLiveBoardSnapshot.Crew? = null,
     val load: CrewLoad = CrewLoad.Loading,
     val isSendingStatus: Boolean = false,
+    val isSendingModeration: Boolean = false,
     /** 모여 응답을 보내는 중. 응답이 올 때까지 다시 누르지 못한다. */
     val isRespondingGather: Boolean = false,
     /** 서버가 확정한 내 모여 응답. 다음 상세 응답 전까지 버튼에 반영한다. */

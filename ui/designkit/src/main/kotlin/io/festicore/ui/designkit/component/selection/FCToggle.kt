@@ -41,6 +41,7 @@ fun FCToggle(
     onIsOnChange: (Boolean) -> Unit,
     accessibilityLabel: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val reduceMotion = rememberReduceMotion()
     val knobOffset by animateDpAsState(
@@ -55,7 +56,14 @@ fun FCToggle(
                 .size(Width, Height)
                 .clip(RoundedCornerShape(Height / 2))
                 .background(if (isOn) FestiCoreSemanticColor.primaryNormal.color else FestiCoreSemanticColor.fillStrong.color)
-                .toggleable(value = isOn, interactionSource = null, indication = null, role = Role.Switch, onValueChange = onIsOnChange)
+                .toggleable(
+                    value = isOn,
+                    interactionSource = null,
+                    indication = null,
+                    role = Role.Switch,
+                    enabled = enabled,
+                    onValueChange = onIsOnChange,
+                )
                 .semantics {
                     contentDescription = accessibilityLabel
                     stateDescription = if (isOn) "켬" else "끔"

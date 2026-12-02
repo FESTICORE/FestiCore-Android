@@ -18,6 +18,7 @@ internal fun createWidgetViews(
     size: FestivalWidgetSize,
     open: PendingIntent,
 ): RemoteViews {
+    if (model.phase == WidgetPhase.NoPack) return createNoPackWidgetViews(context, size, open)
     val ink = FestiCoreSemanticColor.staticInk.light.toArgb()
     val lime = FestiCoreSemanticColor.staticLime.light.toArgb()
     fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
@@ -84,6 +85,107 @@ internal fun createWidgetViews(
             listOf(model.title, model.subtitle, model.info, model.footer).filter {
                 it.isNotBlank()
             }.joinToString(", "),
+        )
+    }
+}
+
+private fun createNoPackWidgetViews(
+    context: Context,
+    size: FestivalWidgetSize,
+    open: PendingIntent,
+): RemoteViews {
+    val small = size == FestivalWidgetSize.Small
+    val medium = size == FestivalWidgetSize.Medium
+    val large = size == FestivalWidgetSize.Large
+    val ink = FestiCoreSemanticColor.staticInk.light.toArgb()
+    val lime = FestiCoreSemanticColor.staticLime.light.toArgb()
+    val white = FestiCoreSemanticColor.staticWhite.light.toArgb()
+    val title = if (small) "팩을\n받아요" else "페스티벌 고르기"
+    val subtitle = when (size) {
+        FestivalWidgetSize.Small -> ""
+        FestivalWidgetSize.Medium -> "팩을 받으면 여기에 무대가 떠요"
+        FestivalWidgetSize.Large -> "팩을 받으면 지금 무대 · 다음 내 일정 ·\n크루가 여기에 떠요.\n오프라인에서도 그대로 보여요."
+    }
+    val action = when (size) {
+        FestivalWidgetSize.Small -> "탭해서 페스티벌 고르기"
+        FestivalWidgetSize.Medium -> "탭해서 시작하기"
+        FestivalWidgetSize.Large -> "탭하면 페스티벌 목록으로 가요"
+    }
+    val horizontal = when (size) {
+        FestivalWidgetSize.Small -> 12
+        FestivalWidgetSize.Medium -> 14
+        FestivalWidgetSize.Large -> 16
+    }
+    fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
+    return RemoteViews(context.packageName, R.layout.festival_widget_no_pack).apply {
+        setInt(R.id.widget_root, "setBackgroundColor", lime)
+        setInt(R.id.widget_no_pack_brand_chip, "setBackgroundColor", ink)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setViewOutlinePreferredRadius(R.id.widget_root, FestiCoreRadius.r24.value, TypedValue.COMPLEX_UNIT_DIP)
+            setViewOutlinePreferredRadius(R.id.widget_no_pack_brand_chip, FestiCoreRadius.r4.value, TypedValue.COMPLEX_UNIT_DIP)
+        }
+        setViewPadding(R.id.widget_no_pack_body, dp(horizontal), dp(if (small || large) 16 else 12), dp(horizontal), 0)
+        setViewVisibility(R.id.widget_no_pack_brand_chip, if (small) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_no_pack_brand, if (small) View.GONE else View.VISIBLE)
+        setTextColor(R.id.widget_no_pack_brand_chip, white)
+        setTextColor(R.id.widget_no_pack_brand, ink)
+        setTextViewTextSize(R.id.widget_no_pack_brand, TypedValue.COMPLEX_UNIT_SP, if (large) 10f else 9f)
+        setImageViewBitmap(
+            R.id.widget_title_image,
+            widgetHeadingBitmap(
+                context,
+                title,
+                widthDp = when (size) {
+                    FestivalWidgetSize.Small -> 120
+                    FestivalWidgetSize.Medium -> 222
+                    FestivalWidgetSize.Large -> 230
+                },
+                textSp = when (size) {
+                    FestivalWidgetSize.Small -> 30f
+                    FestivalWidgetSize.Medium -> 34f
+                    FestivalWidgetSize.Large -> 38f
+                },
+                maxLines = if (small) 2 else 1,
+                fitHeightDp = when (size) {
+                    FestivalWidgetSize.Small -> 62
+                    FestivalWidgetSize.Medium -> 46
+                    FestivalWidgetSize.Large -> 62
+                },
+            ),
+        )
+        setViewPadding(R.id.widget_title_image, 0, dp(if (large) 14 else 6), 0, 0)
+        setViewVisibility(R.id.widget_no_pack_hint, if (medium) View.VISIBLE else View.GONE)
+        if (medium) {
+            setImageViewBitmap(R.id.widget_no_pack_hint, widgetHeadingBitmap(context, subtitle, 222, 14f, 1, fitHeightDp = 22))
+        }
+        setViewVisibility(R.id.widget_subtitle, if (large) View.VISIBLE else View.GONE)
+        setTextViewText(R.id.widget_subtitle, subtitle)
+        setTextColor(R.id.widget_subtitle, FestiCoreSemanticColor.staticalphaBlack60.light.toArgb())
+        setViewVisibility(R.id.widget_no_pack_sparkle_third, if (medium) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_no_pack_sparkle_large, if (large) View.VISIBLE else View.GONE)
+        setViewVisibility(R.id.widget_no_pack_sparkle, if (large) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.widget_no_pack_sparkle_small, if (large) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.widget_no_pack_sparkle_large_accent, if (large) View.VISIBLE else View.GONE)
+        listOf(
+            R.id.widget_no_pack_sparkle,
+            R.id.widget_no_pack_sparkle_small,
+            R.id.widget_no_pack_sparkle_third,
+            R.id.widget_no_pack_sparkle_large,
+            R.id.widget_no_pack_sparkle_large_accent,
+        ).forEach { setInt(it, "setColorFilter", ink) }
+        setInt(R.id.widget_no_pack_footer_bar, "setBackgroundColor", ink)
+        setInt(R.id.widget_no_pack_footer_bar, "setMinimumHeight", dp(if (large) 44 else 34))
+        setViewPadding(R.id.widget_no_pack_footer_bar, dp(horizontal), 0, dp(horizontal), 0)
+        setViewVisibility(R.id.widget_no_pack_chevron, if (large) View.VISIBLE else View.GONE)
+        setInt(R.id.widget_no_pack_chevron, "setColorFilter", white)
+        setTextViewText(R.id.widget_footer, action)
+        setTextColor(R.id.widget_footer, white)
+        setTextViewTextSize(R.id.widget_footer, TypedValue.COMPLEX_UNIT_SP, if (large) 12f else 11f)
+        setOnClickPendingIntent(R.id.widget_root, open)
+        setContentDescription(
+            R.id.widget_root,
+            listOf("FESTICORE", title.replace('\n', ' '), subtitle, action)
+                .filter { it.isNotBlank() }.joinToString(", "),
         )
     }
 }

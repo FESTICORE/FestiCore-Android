@@ -96,6 +96,7 @@ val festivalFeatureModule = module {
             liveBoardUseCase = get(),
             boardSelectionUseCase = get(),
             currentUserProvider = get(),
+            moderation = get(),
         )
     }
     // 인자: 초대 코드. 로그인 상태는 현재 사용자로 정한다.

@@ -64,13 +64,25 @@ class SettingsHomeViewModel(
 
     /** '정보 출처' · '이용약관' · '개인정보 처리방침' · '위치기반서비스 이용약관'. iOS `sourcesTapped` · `termsTapped` · `privacyTapped` · `locationTermsTapped`. */
     fun onLegalDocumentTapped(document: SettingsLegalDocument) = intent {
-        val url = legalDocumentUrls.url(document.path)
+        openLegalDocument(document.path, document.title)
+    }
+
+    fun onContactTapped() = intent {
+        postSideEffect(SettingsHomeSideEffect.ContactRequested("mailto:suhwj81@gmail.com"))
+    }
+
+    fun onContactUnavailable() = intent {
+        openLegalDocument(SettingsLegalDocument.Terms.path, "문의하기")
+    }
+
+    private suspend fun openLegalDocument(path: String, title: String) = subIntent {
+        val url = legalDocumentUrls.url(path)
         if (url == null) {
             // 이미 떠 있으면 다시 띄우지 않는다.
             if (state.alert == null) reduce { state.copy(alert = SettingsHomeAlert.LegalLinkUnavailable) }
-            return@intent
+            return@subIntent
         }
-        postSideEffect(SettingsHomeSideEffect.LegalDocumentRequested(WebPage(url = url, title = document.title)))
+        postSideEffect(SettingsHomeSideEffect.LegalDocumentRequested(WebPage(url = url, title = title)))
     }
 
     /** 팝업의 확인 · 딤 · 뒤로. */

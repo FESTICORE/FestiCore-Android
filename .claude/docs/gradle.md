@@ -32,12 +32,13 @@ build-logic/               convention plugin
 | `festicore.android.compose` | `ui/**` | 위 라이브러리 + Compose 컴파일러 · `buildFeatures.compose` |
 | `festicore.android.feature` | feature `sources` | 위 + Compose · Orbit · Koin · Navigation 3 · kotlinx.serialization, 테스트(JUnit · orbit-test · coroutines-test) |
 | `festicore.kotlin.serialization` | 라이브러리 중 `@Serializable`을 쓰는 모듈(`core/network/{interface,sources}` 등) | kotlinx.serialization 컴파일러 플러그인. `festicore.android.library`와 함께 적용 |
-| `festicore.android.application` | `app` | 앱(applicationId `io.festiCore.co`), flavor `stage`(`.stage` 접미사) · `prod`, Compose · Koin · Navigation 3 |
+| `festicore.android.application` | `app` | 앱(applicationId `io.festicore.co`), flavor `stage` · `prod`, Compose · Koin · Navigation 3 |
 
 - 모듈 `build.gradle.kts`에는 `plugins { id("festicore.android.library") }`와 의존성만 쓴다. 공통 설정을 복사하지 않는다.
 - SDK · JDK · 앱 ID · 버전 이름은 `build-logic/src/main/kotlin/io/festicore/buildlogic/Catalog.kt`의 `AndroidConfig` 한 곳에 둔다(compileSdk 37 · targetSdk 36 · minSdk 26 · JDK 21).
 - 플러그인 클래스는 `build-logic`이 한 번 올리므로 루트 `build.gradle.kts`는 두지 않는다.
-- 환경 값(앱 이름 · applicationId 접미사 · `BASE_URL`)은 `app/config/{stage,prod}.properties`에 두고 `BuildConfig.IS_STAGE` · `BuildConfig.BASE_URL`로 읽는다.
+- 환경 값(앱 이름 · `BASE_URL`)은 `app/config/{stage,prod}.properties`에 두고 `BuildConfig.IS_STAGE` · `BuildConfig.BASE_URL`로 읽는다.
+- Stage와 Prod는 앱 ID를 공유한다. 같은 서명의 이전 설치는 로그인과 저장 데이터를 공유하므로 환경별로 별도 기기나 에뮬레이터를 사용한다. 같은 기기에서 전환할 때는 필요한 데이터를 보존한 뒤 기존 앱을 제거하고 새 환경을 설치한다.
 
 ## 모듈 자동 포함
 

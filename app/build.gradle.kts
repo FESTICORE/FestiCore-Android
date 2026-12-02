@@ -12,6 +12,7 @@ android {
 dependencies {
     val libs = catalog
     implementation(project(":core:logger"))
+    implementation(project(":core:network:sources"))
     implementation(project(":core:storage:interface"))
     implementation(project(":core:utility"))
     implementation(project(":core:coreassembly"))
@@ -39,6 +40,8 @@ dependencies {
     implementation(project(":feature:timetable:sources"))
     implementation(project(":feature:featureassembly"))
     implementation(libs.lib("core-splashscreen"))
+    implementation(libs.lib("google-mobile-ads"))
+    implementation(libs.lib("google-ump"))
     implementation(libs.lib("lifecycle-runtime-compose"))
 
     testImplementation(libs.lib("robolectric"))

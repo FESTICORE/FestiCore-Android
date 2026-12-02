@@ -13,6 +13,8 @@ internal class FestivalFlagDetailUseCaseImpl(private val repository: FestivalFla
 
     override suspend fun report(flagId: String, reason: FestivalFlagReportReason) = repository.report(flagId, reason)
 
+    override suspend fun block(flagId: String) = repository.block(flagId)
+
     override suspend fun setPinnedFlag(flagId: String?): String? = repository.setPinnedFlag(flagId)
 }
 

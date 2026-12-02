@@ -31,6 +31,15 @@ sealed class FestivalFlagReportError : Exception() {
     class Unavailable : FestivalFlagReportError()
 }
 
+/** 깃발을 차단하지 못한 이유. */
+sealed class FestivalFlagBlockError : Exception() {
+    class LoginRequired : FestivalFlagBlockError()
+
+    class TermsRequired : FestivalFlagBlockError()
+
+    class Unavailable : FestivalFlagBlockError()
+}
+
 /** 대표 깃발 지정 오류. iOS `FestivalFlagPinError`. */
 sealed class FestivalFlagPinError : Exception() {
     /** 세션이 없거나 401. */

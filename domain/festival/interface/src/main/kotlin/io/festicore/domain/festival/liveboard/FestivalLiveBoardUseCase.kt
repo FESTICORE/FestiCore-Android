@@ -18,6 +18,10 @@ interface FestivalLiveBoardUseCase {
     /** 마지막으로 받은 라이브 상태(현재 세션 것만). 존 지도 첫 화면을 채운다(설계 E3). */
     suspend fun cachedLiveBoard(festivalId: String): FestivalLiveBoardSnapshot?
 
+    suspend fun knownBlockedFlagIds(): Set<String>
+
+    suspend fun knownBlockedCrewIds(): Set<String> = emptySet()
+
     /** 축제 공식 인스타그램 최근 게시물. */
     suspend fun officialNews(festivalId: String): FestivalOfficialNews
 

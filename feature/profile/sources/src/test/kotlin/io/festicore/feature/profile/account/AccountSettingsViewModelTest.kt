@@ -43,6 +43,8 @@ class AccountSettingsViewModelTest {
             expectedSessionId: String?,
         ): AuthUser = error("미등록")
 
+        override suspend fun setBearerMode(enabled: Boolean, expectedSessionId: String): Boolean = throw AuthDomainError.Unavailable()
+
         override suspend fun updateNickname(nickname: String): AuthUser {
             nicknames += nickname
             return result(nickname)

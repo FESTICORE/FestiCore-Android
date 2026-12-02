@@ -23,6 +23,12 @@ object CrewApi {
     /** 크루원 내보내기 · 나가기. iOS `CrewAPI.member`. */
     fun member(crewId: String, userId: String) = "$CREWS/$crewId/members/$userId"
 
+    fun reportMember(crewId: String, userId: String) = "${member(crewId, userId)}/report"
+
+    fun blockMember(crewId: String, userId: String) = "${member(crewId, userId)}/block"
+
+    fun blockedMember(userId: String) = "$CREWS/blocked/$userId"
+
     /** 초대 미리보기(인증 없음). iOS `CrewAPI.invite`. */
     fun invite(code: String) = "$CREWS/invite/$code"
 

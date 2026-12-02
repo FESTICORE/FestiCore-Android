@@ -7,6 +7,7 @@ import io.festicore.core.network.error.NetworkError
 import io.festicore.core.network.response.ErrorBody
 import io.festicore.service.api.AuthTokenResponse
 import io.festicore.service.api.AuthUserDto
+import io.festicore.service.api.BearerModeResponse
 import io.festicore.service.api.LogoutResponse
 import io.festicore.service.api.MeResponse
 import io.festicore.service.api.RefreshResponse
@@ -65,6 +66,13 @@ class AuthRequest(private val client: HttpClient) {
     suspend fun patchNickname(body: NicknameBody, expectedSessionId: String? = null): AuthUserDto = send {
         method = HttpMethod.Patch
         url(AuthApi.ME)
+        bearerAuthorization(expectedSessionId)
+        jsonBody(body)
+    }
+
+    suspend fun putBearerMode(body: BearerModeBody, expectedSessionId: String): BearerModeResponse = send {
+        method = HttpMethod.Put
+        url(AuthApi.BEARER_MODE)
         bearerAuthorization(expectedSessionId)
         jsonBody(body)
     }

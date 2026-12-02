@@ -72,6 +72,8 @@ class AppCoordinatorTest {
             expectedSessionId: String?,
         ): AuthUser = throw AuthDomainError.Unavailable()
 
+        override suspend fun setBearerMode(enabled: Boolean, expectedSessionId: String): Boolean = throw AuthDomainError.Unavailable()
+
         override suspend fun updateNickname(nickname: String): AuthUser = throw AuthDomainError.Unavailable()
 
         override suspend fun signOut() = Unit

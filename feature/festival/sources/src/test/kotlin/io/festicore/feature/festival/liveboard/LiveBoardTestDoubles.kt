@@ -60,6 +60,8 @@ internal class FakeLiveBoardUseCase(
 
     override suspend fun festivalDetail(festivalId: String): FestivalPackDocument = detail(festivalId)
 
+    override suspend fun knownBlockedFlagIds(): Set<String> = emptySet()
+
     override suspend fun cachedLiveBoard(festivalId: String): FestivalLiveBoardSnapshot? = cached(festivalId)
 
     companion object {

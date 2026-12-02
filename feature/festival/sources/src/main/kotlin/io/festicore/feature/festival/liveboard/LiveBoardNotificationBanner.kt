@@ -58,14 +58,14 @@ internal fun LiveBoardNotificationBanner(
             modifier =
                 Modifier
                     .size(IconBoxSize)
-                    .background(FestiCoreSemanticColor.primaryNormal.color, RoundedCornerShape(FestiCoreRadius.r12)),
+                    .background(FestiCoreSemanticColor.staticLime.color, RoundedCornerShape(FestiCoreRadius.r12)),
             contentAlignment = Alignment.Center,
         ) {
             Image(
                 painter = painterResource(NotificationInboxPresentation.icon(notification.type)),
                 contentDescription = null,
                 modifier = Modifier.size(IconSize),
-                colorFilter = ColorFilter.tint(FestiCoreSemanticColor.primaryOnPrimary.color),
+                colorFilter = ColorFilter.tint(FestiCoreSemanticColor.staticInk.color),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4)) {

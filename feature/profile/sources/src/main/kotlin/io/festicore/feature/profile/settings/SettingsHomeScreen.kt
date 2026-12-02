@@ -1,5 +1,7 @@
 package io.festicore.feature.profile.settings
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,8 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.net.toUri
 import io.festicore.feature.profile.AccountState
 import io.festicore.feature.web.WebPage
+import io.festicore.ui.designkit.component.ad.LocalFestiCoreAdPrivacyAction
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.list.FCListRow
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -47,23 +51,39 @@ fun SettingsHomeScreen(
     onNoticeListRequested: () -> Unit,
     onLegalDocumentRequested: (WebPage) -> Unit,
     onSessionLost: () -> Unit,
+    onBlockedListRequested: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.collectAsState()
+    val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             SettingsHomeSideEffect.BackRequested -> onBackRequested()
+
             SettingsHomeSideEffect.AppearanceRequested -> onAppearanceRequested()
+
             SettingsHomeSideEffect.NotificationsRequested -> onNotificationsRequested()
+
             SettingsHomeSideEffect.HomeWidgetRequested -> onHomeWidgetRequested()
+
             SettingsHomeSideEffect.AccountRequested -> onAccountRequested()
+
             SettingsHomeSideEffect.NoticeListRequested -> onNoticeListRequested()
+
+            is SettingsHomeSideEffect.ContactRequested -> {
+                try {
+                    context.startActivity(Intent(Intent.ACTION_SENDTO, sideEffect.mailto.toUri()))
+                } catch (_: ActivityNotFoundException) {
+                    viewModel.onContactUnavailable()
+                }
+            }
+
             is SettingsHomeSideEffect.LegalDocumentRequested -> onLegalDocumentRequested(sideEffect.page)
+
             SettingsHomeSideEffect.SessionLost -> onSessionLost()
         }
     }
     LaunchedEffect(viewModel, account) { viewModel.onAccountChanged(account) }
-    val context = LocalContext.current
     // iOS `CFBundleShortVersionString`. Android는 설치된 앱의 versionName을 읽는다.
     val appVersion =
         remember(context) {
@@ -82,7 +102,9 @@ fun SettingsHomeScreen(
         onHomeWidgetTapped = viewModel::onHomeWidgetTapped,
         onNotificationsTapped = viewModel::onNotificationsTapped,
         onAccountTapped = viewModel::onAccountTapped,
+        onBlockedListTapped = onBlockedListRequested,
         onNoticeTapped = viewModel::onNoticeTapped,
+        onContactTapped = viewModel::onContactTapped,
         onLegalDocumentTapped = viewModel::onLegalDocumentTapped,
     )
     state.alert?.let { alert ->
@@ -111,7 +133,9 @@ fun SettingsHomeContent(
     onHomeWidgetTapped: () -> Unit = {},
     onNotificationsTapped: () -> Unit = {},
     onAccountTapped: () -> Unit = {},
+    onBlockedListTapped: () -> Unit = {},
     onNoticeTapped: () -> Unit = {},
+    onContactTapped: () -> Unit = {},
     onLegalDocumentTapped: (SettingsLegalDocument) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundNormal.color)) {
@@ -132,6 +156,10 @@ fun SettingsHomeContent(
                 FCListRow(label = "화면 모드", value = state.appearanceMode.summary, onClick = onAppearanceTapped)
                 SettingsRowDivider()
                 FCListRow(label = "홈 화면 위젯", onClick = onHomeWidgetTapped)
+                LocalFestiCoreAdPrivacyAction.current?.let { showPrivacyOptions ->
+                    SettingsRowDivider()
+                    FCListRow(label = "광고 개인정보 옵션", onClick = showPrivacyOptions)
+                }
             }
             SettingsSection(title = "선택적 분석·진단") {
                 FCListRow(label = "분석·진단 공유", value = if (state.analyticsEnabled) "켜짐" else "꺼짐", onClick = onAnalyticsTapped)
@@ -146,10 +174,14 @@ fun SettingsHomeContent(
             if (state.showsAccount) {
                 SettingsSection(title = "계정") {
                     FCListRow(label = "계정", value = state.account.profile?.user?.nickname, onClick = onAccountTapped)
+                    SettingsRowDivider()
+                    FCListRow(label = "차단 목록", onClick = onBlockedListTapped)
                 }
             }
             SettingsSection(title = "정보") {
                 FCListRow(label = "공지사항", onClick = onNoticeTapped)
+                SettingsRowDivider()
+                FCListRow(label = "문의하기", onClick = onContactTapped)
                 SettingsLegalDocument.entries.forEach { document ->
                     SettingsRowDivider()
                     FCListRow(label = document.title, onClick = { onLegalDocumentTapped(document) })

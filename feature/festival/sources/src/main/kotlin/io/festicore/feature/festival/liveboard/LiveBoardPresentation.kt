@@ -339,7 +339,7 @@ internal object LiveBoardPresentation {
         val counts = members.mapNotNull { it.zone }.groupingBy { it }.eachCount()
         // 가장 많은 존. 같으면 이름이 앞선 쪽(iOS `max`와 같은 결과).
         val busiest = counts.entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }).firstOrNull()
-        val subtitle = busiest?.let { "${members.size}명 · ${it.value}명이 ${it.key} 근처" } ?: "${members.size}명"
+        val subtitle = busiest?.let { "${crew.memberCount}명 · ${it.value}명이 ${it.key} 근처" } ?: "${crew.memberCount}명"
         return Crew(title = "내 크루 · ${crew.name}", subtitle = subtitle, members = members)
     }
 

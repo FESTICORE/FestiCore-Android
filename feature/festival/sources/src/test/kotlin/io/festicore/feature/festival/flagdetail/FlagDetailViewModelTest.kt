@@ -1,6 +1,7 @@
 package io.festicore.feature.festival.flagdetail
 
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
+import io.festicore.domain.festival.entity.FestivalFlagBlockError
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagDetailError
 import io.festicore.domain.festival.entity.FestivalFlagFollowError
@@ -228,11 +229,39 @@ class FlagDetailViewModelTest {
             expectState { copy(reportSheet = FlagReportSheetState(selectedReason = FestivalFlagReportReason.Inappropriate)) }
             containerHost.onReportSubmitTapped()
             expectState { copy(reportSheet = null, isReportPending = true) }
-            expectState { copy(isReportPending = false) }
-            expectState { copy(toast = FlagDetailToast.Reported) }
+            expectState {
+                copy(isReportPending = false, hasReported = true, moderationDialog = FlagModerationDialog.ReportReceived)
+            }
             assertEquals(listOf(FestivalFlagReportReason.Inappropriate), detailUseCase.reports)
-            sleeper.release(2.seconds)
-            expectState { copy(toast = null) }
+            containerHost.onBlockConfirmed()
+            expectState { copy(moderationDialog = null, isBlockPending = true) }
+            expectState { copy(isBlockPending = false) }
+            expectSideEffect(FlagDetailSideEffect.Blocked(setOf("flg_1"), "호락호락"))
+            assertEquals(listOf("flg_1"), detailUseCase.blocks)
+        }
+    }
+
+    @Test
+    fun blockWithoutSessionRequestsLogin() = runTest {
+        viewModel().test(this, initialState = FlagDetailFixtures.loaded(hasSession = false)) {
+            containerHost.onBlockTapped()
+            expectSideEffect(FlagDetailSideEffect.ReportLoginRequested)
+        }
+    }
+
+    @Test
+    fun directBlockRequiresConfirmationAndRoutesTermsError() = runTest {
+        val detailUseCase = FakeFlagDetailUseCase().apply {
+            block = { throw FestivalFlagBlockError.TermsRequired() }
+        }
+        viewModel(detailUseCase).test(this, initialState = FlagDetailFixtures.loaded()) {
+            containerHost.onBlockTapped()
+            expectState { copy(moderationDialog = FlagModerationDialog.ConfirmBlock) }
+            assertEquals(emptyList<String>(), detailUseCase.blocks)
+            containerHost.onBlockConfirmed()
+            expectState { copy(moderationDialog = null, isBlockPending = true) }
+            expectState { copy(isBlockPending = false) }
+            expectSideEffect(FlagDetailSideEffect.TermsAcceptanceRequested)
         }
     }
 
@@ -250,6 +279,7 @@ class FlagDetailViewModelTest {
                     containerHost.onReportSubmitTapped()
                     expectState { copy(reportSheet = null, isReportPending = true) }
                     expectState { copy(isReportPending = false) }
+                    if (error is FestivalFlagReportError.AlreadyReported) expectState { copy(hasReported = true) }
                     expectState { copy(toast = toast) }
                     sleeper.release(2.seconds)
                     expectState { copy(toast = null) }

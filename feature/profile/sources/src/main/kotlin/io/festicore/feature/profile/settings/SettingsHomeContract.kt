@@ -62,6 +62,8 @@ sealed interface SettingsHomeSideEffect {
     /** 공지사항 목록을 연다(S4). */
     data object NoticeListRequested : SettingsHomeSideEffect
 
+    data class ContactRequested(val mailto: String) : SettingsHomeSideEffect
+
     /** 약관 · 정보 출처 문서를 앱 안 웹 화면으로 연다(설계 쟁점 M11). */
     data class LegalDocumentRequested(val page: WebPage) : SettingsHomeSideEffect
 

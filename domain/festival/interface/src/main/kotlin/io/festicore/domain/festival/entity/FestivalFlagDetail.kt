@@ -47,6 +47,8 @@ sealed class FestivalFlagDetailError : Exception() {
     /** 404 또는 경로에 넣을 수 없는 ID(요청하지 않음). */
     class NotFound : FestivalFlagDetailError()
 
+    class Blocked : FestivalFlagDetailError()
+
     /** 연결 오류 · 5xx · 429처럼 결과를 알 수 없다. */
     class Unavailable : FestivalFlagDetailError()
 

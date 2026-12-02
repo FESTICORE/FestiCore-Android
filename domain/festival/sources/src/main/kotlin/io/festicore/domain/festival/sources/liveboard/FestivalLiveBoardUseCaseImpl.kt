@@ -11,6 +11,10 @@ internal class FestivalLiveBoardUseCaseImpl(private val repository: FestivalLive
 
     override suspend fun cachedLiveBoard(festivalId: String): FestivalLiveBoardSnapshot? = repository.cachedLiveBoard(festivalId)
 
+    override suspend fun knownBlockedFlagIds(): Set<String> = repository.knownBlockedFlagIds()
+
+    override suspend fun knownBlockedCrewIds(): Set<String> = repository.knownBlockedCrewIds()
+
     override suspend fun officialNews(festivalId: String): FestivalOfficialNews = repository.officialNews(festivalId)
 
     override suspend fun festivalDetail(festivalId: String): FestivalPackDocument = repository.festivalDetail(festivalId)

@@ -49,7 +49,7 @@ private const val ANIMATION_MILLIS = 250
 
 /** 토스트 한 건. 같은 문구도 새로 띄울 수 있게 인스턴스마다 다른 값으로 본다(iOS `id = UUID()`). */
 class FCToastItem(
-    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val icon: Int?,
     val message: String,
 )
 
@@ -69,12 +69,14 @@ fun FCToast(
         horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(
-            painter = painterResource(item.icon),
-            contentDescription = null,
-            modifier = Modifier.size(IconSize),
-            colorFilter = ColorFilter.tint(iconColor),
-        )
+        item.icon?.let { icon ->
+            Image(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(IconSize),
+                colorFilter = ColorFilter.tint(iconColor),
+            )
+        }
         BasicText(
             text = item.message,
             style = FestiCoreTextStyle.baseFootnoteMedium.textStyleWithoutLineBox.copy(color = FestiCoreSemanticColor.staticWhite.color),

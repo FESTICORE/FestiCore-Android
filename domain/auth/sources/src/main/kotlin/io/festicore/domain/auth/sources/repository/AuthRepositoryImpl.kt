@@ -11,6 +11,7 @@ import io.festicore.service.api.AuthUserDto
 import io.festicore.service.api.MeResponse
 import io.festicore.service.apiendpoint.auth.AuthLoginBody
 import io.festicore.service.apiendpoint.auth.AuthRequest
+import io.festicore.service.apiendpoint.auth.BearerModeBody
 import io.festicore.service.apiendpoint.auth.NicknameBody
 import io.festicore.service.apiendpoint.auth.SignUpBody
 import io.festicore.service.auth.AuthSession
@@ -73,6 +74,11 @@ internal class AuthRepositoryImpl(
         val trimmed = AuthNicknameRule.trimmed(nickname)
         if (!AuthNicknameRule.isValid(trimmed)) throw AuthDomainError.InvalidNickname()
         return clearingUnauthorized(sessionId) { api.patchNickname(NicknameBody(trimmed), expectedSessionId = sessionId) }.toDomain()
+    }
+
+    override suspend fun setBearerMode(enabled: Boolean, expectedSessionId: String): Boolean {
+        if (session.currentSessionId() != expectedSessionId) throw AuthDomainError.NotAuthenticated()
+        return clearingUnauthorized(expectedSessionId) { api.putBearerMode(BearerModeBody(enabled), expectedSessionId).bearerMode }
     }
 
     override suspend fun signOut() {
@@ -139,4 +145,5 @@ internal fun MeResponse.toDomain() = AuthProfile(
         profileImageUrl = profileImageUrl,
     ),
     currentTermsVersion = currentTermsVersion,
+    bearerMode = bearerMode,
 )

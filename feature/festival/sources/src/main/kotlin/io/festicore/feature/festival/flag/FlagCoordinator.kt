@@ -43,7 +43,8 @@ class FlagCoordinator :
 
     /** 목록 카드(iOS `detailRequested`)나 깃발 링크(iOS `showDetail`)로 상세를 연다. 다른 깃발을 열면 쌓지 않고 바꾼다. */
     fun openDetail(flagId: String) = intent {
-        reduce { state.copy(routes = state.routes.filterNot { it is FlagRoute.Detail } + FlagRoute.Detail(flagId)) }
+        if (state.routes.lastOrNull() == FlagRoute.FestivalTransfer(flagId)) return@intent
+        reduce { state.copy(routes = listOf(FlagRoute.Directory, FlagRoute.Detail(flagId))) }
     }
 
     /** 상세 기수 메뉴의 '다른 페스티벌로 옮기기'. 상세 위에 이동 화면을 쌓는다. */

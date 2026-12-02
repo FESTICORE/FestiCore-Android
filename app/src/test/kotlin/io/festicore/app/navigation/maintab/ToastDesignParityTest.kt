@@ -27,6 +27,7 @@ import io.festicore.feature.festival.crew.CrewState
 import io.festicore.feature.festival.crew.CrewToast
 import io.festicore.feature.festival.flag.FlagContent
 import io.festicore.feature.festival.flag.FlagDirectoryState
+import io.festicore.feature.festival.flag.FlagDirectoryToast
 import io.festicore.feature.festival.flag.FlagState
 import io.festicore.feature.festival.flagdetail.FlagDetailContent
 import io.festicore.feature.festival.flagdetail.FlagDetailContext
@@ -119,14 +120,14 @@ class ToastDesignParityTest {
     @Test
     fun `깃발 목록 토스트는 시스템 내비게이션 위에 표시된다`() {
         assertScreenToastGap("안내") {
-            FlagContent(state = FlagState(directory = FlagDirectoryState(toast = "안내")))
+            FlagContent(state = FlagState(directory = FlagDirectoryState(toast = FlagDirectoryToast("안내"))))
         }
     }
 
     @Test
     fun `깃발 상세 토스트는 시스템 내비게이션 위에 표시된다`() {
-        assertScreenToastGap("신고를 접수했어요") {
-            FlagDetailContent(state = FlagDetailState("flag", FlagDetailContext(), Instant.EPOCH, toast = FlagDetailToast.Reported))
+        assertScreenToastGap("이미 신고한 깃발이에요") {
+            FlagDetailContent(state = FlagDetailState("flag", FlagDetailContext(), Instant.EPOCH, toast = FlagDetailToast.AlreadyReported))
         }
     }
 

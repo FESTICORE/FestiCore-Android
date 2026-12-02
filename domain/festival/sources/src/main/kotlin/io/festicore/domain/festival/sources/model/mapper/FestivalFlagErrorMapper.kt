@@ -23,6 +23,7 @@ internal fun Throwable.toFestivalFlagDetailError(): Throwable = when {
     this is CancellationException || this is FestivalFlagDetailError -> this
     this is FestivalFlagServiceError.InvalidFlagId -> FestivalFlagDetailError.NotFound()
     isInvalidResponse() -> FestivalFlagDetailError.InvalidResponse()
+    this is NetworkError.Http && status == 404 && code == "FLAG_BLOCKED" -> FestivalFlagDetailError.Blocked()
     this is NetworkError.Http && status == 404 -> FestivalFlagDetailError.NotFound()
     else -> FestivalFlagDetailError.Unavailable()
 }

@@ -48,6 +48,8 @@ import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherSheet
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
+import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCCardAction
 import io.festicore.ui.designkit.component.card.FCCountdownCard
 import io.festicore.ui.designkit.component.card.FCDoneCard
@@ -375,6 +377,7 @@ private fun Board(
     val pack = model.pack
     val now = LiveBoardPresentation.serverNow(state.snapshot?.serverAt, state.clockAnchorAt, deviceNow)
     val phase = LiveBoardPresentation.phase(pack, festival, now)
+    val notificationBanner = state.notificationBanner
 
     // Figma S01 A2: 기수 계정이면 로고 옆에 기수 버튼을 둔다. 배지는 안 읽은 알림 수(iOS `badgeCount(notificationUnreadCount)`).
     FCTopBar(
@@ -390,7 +393,7 @@ private fun Board(
                 if (state.receivedAt == null) "오프라인 · 저장된 정보" else LiveBoardPresentation.offlineText(state.receivedAt, deviceNow),
         )
     }
-    state.notificationBanner?.let { notification ->
+    notificationBanner?.let { notification ->
         LiveBoardNotificationBanner(
             notification = notification,
             now = deviceNow,
@@ -403,11 +406,17 @@ private fun Board(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = FestiCoreSpacing.paddingP16, end = FestiCoreSpacing.paddingP16, top = FestiCoreSpacing.paddingP16)
+                .padding(
+                    start = FestiCoreSpacing.paddingP16,
+                    end = FestiCoreSpacing.paddingP16,
+                    top = if (notificationBanner == null) FestiCoreSpacing.paddingP16 else 0.dp,
+                )
                 .fcScrollBottomInset(),
         verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP24),
     ) {
-        Header(festival, LiveBoardPresentation.dayLine(pack, festival, now), onSwitchTapped)
+        if (notificationBanner == null) {
+            Header(festival, LiveBoardPresentation.dayLine(pack, festival, now), onSwitchTapped)
+        }
         model.packDownload?.let { download ->
             FCPackDownloadProgress(
                 text = download.text,
@@ -495,6 +504,9 @@ private fun Board(
                 crew()
                 if (pack?.flagsEnabled != false) {
                     followed()
+                    if (state.snapshot != null && !state.isPackLoading && !state.isUnavailable && !model.showsOfflineStatus) {
+                        FestiCoreAdSlot(FestiCoreAdPlacement.LiveBoard)
+                    }
                     LiveBoardActiveFlagSection(
                         snapshot = state.snapshot,
                         isUnavailable = state.isUnavailable,

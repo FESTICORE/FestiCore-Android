@@ -125,6 +125,16 @@ class SettingsHomeViewModelTest {
     }
 
     @Test
+    fun contactOpensPublicSupportWithoutAnAccount() = runTest {
+        viewModel().test(this) {
+            containerHost.onContactTapped()
+            expectSideEffect(SettingsHomeSideEffect.ContactRequested("mailto:suhwj81@gmail.com"))
+            containerHost.onContactUnavailable()
+            expectSideEffect(SettingsHomeSideEffect.LegalDocumentRequested(WebPage("https://festicore.app/api/v1/legal/terms", "문의하기")))
+        }
+    }
+
+    @Test
     fun legalRowsOpenDocumentsInAppWithRowTitles() = runTest {
         viewModel().test(this) {
             SettingsLegalDocument.entries.forEach { containerHost.onLegalDocumentTapped(it) }

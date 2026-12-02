@@ -157,6 +157,8 @@ internal fun fcHomeCardActionStyle(style: FCButtonStyle, isDark: Boolean): FCBut
 
     FCButtonStyle.Primary, FCButtonStyle.Accent, FCButtonStyle.Inverse, FCButtonStyle.Ink ->
         if (isDark) FCButtonStyle.Ink else FCButtonStyle.Accent
+
+    FCButtonStyle.Negative -> style
 }
 
 /** 귀가 카드. 셔틀 · 기차 줄은 null이면 숨긴다. [label]은 위 라벨(iOS `label`)이다. */

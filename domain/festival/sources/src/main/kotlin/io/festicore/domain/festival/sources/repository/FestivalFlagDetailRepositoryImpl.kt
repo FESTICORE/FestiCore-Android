@@ -28,6 +28,7 @@ internal class FestivalFlagDetailRepositoryImpl(
     private val catalogService: FestivalCatalogService,
     private val currentSessionId: suspend () -> String? = { null },
     private val widget: FestivalWidgetRepository? = null,
+    private val blocks: FlagBlockStore = FlagBlockStore(api, currentSessionId),
 ) : FestivalFlagDetailRepository {
     /** 로그인 중이면 그 세션의 Bearer를 붙인다. 익명이면 `isFollowing` · `isBearer` · `isPinned`가 null이다. */
     override suspend fun detail(flagId: String): FestivalFlagDetail = try {
@@ -48,6 +49,8 @@ internal class FestivalFlagDetailRepositoryImpl(
             throw e.toFestivalFlagReportError()
         }
     }
+
+    override suspend fun block(flagId: String) = blocks.block(flagId)
 
     /** 대표 깃발을 [flagId]로 바꾸고(null이면 해제) 서버가 저장한 값을 돌려준다. */
     override suspend fun setPinnedFlag(flagId: String?): String? = try {

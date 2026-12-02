@@ -6,4 +6,5 @@ object AuthApi {
     const val REFRESH = "api/v1/auth/refresh"
     const val LOGOUT = "api/v1/auth/logout"
     const val ME = "api/v1/me"
+    const val BEARER_MODE = "$ME/bearer-mode"
 }

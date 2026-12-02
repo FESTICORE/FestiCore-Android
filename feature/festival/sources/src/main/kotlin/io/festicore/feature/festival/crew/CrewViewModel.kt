@@ -10,6 +10,9 @@ import io.festicore.domain.festival.entity.FestivalCrewGatherResponse
 import io.festicore.domain.festival.entity.FestivalCrewInviteCode
 import io.festicore.domain.festival.entity.FestivalCrewState
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
+import io.festicore.domain.festival.moderation.CrewReportReason
+import io.festicore.domain.festival.moderation.FestivalModerationError
+import io.festicore.domain.festival.moderation.FestivalModerationUseCase
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherInput
 import java.time.Clock
@@ -33,7 +36,8 @@ class CrewViewModel(
     private val crewUseCase: FestivalCrewUseCase,
     private val liveBoardUseCase: FestivalLiveBoardUseCase,
     boardSelectionUseCase: FestivalBoardSelectionUseCase,
-    currentUserProvider: CurrentUserProvider,
+    private val currentUserProvider: CurrentUserProvider,
+    private val moderation: FestivalModerationUseCase,
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
 ) : ViewModel(),
@@ -112,6 +116,106 @@ class CrewViewModel(
         updateStatus(newState, member.zoneId)
     }
 
+    fun onMemberMenuTapped(userId: String) = intent {
+        val me = currentUserProvider.currentUserId.value ?: return@intent
+        if (me != state.sessionUserId || userId == me || state.isSendingModeration) return@intent
+        val member = CrewPresentation.of(state, state.now).members.firstOrNull { it.id == userId } ?: return@intent
+        reduce { state.copy(destination = CrewDestination.Moderation.MemberMenu(member)) }
+    }
+
+    fun onReportMemberTapped() = intent {
+        val menu = state.destination as? CrewDestination.Moderation.MemberMenu ?: return@intent
+        reduce { state.copy(destination = CrewDestination.Moderation.Report(menu.member)) }
+    }
+
+    fun onReportReasonSelected(reason: CrewReportReason) = intent {
+        val report = state.destination as? CrewDestination.Moderation.Report ?: return@intent
+        if (!state.isSendingModeration) reduce { state.copy(destination = report.copy(reason = reason)) }
+    }
+
+    fun onReportMemberSubmitted() = intent {
+        val report = state.destination as? CrewDestination.Moderation.Report ?: return@intent
+        val reason = report.reason ?: return@intent
+        val sessionUser = state.sessionUserId ?: return@intent
+        if (currentUserProvider.currentUserId.value != sessionUser || state.isSendingModeration) return@intent
+        reduce { state.copy(isSendingModeration = true) }
+        val error = moderationError { moderation.reportCrewMember(state.crewId, report.member.id, reason) }
+        if (currentUserProvider.currentUserId.value != sessionUser) {
+            reduce { state.copy(isSendingModeration = false, destination = null) }
+            return@intent
+        }
+        reduce {
+            state.copy(
+                isSendingModeration = false,
+                destination = when (error) {
+                    null -> CrewDestination.Moderation.ReportReceived(report.member)
+                    is FestivalModerationError.AlreadyReported -> null
+                    else -> CrewDestination.Alert("신고하지 못했어요", "잠시 후 다시 시도해 주세요.")
+                },
+            )
+        }
+        if (error is FestivalModerationError.AlreadyReported) showToast(CrewToast.AlreadyReported)
+    }
+
+    fun onBlockMemberTapped() = intent {
+        val menu = state.destination as? CrewDestination.Moderation.MemberMenu ?: return@intent
+        if (menu.member.isLeader) return@intent
+        reduce { state.copy(destination = CrewDestination.Moderation.ConfirmBlock(menu.member)) }
+    }
+
+    fun onBlockMemberConfirmed() = intent {
+        val destination = state.destination
+        if (destination !is CrewDestination.Moderation.ConfirmBlock &&
+            destination !is CrewDestination.Moderation.ReportReceived
+        ) {
+            return@intent
+        }
+        val member = destination.member
+        val sessionUser = state.sessionUserId ?: return@intent
+        if (state.isSendingModeration || member.isLeader || currentUserProvider.currentUserId.value != sessionUser) return@intent
+        reduce { state.copy(isSendingModeration = true) }
+        val error = moderationError { moderation.blockCrewMember(state.crewId, member.id) }
+        if (currentUserProvider.currentUserId.value != sessionUser) {
+            reduce { state.copy(isSendingModeration = false, destination = null) }
+            return@intent
+        }
+        if (error != null) {
+            reduce {
+                state.copy(
+                    isSendingModeration = false,
+                    destination = CrewDestination.Alert(
+                        "차단하지 못했어요",
+                        if (error is FestivalModerationError.CannotBlock) {
+                            "크루장은 차단할 수 없어요."
+                        } else {
+                            "잠시 후 다시 시도해 주세요."
+                        },
+                    ),
+                )
+            }
+            return@intent
+        }
+        loadJob.getAndSet(null)?.cancel()
+        reduce {
+            state.copy(
+                isSendingModeration = false,
+                destination = null,
+                live = state.live?.hidingBlockedMembers(setOf(member.id)),
+            )
+        }
+        showToast(CrewToast.Blocked(member.nickname))
+        load()
+    }
+
+    private suspend fun moderationError(operation: suspend () -> Unit): Exception? = try {
+        operation()
+        null
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        error
+    }
+
     /** 받은 크루원만 응답한다. 보낸 사람 · 끝난 크루 · 응답 중에는 보내지 않는다. */
     fun onGatherResponseTapped(response: FestivalCrewGatherResponse) = intent {
         val me = state.sessionUserId ?: return@intent
@@ -131,6 +235,7 @@ class CrewViewModel(
 
     /** 시트 · 다이얼로그를 닫았다(iOS `.dismiss` · 취소 · 알림 확인). */
     fun onDestinationDismissed() = intent {
+        if (state.isSendingModeration) return@intent
         if (state.destination == null && state.pendingConfirm == null) return@intent
         reduce { state.copy(destination = null, pendingConfirm = null) }
     }
@@ -363,7 +468,14 @@ class CrewViewModel(
     }
 
     private suspend fun onMemberRemoved(userId: String, nickname: String) = subIntent {
-        reduce { state.copy(live = state.live?.let { live -> live.copy(members = live.members.filter { it.id != userId }) }) }
+        reduce {
+            state.copy(
+                live = state.live?.let { live ->
+                    val members = live.members.filterNot { it.id == userId }
+                    live.copy(members = members, memberCount = live.memberCount - (live.members.size - members.size))
+                },
+            )
+        }
         showToast(CrewToast.Removed(nickname))
         load()
     }

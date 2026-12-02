@@ -247,7 +247,7 @@ class FlagDirectoryTest {
             viewModel(follow, sleeper = sleeper).test(this, initialState = loadedState(board(listOf(flag("a"))))) {
                 containerHost.onFollowTapped("a", follow = true, baseCount = null)
                 expectState { withDirectory { copy(pendingFollows = mapOf("a" to null)) } }
-                expectState { withDirectory { copy(pendingFollows = emptyMap(), toast = message) } }
+                expectState { withDirectory { copy(pendingFollows = emptyMap(), toast = FlagDirectoryToast(message)) } }
                 sleeper.release(2.seconds)
                 expectState { withDirectory { copy(toast = null) } }
                 assertEquals(listOf(2.seconds), sleeper.requested)
@@ -389,7 +389,9 @@ class FlagDirectoryTest {
         val initial =
             loadedState(board(listOf(flag("a"))))
                 .copy(isVisible = false)
-                .withDirectory { copy(followOverrides = mapOf("a" to override(true, 3, 2)), toast = "팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요") }
+                .withDirectory {
+                    copy(followOverrides = mapOf("a" to override(true, 3, 2)), toast = FlagDirectoryToast("팔로우를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요"))
+                }
         viewModel().test(this, initialState = initial) {
             containerHost.onAccountChanged()
             expectState {
