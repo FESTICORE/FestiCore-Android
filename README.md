@@ -41,7 +41,9 @@ FESTICORE_GOOGLE_ROUTES_API_KEY=
 
 ### Firebase · Sentry 설정
 
-앱 ID는 기존 `io.festiCore.co`를 유지한다. Firebase 등록과 OAuth/Routes의 패키지·서명 제한은 이 ID에 맞는지 별도로 확인해야 한다. 키를 새로 발급하거나 등록을 변경하지 않는다.
+Stage와 Prod는 앱 ID `io.festicore.co`를 공유한다. Firebase는 환경별 프로젝트에 `io.festicore.co`를 등록하고 해당 프로젝트의 설정을 주입한다. Stage 등록과 실동작은 별도로 확인해야 한다. Google OAuth의 Android 클라이언트는 패키지와 서명 SHA-1 조합이 전역에서 고유하므로 환경마다 다른 클라이언트를 만들려면 서명도 달라야 한다. Routes 키의 패키지와 서명 제한도 확인한다.
+
+두 빌드는 같은 기기에 별도 앱으로 설치할 수 없다. 같은 서명으로 덮어 설치하면 로그인과 저장 데이터가 이어질 수 있으므로 환경별로 별도 기기나 에뮬레이터를 사용한다. 같은 기기에서 환경을 전환할 때는 필요한 데이터를 보존한 뒤 기존 앱을 제거하고 새 환경을 설치한다.
 
 `FESTICORE_SENTRY_DSN`은 환경 변수 또는 추적하지 않는 `local.properties`에 완전한 `https://public-key@host/project-id` 형식으로 넣는다. Android 전용 `festicore-android` 프로젝트를 사용하며 디버그 이벤트는 `stage`로 구분한다. iOS 프로젝트의 DSN과 혼용하지 않는다. 크래시 로그 · 기기 진단 · 성능 추적을 Sentry로 전송하므로 Play Console 데이터 보안 신고에도 반영해야 한다. 개인정보 자동수집은 끄며 SDK 설정만으로 오류 메시지 속 개인정보까지 제거되지는 않는다.
 

@@ -108,7 +108,7 @@ iOS 대응: `Projects/Service/FestiCoreAnalytics/{Interface/Event,Interface/UseC
 ## 로그 수준과 공식 SDK 경계
 
 - Mixpanel `setEnableLogging(false)`, Sentry `isDebug=false`: SDK 원문 로그가 ID·페이로드를 노출하지 않도록 환경과 무관하게 끈다. Stage 진단은 앱의 이벤트 이름·속성 **키**만 사용한다. Sentry diagnosticLevel은 Stage debug INFO/나머지 ERROR로 명시하며 SDK debug 자체는 비활성이다.
-- Firebase Android Analytics에는 iOS `setLoggerLevel` 대응 앱 API가 없다. 앱에서 존재하지 않는 API나 전역 시스템 속성을 호출하지 않는다. 개발 기기의 공식 `adb shell setprop debug.firebase.analytics.app io.festiCore.co.stage`는 DebugView용이며 로그 수준과 다르다. 합성 테스트 계정·기존 Stage 키가 있는 경우에만 사용하고 종료 시 `.none.`으로 복구한다. `log.tag.FA`/`FA-SVC` VERBOSE는 원문 데이터 노출 위험 때문에 앱/Release 설정에 넣지 않는다.
+- Firebase Android Analytics에는 iOS `setLoggerLevel` 대응 앱 API가 없다. 앱에서 존재하지 않는 API나 전역 시스템 속성을 호출하지 않는다. 개발 기기의 공식 `adb shell setprop debug.firebase.analytics.app io.festicore.co`는 DebugView용이며 로그 수준과 다르다. 공통 앱 ID로 설치된 빌드에 적용되므로 먼저 앱 이름의 Stage 표기를 확인한다. 합성 테스트 계정·Stage Firebase 설정으로만 사용하고 종료 시 `.none.`으로 복구한다. `log.tag.FA`/`FA-SVC` VERBOSE는 원문 데이터 노출 위험 때문에 앱/Release 설정에 넣지 않는다.
 - 공식 문서: [Firebase 수집 제어](https://firebase.google.com/docs/analytics/android/configure-data-collection), [Firebase 환경별 리소스](https://firebase.google.com/docs/projects/multiprojects), [DebugView](https://firebase.google.com/docs/analytics/debugview), [Mixpanel Android API](https://mixpanel.github.io/mixpanel-android/com/mixpanel/android/mpmetrics/MixpanelAPI.html), [Sentry Logs](https://docs.sentry.io/platforms/android/logs/).
 
 ## 변경 이력

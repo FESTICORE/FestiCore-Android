@@ -49,7 +49,6 @@ android {
             create(name) {
                 val config = environmentConfig(name)
                 dimension = "environment"
-                applicationIdSuffix = config.getProperty("APPLICATION_ID_SUFFIX").orEmpty().ifEmpty { null }
                 resValue("string", "app_name", config.getProperty("APP_NAME"))
                 buildConfigField("Boolean", "IS_STAGE", (name == "stage").toString())
                 val admobAppId = if (name == "stage") {

@@ -4,7 +4,7 @@
 
 ## 앱
 
-- 앱 ID: `io.festiCore.co`(prod), `io.festiCore.co.stage`(stage). 기존 develop 값을 유지하며 Firebase Android 등록과의 일치는 별도로 확인한다.
+- 앱 ID는 Stage와 Prod 모두 `io.festicore.co`다. 환경별 Firebase 프로젝트에 동일한 앱 ID를 등록해 분리한다. Stage의 현재 등록은 검증이 필요하다. 서로 다른 Google OAuth Android 클라이언트를 구성하려면 동일 패키지에 서로 다른 SHA-1 서명이 필요하다.
 - `stage` · `prod` product flavor 두 개만 둔다. iOS `Config/` Stage · Prod와 대응한다.
 
 ## 모듈 배치

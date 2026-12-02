@@ -6,6 +6,11 @@ import org.junit.Test
 
 class EnvironmentConfigTest {
     @Test
+    fun `Stage와 Prod의 앱 ID는 동일하다`() {
+        assertEquals("io.festicore.co", BuildConfig.APPLICATION_ID)
+    }
+
+    @Test
     fun `flavor와 IS_STAGE가 일치한다`() {
         assertEquals(BuildConfig.FLAVOR == "stage", BuildConfig.IS_STAGE)
     }

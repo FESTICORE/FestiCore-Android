@@ -226,7 +226,7 @@ private fun LiveBoardNotificationPreview() {
             notificationUnreadCount = 3,
             notificationBanner = io.festicore.domain.usernotification.entity.UserNotificationItem(
                 "preview",
-                "crew_gather",
+                "crew.gather",
                 "preview",
                 "모여!",
                 "민지가 메인 무대에서 기다려요",
