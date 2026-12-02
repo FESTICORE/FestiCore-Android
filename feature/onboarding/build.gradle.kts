@@ -11,6 +11,7 @@ android {
 
 dependencies {
     val libs = catalog
+    implementation(project(":service:analytics:interface"))
     implementation(project(":ui:designkit"))
     implementation(libs.lib("compose-foundation"))
     implementation(libs.lib("compose-animation-core"))

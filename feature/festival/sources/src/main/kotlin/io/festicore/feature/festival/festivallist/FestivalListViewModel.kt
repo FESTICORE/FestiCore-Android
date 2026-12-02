@@ -11,11 +11,14 @@ import io.festicore.domain.festival.entity.PackDownloadProgress
 import io.festicore.domain.festival.entity.PackSyncResult
 import io.festicore.domain.festival.library.FestivalLibraryUseCase
 import io.festicore.domain.festival.pack.FestivalPackUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsPackSyncResult
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.PackSyncData
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
@@ -83,6 +86,7 @@ class FestivalListViewModel(
     }
 
     fun onRefreshRequested() = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalRefresh, AnalyticsScreen.FestivalList)
         reduce { state.copy(viewState = FestivalListViewState.Loading, nextCursor = null) }
         refreshCatalog()
     }
@@ -101,11 +105,13 @@ class FestivalListViewModel(
     }
 
     fun onSelectFestival(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.FestivalList)
         if (state.festivals.none { it.id == festivalId }) return@intent
         postSideEffect(FestivalListSideEffect.FestivalSelected(festivalId))
     }
 
     fun onTicketLinkTapped(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalTicket, AnalyticsScreen.FestivalList)
         val url = state.festivals.firstOrNull { it.id == festivalId }?.ticketUrl
         if (url != null) {
             postSideEffect(FestivalListSideEffect.OpenTicket(url))
@@ -115,26 +121,35 @@ class FestivalListViewModel(
     }
 
     fun onRecentSearchSubmitted(query: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.FestivalSearch)
         val userId = state.userId
         val searches = libraryUseCase.addRecentSearch(query, userId)
         if (state.userId == userId) reduce { state.copy(recentSearches = searches) }
     }
 
     fun onRecentSearchRemoved(query: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.RemoveSearchHistory, AnalyticsScreen.FestivalSearch)
         val userId = state.userId
         val searches = libraryUseCase.removeRecentSearch(query, userId)
         if (state.userId == userId) reduce { state.copy(recentSearches = searches) }
     }
 
     fun onRecentSearchesCleared() = intent {
+        analyticsUseCase.action(AnalyticsButton.ClearSearchHistory, AnalyticsScreen.FestivalSearch)
         val userId = state.userId
         libraryUseCase.clearRecentSearches(userId)
         if (state.userId == userId) reduce { state.copy(recentSearches = emptyList()) }
     }
 
-    fun onSearchOpened() = intent { reduce { state.copy(isSearching = true) } }
+    fun onSearchOpened() = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalSearch, AnalyticsScreen.FestivalList)
+        reduce { state.copy(isSearching = true) }
+    }
 
-    fun onSearchClosed() = intent { reduce { state.copy(isSearching = false, query = "") } }
+    fun onSearchClosed() = intent {
+        analyticsUseCase.action(AnalyticsButton.CloseSearch, AnalyticsScreen.FestivalSearch)
+        reduce { state.copy(isSearching = false, query = "") }
+    }
 
     /** 입력 칸 값이라 바로 반영한다(Orbit `blockingIntent`). 비동기로 늦게 반영하면 빠른 입력에서 글자가 빠진다. */
     fun onSearchQueryChanged(query: String) = blockingIntent {
@@ -144,12 +159,14 @@ class FestivalListViewModel(
     }
 
     fun onListFilterChanged(filter: FestivalListFilter) = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalFilter, AnalyticsScreen.FestivalList)
         reduce { state.copy(filter = filter) }
         if (filter == FestivalListFilter.Booked && state.nextCursor != null) refreshFullCatalog()
     }
 
     /** 카드 "팩 받기" · "팩 업데이트"(iOS `downloadPack`). 발행됐고 받은 버전이 더 낮을 때만 받는다. */
     fun onDownloadPack(festivalId: String, prepToken: Long? = null) = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalPackDownload, AnalyticsScreen.FestivalList)
         if (!state.isForeground || festivalId in state.packDownloads) return@intent
         val festival = state.festivals.firstOrNull { it.id == festivalId } ?: return@intent
         if (festival.packVersion <= 0 || (festival.cachedPackVersion ?: -1) >= festival.packVersion) return@intent

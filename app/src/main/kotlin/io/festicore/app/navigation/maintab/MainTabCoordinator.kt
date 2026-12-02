@@ -7,6 +7,11 @@ import io.festicore.core.utility.deeplink.FestiCoreDeeplink
 import io.festicore.feature.auth.LoginContext
 import io.festicore.feature.festival.FestivalLoginContext
 import io.festicore.feature.festival.FlagLoginContext
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import io.festicore.ui.designkit.component.navigation.FCTabBarTab
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -73,15 +78,28 @@ data class MainTabCoordinatorState(
  * 축제 목록 · 축제 · 크루 초대 경로는 라이브 탭에서, 깃발 경로는 깃발 탭에서 연다(iOS `MTC:379-394`).
  * 공연(`Set`, 공연 10분 전 푸시)은 푸시 · 기기 등록(P0)에서 붙인다. 그때까지는 꺼낸 뒤 디버그 로그만 남긴다.
  */
-class MainTabCoordinator :
+class MainTabCoordinator(private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase) :
     ViewModel(),
     OrbitContainerHost<MainTabCoordinatorState, MainTabCoordinatorState, Nothing> {
     override val container = orbitContainer<MainTabCoordinatorState, Nothing>(MainTabCoordinatorState())
 
-    fun onTabSelected(tab: FCTabBarTab) = intent { reduce { state.copy(selectedTab = tab) } }
+    /** 사용자가 탭 바를 눌렀다. 다른 흐름이 요청한 탭 바꿈(`onFlagTabRequested`)은 사용자 동작이 아니라 남기지 않는다. */
+    fun onTabSelected(tab: FCTabBarTab) = intent {
+        val button = when (tab) {
+            FCTabBarTab.Live -> AnalyticsButton.TabLive
+            FCTabBarTab.Timetable -> AnalyticsButton.TabTimetable
+            FCTabBarTab.Flag -> AnalyticsButton.TabFlag
+            FCTabBarTab.My -> AnalyticsButton.TabMy
+        }
+        analyticsUseCase.action(button, AnalyticsScreen.MainTab)
+        reduce { state.copy(selectedTab = tab) }
+    }
+
+    /** 다른 흐름이 탭을 바꿔 달라고 요청했다. 사용자가 탭 바를 누른 것이 아니라 `ui_action`을 남기지 않는다. */
+    fun onTabRequested(tab: FCTabBarTab) = intent { reduce { state.copy(selectedTab = tab) } }
 
     /** 라이브 흐름이 깃발 탭을 요청했다(iOS `flagTabRequested`). */
-    fun onFlagTabRequested() = onTabSelected(FCTabBarTab.Flag)
+    fun onFlagTabRequested() = onTabRequested(FCTabBarTab.Flag)
 
     /** 라이브 보드 "가는 길"(iOS `packDirectionsRequested`): 마이 탭을 고르고 마이 흐름에 그 축제의 팩 상세를 넘긴다(iOS `MTCSc:127-134`). */
     fun onPackDirectionsRequested(festivalId: String, title: String) = intent {

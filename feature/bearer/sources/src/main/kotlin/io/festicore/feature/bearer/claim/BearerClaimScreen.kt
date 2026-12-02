@@ -40,6 +40,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.bearer.entity.BearerClaim
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.button.FCPrimaryButton
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
@@ -68,6 +70,7 @@ fun BearerClaimScreen(
     onCloseRequested: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.BearerClaim)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

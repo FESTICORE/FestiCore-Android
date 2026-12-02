@@ -38,6 +38,8 @@ import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewInvite
 import io.festicore.feature.festival.crew.CrewPresentation
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -97,6 +99,7 @@ fun CrewJoinScreen(
     onJoined: (crewId: String, festivalId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.CrewJoin)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

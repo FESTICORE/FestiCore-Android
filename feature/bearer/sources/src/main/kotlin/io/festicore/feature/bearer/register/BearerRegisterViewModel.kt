@@ -15,6 +15,11 @@ import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.domain.festival.receivedpack.FestivalReceivedPackUseCase
 import io.festicore.feature.bearer.profile.BearerProfileState
 import io.festicore.feature.bearer.profile.BearerProfileViewModel
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
@@ -38,6 +43,7 @@ class BearerRegisterViewModel(
     private val catalogUseCase: FestivalCatalogUseCase,
     private val receivedPackUseCase: FestivalReceivedPackUseCase,
     private val clock: Clock = Clock.system(SEOUL),
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<BearerRegisterState, BearerRegisterState, BearerRegisterSideEffect> {
     override val container =
@@ -58,17 +64,20 @@ class BearerRegisterViewModel(
     }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.BearerRegister)
         reduce { state.copy(festivals = state.festivals.copy(load = BearerFestivalLoad.Loading)) }
         loadFestivals()
     }
 
     fun onFestivalTapped(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.BearerRegister)
         // 저장 중에는 등록 요청의 페스티벌이 바뀌지 않게 고르기를 막는다.
         if (state.isSaving || state.selectedFestivalId == festivalId) return@intent
         select(festivalId)
     }
 
     fun onShowMoreTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.ShowMore, AnalyticsScreen.BearerRegister)
         reduce { state.copy(festivals = state.festivals.copy(showsAllUpcoming = true)) }
     }
 
@@ -87,6 +96,7 @@ class BearerRegisterViewModel(
     }
 
     fun onTagTapped(tag: BearerFlagTag) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectTag, AnalyticsScreen.BearerRegister)
         val tags = state.form.tags
         when {
             tag in tags -> reduce { state.copy(form = state.form.copy(tags = tags - tag)) }
@@ -95,14 +105,17 @@ class BearerRegisterViewModel(
     }
 
     fun onZoneTapped(zoneId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenZone, AnalyticsScreen.BearerRegister)
         reduce { state.copy(form = state.form.copy(homeZoneId = if (state.form.homeZoneId == zoneId) null else zoneId)) }
     }
 
     fun onPlanVisibleChanged(isVisible: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerRegister)
         reduce { state.copy(form = state.form.copy(planVisible = isVisible)) }
     }
 
     fun onPhotoPicked(data: ByteArray) = intent {
+        analyticsUseCase.action(AnalyticsButton.Add, AnalyticsScreen.BearerRegister)
         reduce { state.copy(photoData = data, photoError = null) }
     }
 
@@ -112,6 +125,7 @@ class BearerRegisterViewModel(
     }
 
     fun onSaveTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Save, AnalyticsScreen.BearerRegister)
         val festival = state.selectedFestival
         if (!state.canSave || festival == null) return@intent
         val change = state.change
@@ -128,22 +142,26 @@ class BearerRegisterViewModel(
     }
 
     fun onClaimTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenClaim, AnalyticsScreen.BearerRegister)
         val festivalId = state.selectedFestivalId ?: return@intent
         postSideEffect(BearerRegisterSideEffect.ClaimRequested(festivalId = festivalId))
     }
 
     fun onLaterTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Skip, AnalyticsScreen.BearerRegister)
         registerJob.getAndSet(null)?.cancel()
         postSideEffect(BearerRegisterSideEffect.CloseRequested)
     }
 
     fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerRegister)
         registerJob.getAndSet(null)?.cancel()
         postSideEffect(BearerRegisterSideEffect.BackRequested)
     }
 
     /** 저장 완료의 첫 버튼(E1 팩 받기 · E2 완료) */
     fun onPrimaryDoneTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Finish, AnalyticsScreen.BearerRegister)
         val completion = state.completion ?: return@intent
         val festivalId = completion.festival.id
         if (completion.festival.hasPack) {
@@ -155,6 +173,7 @@ class BearerRegisterViewModel(
 
     /** 저장 완료의 둘째 버튼(E1 나중에 받을게요 · E2 공동 기수 초대하기) */
     fun onSecondaryDoneTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerRegister)
         val completion = state.completion ?: return@intent
         if (!completion.festival.hasPack) {
             postSideEffect(BearerRegisterSideEffect.Finished(festivalId = completion.festival.id))
@@ -167,6 +186,7 @@ class BearerRegisterViewModel(
 
     /** 팝업의 확인 · 닫기(iOS `.destination(.presented(.alert(...)))`). */
     fun onAlertDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerRegister)
         reduce { state.copy(alert = null) }
     }
 

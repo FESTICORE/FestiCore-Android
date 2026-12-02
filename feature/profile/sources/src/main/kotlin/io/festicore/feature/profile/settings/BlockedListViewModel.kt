@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import io.festicore.domain.festival.moderation.FestivalBlockedEntry
 import io.festicore.domain.festival.moderation.FestivalBlockedList
 import io.festicore.domain.festival.moderation.FestivalModerationUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlinx.coroutines.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -17,8 +22,10 @@ data class BlockedListState(
     val unblockFailed: Boolean = false,
 )
 
-class BlockedListViewModel(private val moderation: FestivalModerationUseCase) :
-    ViewModel(),
+class BlockedListViewModel(
+    private val moderation: FestivalModerationUseCase,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
+) : ViewModel(),
     OrbitContainerHost<BlockedListState, BlockedListState, Nothing> {
     override val container = orbitContainer<BlockedListState, Nothing>(BlockedListState())
 
@@ -36,15 +43,18 @@ class BlockedListViewModel(private val moderation: FestivalModerationUseCase) :
     }
 
     fun onUnblockTapped(entry: FestivalBlockedEntry) = intent {
+        analyticsUseCase.action(AnalyticsButton.Unblock, AnalyticsScreen.BlockedList)
         if (state.unblocking || state.loading) return@intent
         reduce { state.copy(confirmation = entry, unblockFailed = false) }
     }
 
     fun onCancel() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.BlockedList)
         if (!state.unblocking) reduce { state.copy(confirmation = null, unblockFailed = false) }
     }
 
     fun onConfirm() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BlockedList)
         val entry = state.confirmation ?: return@intent
         if (state.unblocking) return@intent
         reduce { state.copy(unblocking = true, unblockFailed = false) }

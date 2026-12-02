@@ -8,6 +8,11 @@ import io.festicore.domain.festival.entity.FestivalPackChanges
 import io.festicore.domain.festival.entity.FestivalPackDetail
 import io.festicore.domain.festival.entity.FestivalPackError
 import io.festicore.domain.festival.packdetail.FestivalPackDetailUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
@@ -29,6 +34,7 @@ class PackDetailViewModel(
     private val mapAppClient: MapAppClient,
     private val newId: () -> String = { UUID.randomUUID().toString() },
     private val tracksChecklistWrites: Boolean = false,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<PackDetailState, PackDetailState, PackDetailSideEffect> {
     override val container =
@@ -51,20 +57,26 @@ class PackDetailViewModel(
     /** 가는 길의 지도 버튼이 보일 때 지도 앱 설치 여부를 다시 확인한다. */
     fun onDirectionsAppeared() = intent { checkMapApps() }
 
-    fun onBackTapped() = intent { postSideEffect(PackDetailSideEffect.BackRequested) }
+    fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.PackDetail)
+        postSideEffect(PackDetailSideEffect.BackRequested)
+    }
 
     /** 탭 바를 누르거나 본문을 넘겼다. 준비물 탭을 벗어나면 편집을 끝낸다. */
     fun onTabSelected(tab: PackDetailTab) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectTab, AnalyticsScreen.PackDetail)
         reduce { state.copy(tab = tab, isEditingChecklist = if (tab != PackDetailTab.Checklist) false else state.isEditingChecklist) }
     }
 
     /** 가는 길 링크 · 지도 버튼. 지도 앱이 설치돼 있으면 그 앱이 받게 한다. */
     fun onLinkTapped(url: String, mapApp: MapApp? = null) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenLink, AnalyticsScreen.PackDetail)
         val installedApp = mapApp?.takeIf { state.installedMapApps?.contains(it) == true }
         postSideEffect(PackDetailSideEffect.OpenLink(url, installedApp))
     }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.PackDetail)
         if (state.load != PackDetailLoad.Failed) return@intent
         reduce { state.copy(load = PackDetailLoad.Loading) }
         load()
@@ -83,19 +95,27 @@ class PackDetailViewModel(
 
     fun onItemToggled(id: String) = trackedChecklistIntent {
         intent {
+            analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.PackDetail)
             val checked = state.checklist.checkedIds
             reduce { state.copy(checklist = state.checklist.copy(checkedIds = if (id in checked) checked - id else checked + id)) }
             saveChecklist()
         }
     }
 
-    fun onEditTapped() = intent { reduce { state.copy(isEditingChecklist = true) } }
+    fun onEditTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenEditor, AnalyticsScreen.PackDetail)
+        reduce { state.copy(isEditingChecklist = true) }
+    }
 
-    fun onEditDoneTapped() = intent { reduce { state.copy(isEditingChecklist = false, newItemText = "") } }
+    fun onEditDoneTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Finish, AnalyticsScreen.PackDetail)
+        reduce { state.copy(isEditingChecklist = false, newItemText = "") }
+    }
 
     /** 운영팀 필수 항목은 지우지 않는다. 내 항목은 삭제하고 팩 항목은 숨긴다. */
     fun onItemRemoved(id: String) = trackedChecklistIntent {
         intent {
+            analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.PackDetail)
             if (state.detail?.checklist?.firstOrNull { it.id == id }?.required == true) return@intent
             val checklist = state.checklist
             val removed =
@@ -114,6 +134,7 @@ class PackDetailViewModel(
 
     fun onAddItemTapped() = trackedChecklistIntent {
         intent {
+            analyticsUseCase.action(AnalyticsButton.Add, AnalyticsScreen.PackDetail)
             val label = state.newItemText.trim()
             if (label.isEmpty()) return@intent
             val item = FestivalChecklist.CustomItem(id = "custom-${newId().lowercase()}", label = label)
@@ -122,16 +143,24 @@ class PackDetailViewModel(
         }
     }
 
-    fun onUpdateTapped() = startUpdate()
+    fun onUpdateTapped(): kotlinx.coroutines.Job {
+        analyticsUseCase.action(AnalyticsButton.Update, AnalyticsScreen.PackDetail)
+        return startUpdate()
+    }
 
-    fun onCheckUpdateTapped() = startUpdate()
+    fun onCheckUpdateTapped(): kotlinx.coroutines.Job {
+        analyticsUseCase.action(AnalyticsButton.CheckUpdates, AnalyticsScreen.PackDetail)
+        return startUpdate()
+    }
 
     fun onAutoDownloadToggled(isOn: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.PackDetail)
         reduce { state.copy(autoDownloadOnWiFi = isOn) }
         ignoringFailure { packDetailUseCase.setAutoDownloadOnWiFi(isOn) }
     }
 
     fun onDeleteTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.PackDetail)
         if (state.isDeleting || state.isUpdating) return@intent
         reduce { state.copy(isDeleteConfirmationPresented = true) }
     }
@@ -140,6 +169,7 @@ class PackDetailViewModel(
 
     /** 확인 팝업의 "삭제". 팝업이 떠 있는 동안 시작한 업데이트가 지운 팩을 다시 받지 않게 멈춘다. */
     fun onDeleteConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.PackDetail)
         if (!state.isDeleteConfirmationPresented) return@intent
         if (state.isDeleting) {
             reduce { state.copy(isDeleteConfirmationPresented = false) }
@@ -152,6 +182,7 @@ class PackDetailViewModel(
 
     /** 확인 팝업의 취소 · 딤 · 뒤로. */
     fun onDeleteDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.PackDetail)
         if (state.isDeleteConfirmationPresented) reduce { state.copy(isDeleteConfirmationPresented = false) }
     }
 

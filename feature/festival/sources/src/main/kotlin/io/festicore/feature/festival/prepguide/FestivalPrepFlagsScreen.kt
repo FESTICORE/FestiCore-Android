@@ -33,6 +33,8 @@ import io.festicore.feature.festival.flag.FlagTag
 import io.festicore.feature.festival.flag.FlagToast
 import io.festicore.feature.festival.flag.FlagViewModel
 import io.festicore.feature.festival.flag.FlagViewState
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
 import io.festicore.ui.designkit.component.navigation.FCStepHeader
@@ -54,6 +56,7 @@ fun FestivalPrepFlagsScreen(
     onTerms: () -> Unit,
     onBack: () -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.PrepGuide)
     val state by viewModel.collectAsState()
     BackHandler { if (!viewModel.hasPendingFollows) onBack() }
     val pending = state.directory.pendingFollows.isNotEmpty()

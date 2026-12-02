@@ -7,6 +7,11 @@ import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
 import io.festicore.domain.festival.receivedpack.FestivalReceivedPackUseCase
 import io.festicore.feature.bearer.register.BearerFestivalLoad
 import io.festicore.feature.bearer.register.loadBearerFestivalOptions
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,6 +33,7 @@ class BearerFestivalTransferViewModel(
     private val catalogUseCase: FestivalCatalogUseCase,
     private val receivedPackUseCase: FestivalReceivedPackUseCase,
     private val clock: Clock = Clock.system(ZoneId.of("Asia/Seoul")),
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<BearerFestivalTransferState, BearerFestivalTransferState, BearerFestivalTransferSideEffect> {
     override val container =
@@ -44,6 +50,7 @@ class BearerFestivalTransferViewModel(
     }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.BearerFestivalTransfer)
         reduce {
             state.copy(
                 eligibility = BearerTransferEligibility.Loading,
@@ -54,25 +61,30 @@ class BearerFestivalTransferViewModel(
     }
 
     fun onFestivalTapped(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.BearerFestivalTransfer)
         if (state.isTransferring || state.selectedFestivalId == festivalId) return@intent
         reduce { state.copy(selectedFestivalId = festivalId) }
     }
 
     fun onShowMoreTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.ShowMore, AnalyticsScreen.BearerFestivalTransfer)
         reduce { state.copy(festivals = state.festivals.copy(showsAllUpcoming = true)) }
     }
 
     fun onTransferTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.BearerFestivalTransfer)
         if (!state.canTransfer) return@intent
         reduce { state.copy(isConfirming = true) }
     }
 
     fun onConfirmDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.BearerFestivalTransfer)
         reduce { state.copy(isConfirming = false) }
     }
 
     /** 확인 팝업의 '옮기기'. 같은 페스티벌로 다시 보내면 응답을 받지 못한 이전 요청(같은 멱등키)을 그대로 쓴다. */
     fun onConfirmTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BearerFestivalTransfer)
         val from = state.fromFestivalId
         val to = state.selectedFestivalId
         if (!state.canTransfer || from == null || to == null) return@intent
@@ -84,10 +96,12 @@ class BearerFestivalTransferViewModel(
     }
 
     fun onErrorDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerFestivalTransfer)
         reduce { state.copy(errorMessage = null) }
     }
 
     fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerFestivalTransfer)
         postSideEffect(BearerFestivalTransferSideEffect.CloseRequested)
     }
 

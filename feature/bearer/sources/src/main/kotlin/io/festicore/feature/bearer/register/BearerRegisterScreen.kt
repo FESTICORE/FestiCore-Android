@@ -44,6 +44,8 @@ import io.festicore.feature.bearer.profile.Helper
 import io.festicore.feature.bearer.profile.SectionLabel
 import io.festicore.feature.bearer.profile.rememberImageBitmap
 import io.festicore.feature.bearer.profile.title
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -102,6 +104,7 @@ fun BearerRegisterScreen(
     onCloseRequested: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.BearerRegister)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

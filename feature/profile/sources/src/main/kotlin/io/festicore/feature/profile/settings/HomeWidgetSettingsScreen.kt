@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -39,6 +41,7 @@ fun HomeWidgetSettingsScreen(
     modifier: Modifier = Modifier,
     installationChanges: kotlinx.coroutines.flow.Flow<Unit> = kotlinx.coroutines.flow.emptyFlow(),
 ) {
+    TrackScreen(AnalyticsScreen.HomeWidgetSettings)
     val state by viewModel.collectAsState()
     val currentReadStatus by rememberUpdatedState(readStatus)
     androidx.compose.runtime.LaunchedEffect(viewModel, installationChanges) {

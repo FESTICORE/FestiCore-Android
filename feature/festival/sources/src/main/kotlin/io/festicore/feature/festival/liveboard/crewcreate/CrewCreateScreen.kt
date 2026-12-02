@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.feature.festival.crew.CrewPresentation
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -64,6 +66,7 @@ fun CrewCreateScreen(
     onLoginRequested: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.CrewCreate)
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->

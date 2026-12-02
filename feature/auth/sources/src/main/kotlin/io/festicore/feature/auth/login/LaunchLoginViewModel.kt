@@ -16,6 +16,8 @@ import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsProvider
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlin.coroutines.cancellation.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -49,6 +51,7 @@ class LaunchLoginViewModel(
     }
 
     fun onSkipTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.LaunchGuestContinue, AnalyticsScreen.Login)
         if (state.isSigningIn) return@intent
         postSideEffect(LaunchLoginSideEffect.Finished(LaunchLoginResult.Skipped))
     }

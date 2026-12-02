@@ -8,10 +8,13 @@ import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.domain.festival.flagdetail.FestivalFlagUseCase
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
 import io.festicore.feature.festival.crew.withEulReul
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.FlagFollowData
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -128,18 +131,22 @@ class FlagViewModel(
     }
 
     fun onTagSelected(tag: FlagTag?) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectTag, AnalyticsScreen.FestivalFlag)
         reduce { state.copy(directory = state.directory.copy(tag = tag, isSortMenuPresented = false)) }
     }
 
     fun onSortTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.FlagSort, AnalyticsScreen.FestivalFlag)
         reduce { state.copy(directory = state.directory.copy(isSortMenuPresented = !state.directory.isSortMenuPresented)) }
     }
 
     fun onSortSelected(sort: FlagSort) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectSort, AnalyticsScreen.FestivalFlag)
         reduce { state.copy(directory = state.directory.copy(sort = sort, isSortMenuPresented = false)) }
     }
 
     fun onSortMenuDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.FestivalFlag)
         reduce { state.copy(directory = state.directory.copy(isSortMenuPresented = false)) }
     }
 
@@ -149,6 +156,7 @@ class FlagViewModel(
         follow: Boolean,
         baseCount: Int?,
     ): Job {
+        analyticsUseCase.action(AnalyticsButton.FlagFollow, AnalyticsScreen.FestivalFlag)
         queuedFollows.incrementAndGet()
         return intent {
             if (state.directory.isPending(id)) return@intent
@@ -159,7 +167,10 @@ class FlagViewModel(
     }
 
     /** 카드를 눌러 깃발 상세를 연다. */
-    fun onCardTapped(id: String) = intent { postSideEffect(FlagSideEffect.DetailRequested(id)) }
+    fun onCardTapped(id: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenFlag, AnalyticsScreen.FestivalFlag)
+        postSideEffect(FlagSideEffect.DetailRequested(id))
+    }
 
     /** 깃발 상세에서 바꾼 팔로우 결과. 디렉토리 팔로우 성공과 같은 규칙으로 카드에 반영한다. */
     fun onFollowChangedElsewhere(result: FestivalFlagFollowResult, baseCount: Int?) = intent {

@@ -20,6 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.festival.moderation.FestivalBlockedEntry
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -36,6 +38,7 @@ import org.orbitmvi.orbit.compose.collectAsState
 
 @Composable
 fun BlockedListScreen(viewModel: BlockedListViewModel, onBack: () -> Unit) {
+    TrackScreen(AnalyticsScreen.BlockedList)
     val state by viewModel.collectAsState()
     LaunchedEffect(viewModel) { viewModel.onAppear() }
     BlockedListContent(state, onBack, viewModel::onAppear, viewModel::onUnblockTapped, viewModel::onCancel, viewModel::onConfirm)

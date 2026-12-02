@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import io.festicore.core.location.client.MapApp
 import io.festicore.domain.festival.entity.FestivalPackDetail
 import io.festicore.domain.festival.entity.FestivalReceivedPack
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
@@ -107,6 +109,7 @@ fun PackDetailScreen(
     modifier: Modifier = Modifier,
     onPresentingModalChanged: (Boolean) -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.PackDetail)
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->

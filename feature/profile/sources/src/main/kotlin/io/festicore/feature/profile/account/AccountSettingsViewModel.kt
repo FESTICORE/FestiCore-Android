@@ -10,6 +10,8 @@ import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlin.coroutines.cancellation.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -52,16 +54,23 @@ class AccountSettingsViewModel(
         if (next != state) reduce { next }
     }
 
-    fun onBackTapped() = intent { postSideEffect(AccountSettingsSideEffect.BackRequested) }
+    fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.AccountSettings)
+        postSideEffect(AccountSettingsSideEffect.BackRequested)
+    }
 
     /** 프로필이 있고 처리 중이 아닐 때만 닉네임 시트를 연다. */
     fun onNicknameTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenEditor, AnalyticsScreen.AccountSettings)
         val user = state.profile?.user ?: return@intent
         if (state.isLoading) return@intent
         reduce { state.copy(destination = AccountSettingsDestination.Nickname(NicknameEditState(nickname = user.nickname ?: ""))) }
     }
 
-    fun onRefreshTapped() = intent { postSideEffect(AccountSettingsSideEffect.RefreshRequested) }
+    fun onRefreshTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Refresh, AnalyticsScreen.AccountSettings)
+        postSideEffect(AccountSettingsSideEffect.RefreshRequested)
+    }
 
     fun onWithdrawTapped() = presentConfirmation(AccountConfirmation.Withdraw, AnalyticsButton.ProfileWithdraw)
 
@@ -69,6 +78,7 @@ class AccountSettingsViewModel(
 
     /** 확인 팝업의 확인 버튼. iOS `alert(.confirmTapped)`. */
     fun onConfirmationConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.AccountSettings)
         val confirmation = (state.destination as? AccountSettingsDestination.Alert)?.confirmation ?: return@intent
         reduce { state.copy(destination = null) }
         postSideEffect(
@@ -81,6 +91,7 @@ class AccountSettingsViewModel(
 
     /** 확인 팝업의 취소 · 딤 · 뒤로. iOS `alert(.cancelTapped)` · `dismiss`. */
     fun onConfirmationDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.AccountSettings)
         if (state.destination is AccountSettingsDestination.Alert) reduce { state.copy(destination = null) }
     }
 
@@ -92,6 +103,7 @@ class AccountSettingsViewModel(
 
     /** 닉네임 저장. iOS `NicknameEditFeature.View.saveTapped`. 저장 중이면 무시한다. */
     fun onNicknameSaveTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Save, AnalyticsScreen.NicknameEdit)
         val edit = state.nicknameEdit() ?: return@intent
         if (edit.isSaving) return@intent
         if (!edit.isValid) {
@@ -104,6 +116,7 @@ class AccountSettingsViewModel(
 
     /** 시트 딤 · 끌기 · 뒤로. 저장 중에는 닫지 않는다(iOS `fcSheetDismissDisabled`). */
     fun onNicknameDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.NicknameEdit)
         val edit = state.nicknameEdit() ?: return@intent
         if (edit.isSaving) return@intent
         reduce { state.copy(destination = null) }

@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -64,6 +66,7 @@ private const val PAGE_ANIMATION_MILLIS = 300
 
 @Composable
 fun OnboardingScreen(onResult: (OnboardingResult) -> Unit, viewModel: OnboardingViewModel = koinViewModel()) {
+    TrackScreen(AnalyticsScreen.Onboarding)
     val state by viewModel.collectAsState()
 
     viewModel.collectSideEffect { sideEffect ->
