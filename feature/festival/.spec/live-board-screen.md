@@ -11,7 +11,7 @@ iOS 대응: `Projects/Feature/Festival/Sources/LiveBoard/`(`View/FestivalLiveBoa
 
 ## 개요
 
-`FestivalCoordinator.onFestivalSelected(id)` → `FestivalRoute.LiveBoard(festivalId)` push → `LiveBoardScreen`(ViewModel 연결) / `LiveBoardContent`(순수 UI). 상태는 `LiveBoardViewModel`(Orbit, 목록과 별도, 설계 D1, 스택 항목 범위)이 갖고, 표시 규칙은 `LiveBoardPresentation`(단계 · 문구 · 정렬) · `LiveBoardScreenModel`(오프라인 · 귀가 · 종료 요약) · `HomeDeparture`(귀가 출발편)다. 받은 팩 · 받는 중 진행률은 팩 저장소 공유 상태(`FestivalPackUseCase.state`)를 따른다.
+`FestivalCoordinator.onFestivalSelected(id)` → `FestivalRoute.LiveBoard(festivalId)` push → `LiveBoardScreen`(ViewModel 연결) / `LiveBoardContent`(순수 UI). 상태는 `LiveBoardViewModel`(Orbit, 목록과 별도, 설계 D1, 스택 항목 범위)이 갖고, 표시 규칙은 `LiveBoardPresentation`(단계 · 문구 · 정렬) · `LiveBoardScreenModel`(오프라인 · 귀가 · 종료 요약) · `HomeDeparture`(귀가 출발편)다. 받은 팩 · 받는 중 진행률은 팩 저장소 공유 상태(`FestivalPackUseCase.state`)를 따른다. 목록 또는 라이브 보드에서 축제를 고르면 목록 위에 선택한 보드 하나만 둔다. 같은 보드를 다시 고르거나 하위 화면에서 늦게 도착한 목록 선택은 무시한다. 라이브 보드 위의 기수 보드도 하나만 유지한다.
 
 ## 동작 규칙
 

@@ -204,16 +204,22 @@ class FestivalCoordinator(
         reduce { state.copy(routes = state.routes.dropLast(1).ifEmpty { state.routes }, isLiveBoardPresentingModal = false) }
     }
 
-    /** iOS `festivalList(.view(.selectFestival(id)))`. 같은 보드가 이미 위에 있으면 다시 쌓지 않는다. */
+    /** 목록에서 축제를 고르면 라이브 보드 하나만 열고, 이미 열린 같은 보드는 유지한다. */
     fun onFestivalSelected(festivalId: String) = intent {
-        invalidatePrepRequest()
+        val top = state.routes.lastOrNull()
         val route = FestivalRoute.LiveBoard(festivalId)
+        if (top == route || (top != FestivalRoute.List && top !is FestivalRoute.LiveBoard)) return@intent
+
+        invalidatePrepRequest()
         reduce {
             state.copy(
                 selectedFestivalId = festivalId,
-                routes = if (state.routes.lastOrNull() == route) state.routes else state.routes + route,
-                // 새 보드 화면이면 그 보드가 값을 알리기 전까지 깃발 탭이 이전 보드 값을 따르지 않게 비운다.
-                liveBoard = if (state.routes.lastOrNull() == route) state.liveBoard else null,
+                routes = listOf(FestivalRoute.List, route),
+                isLiveBoardPresentingModal = false,
+                liveBoardFestivalIds = emptySet(),
+                pendingBoardFestivalId = null,
+                liveBoard = null,
+                liveBoardRoute = null,
             )
         }
     }
@@ -268,11 +274,17 @@ class FestivalCoordinator(
         }
     }
 
-    /** 라이브 보드에서 기수 행을 눌렀다. 같은 보드는 중복으로 쌓지 않는다. */
+    /** 기수 보드는 라이브 보드 위에 하나만 둔다. */
     fun onBearerBoardRequested(festivalId: String, flagId: String) = intent {
         val route = FestivalRoute.BearerBoard(festivalId, flagId)
-        if (route in state.routes) return@intent
-        reduce { state.copy(routes = state.routes + route) }
+        val top = state.routes.lastOrNull()
+        if (top != route) {
+            when (top) {
+                is FestivalRoute.LiveBoard -> reduce { state.copy(routes = state.routes + route) }
+                is FestivalRoute.BearerBoard -> reduce { state.copy(routes = state.routes.dropLast(1) + route) }
+                else -> Unit
+            }
+        }
     }
 
     /** 만들기 · 크루 화면의 뒤로 · 닫기(iOS `crewCreate(.delegate(.closeRequested))` · `crew(.delegate(.backRequested))`). */

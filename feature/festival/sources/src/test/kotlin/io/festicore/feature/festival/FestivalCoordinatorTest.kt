@@ -271,6 +271,52 @@ class FestivalCoordinatorTest {
     }
 
     @Test
+    fun `다른 축제 보드를 고른 뒤 한 번 뒤로 가면 목록으로 돌아간다`() = runTest {
+        val previousBoard = FlagBoard("fst_1", FlagDetailContext(accountId = null))
+        val initial = onBoard.copy(
+            selectedFestivalId = "fst_1",
+            isLiveBoardPresentingModal = true,
+            liveBoardFestivalIds = setOf("fst_1", "fst_2"),
+            pendingBoardFestivalId = "fst_1",
+            liveBoard = previousBoard,
+            liveBoardRoute = board,
+        )
+        val newBoard = FestivalRoute.LiveBoard("fst_2")
+        FestivalCoordinator(FakeCurrentUserProvider()).test(this, initialState = initial) {
+            containerHost.onFestivalSelected("fst_1")
+            expectNoItems()
+            containerHost.onFestivalSelected("fst_2")
+            expectState {
+                copy(
+                    selectedFestivalId = "fst_2",
+                    routes = listOf(FestivalRoute.List, newBoard),
+                    isLiveBoardPresentingModal = false,
+                    liveBoardFestivalIds = emptySet(),
+                    pendingBoardFestivalId = null,
+                    liveBoard = null,
+                    liveBoardRoute = null,
+                )
+            }
+            containerHost.goBack()
+            expectState { copy(routes = listOf(FestivalRoute.List)) }
+        }
+    }
+
+    @Test
+    fun `하위 화면 위에는 늦게 도착한 축제 선택이 쌓이지 않는다`() = runTest {
+        val coordinator = FestivalCoordinator(FakeCurrentUserProvider())
+        val initial = onBoard.copy(routes = onBoard.routes + FestivalRoute.NotificationInbox)
+        coordinator.test(this, initialState = initial) {
+            val token = coordinator.listVisitToken
+            containerHost.onFestivalSelected("fst_2").join()
+            expectNoItems()
+            assertEquals(token, coordinator.listVisitToken)
+            containerHost.goBack()
+            expectState { copy(routes = onBoard.routes) }
+        }
+    }
+
+    @Test
     fun `보드에서 뒤로 가면 목록으로 돌아가고 목록뿐이면 스택을 비우지 않는다`() = runTest {
         FestivalCoordinator(
             FakeCurrentUserProvider(),
@@ -319,13 +365,16 @@ class FestivalCoordinatorTest {
     }
 
     @Test
-    fun `라이브 보드의 기수 경계는 기수 보드를 한 번 쌓는다`() = runTest {
-        FestivalCoordinator(FakeCurrentUserProvider()).test(this) {
+    fun `기수를 다시 고르면 기수 보드 하나만 남고 한 번 뒤로 간다`() = runTest {
+        FestivalCoordinator(FakeCurrentUserProvider()).test(this, initialState = onBoard) {
             val bearer = LiveBoardBoundary.Bearer("fst_1", "flag_1", null)
             containerHost.onLiveBoardBoundary(bearer)
-            val route = FestivalRoute.BearerBoard("fst_1", "flag_1")
-            expectState { copy(routes = listOf(FestivalRoute.List, route)) }
+            expectState { copy(routes = onBoard.routes + FestivalRoute.BearerBoard("fst_1", "flag_1")) }
             containerHost.onLiveBoardBoundary(bearer)
+            containerHost.onLiveBoardBoundary(LiveBoardBoundary.Bearer("fst_1", "flag_2", null))
+            expectState { copy(routes = onBoard.routes + FestivalRoute.BearerBoard("fst_1", "flag_2")) }
+            containerHost.goBack()
+            expectState { copy(routes = onBoard.routes) }
         }
     }
 

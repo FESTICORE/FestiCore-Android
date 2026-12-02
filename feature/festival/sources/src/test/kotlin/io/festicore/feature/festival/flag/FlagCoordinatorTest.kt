@@ -68,6 +68,20 @@ class FlagCoordinatorTest {
     }
 
     @Test
+    fun `이동 중 같은 깃발은 유지하고 다른 깃발 뒤로 가기는 목록으로 돌아간다`() = runTest {
+        val transfer = FlagRoute.FestivalTransfer("flg_1")
+        val onTransfer = onDetail.copy(routes = onDetail.routes + transfer)
+        FlagCoordinator().test(this, initialState = onTransfer) {
+            containerHost.openDetail("flg_1").join()
+            expectNoItems()
+            containerHost.openDetail("flg_9")
+            expectState { copy(routes = listOf(FlagRoute.Directory, FlagRoute.Detail("flg_9"))) }
+            containerHost.goBack()
+            expectState { copy(routes = listOf(FlagRoute.Directory)) }
+        }
+    }
+
+    @Test
     fun `계정이 바뀌면 목록에 알리고 스택은 그대로 둔다`() {
         val coordinator = FlagCoordinator()
         assertFalse(coordinator.onAccountChanged("usr_1"))
