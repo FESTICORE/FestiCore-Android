@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onSizeChanged
@@ -438,7 +439,7 @@ private fun Loaded(
                 FCListRow(
                     label = label,
                     isOn = state.isPinned,
-                    modifier = Modifier.clickable(enabled = enabled, role = Role.Switch) {
+                    modifier = Modifier.clip(RoundedCornerShape(FestiCoreRadius.r16)).clickable(enabled = enabled, role = Role.Switch) {
                         onWidgetPinChanged(!state.isPinned)
                     }.clearAndSetSemantics {
                         contentDescription = label
