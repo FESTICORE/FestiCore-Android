@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import io.festicore.feature.profile.packdetail.PackDetailLoad
 import io.festicore.feature.profile.packdetail.PackDetailState
 import io.festicore.feature.profile.packdetail.PackDetailViewModel
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -56,6 +58,7 @@ fun PrepChecklistScreen(
     onNavigationBlocked: (Boolean) -> Unit,
     onBack: () -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.PrepChecklist)
     val state by viewModel.collectAsState()
     BackHandler { if (!viewModel.hasPendingChecklistWrites) onBack() }
     LaunchedEffect(viewModel) { viewModel.onAppear() }

@@ -1,6 +1,10 @@
 package io.festicore.feature.onboarding
 
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.testing.RecordingAnalyticsUseCase
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.orbitmvi.orbit.test.test
 
@@ -44,5 +48,23 @@ class OnboardingViewModelTest {
             containerHost.onSkipTapped()
             expectSideEffect(OnboardingSideEffect.Completed)
         }
+    }
+
+    @Test
+    fun `스와이프 · 다음 · 건너뛰기를 ui_action으로 남긴다`() = runTest {
+        val analytics = RecordingAnalyticsUseCase()
+        OnboardingViewModel(analytics).test(this) {
+            containerHost.onPageChanged(0)
+            containerHost.onPageChanged(1)
+            expectState { copy(page = 1) }
+            containerHost.onNextTapped()
+            expectState { copy(page = 2) }
+            containerHost.onSkipTapped()
+            expectSideEffect(OnboardingSideEffect.Completed)
+        }
+        assertEquals(
+            listOf(AnalyticsButton.SwipePage, AnalyticsButton.Next, AnalyticsButton.Skip),
+            analytics.actions(AnalyticsScreen.Onboarding),
+        )
     }
 }

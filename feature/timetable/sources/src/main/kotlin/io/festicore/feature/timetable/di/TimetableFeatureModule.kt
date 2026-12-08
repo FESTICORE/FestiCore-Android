@@ -21,7 +21,7 @@ val timetableFeatureModule = module {
         )
     }
     // 인자: 목록 모드, 열 때 타임테이블이 가진 날짜(iOS가 타임테이블 상태를 복사해 push하는 것과 같은 자리).
-    viewModel { params -> TimetableSetListViewModel(mode = params[0], days = params[1]) }
+    viewModel { params -> TimetableSetListViewModel(mode = params[0], days = params[1], analyticsUseCase = get()) }
     // 인자: 고르기 경로(축제 · 지금 내 일정 · 마지막 저장 시각). 날짜는 공유 팩에서 다시 계산한다(설계 T8).
     viewModel { params ->
         SchedulePickViewModel(
@@ -32,6 +32,7 @@ val timetableFeatureModule = module {
             mapper = get(),
             overlapCalculator = get(),
             scheduleUseCase = get(),
+            analyticsUseCase = get(),
         )
     }
 }

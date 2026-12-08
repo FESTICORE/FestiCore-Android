@@ -25,6 +25,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.festicore.domain.festival.notificationsettings.NotificationSetting
 import io.festicore.feature.profile.settings.SettingsRowDivider
 import io.festicore.feature.profile.settings.SettingsSection
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -43,6 +45,7 @@ import org.orbitmvi.orbit.compose.collectAsState
 
 @Composable
 fun NotificationSettingsScreen(viewModel: NotificationSettingsViewModel, onBack: () -> Unit) {
+    TrackScreen(AnalyticsScreen.NotificationSettings)
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(true) }

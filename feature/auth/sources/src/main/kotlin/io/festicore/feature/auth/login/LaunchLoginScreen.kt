@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import io.festicore.feature.auth.AuthRoute
 import io.festicore.feature.auth.LaunchLoginResult
 import io.festicore.feature.auth.sources.R
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCLoginButton
 import io.festicore.ui.designkit.component.action.FCLoginButtonProvider
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
@@ -58,6 +60,7 @@ fun LaunchLoginScreen(
     onSignUpRequired: (AuthRoute.SignUp) -> Unit,
     viewModel: LaunchLoginViewModel = koinViewModel(),
 ) {
+    TrackScreen(AnalyticsScreen.Login)
     val state by viewModel.collectAsState()
 
     viewModel.collectSideEffect { sideEffect ->

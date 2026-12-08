@@ -3,6 +3,11 @@ package io.festicore.feature.festival.liveboard.crewgather
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.festival.crew.FestivalCrewUseCase
 import io.festicore.domain.festival.entity.FestivalCrewError
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -16,6 +21,7 @@ class CrewGatherViewModel(
     input: CrewGatherInput,
     private val crewUseCase: FestivalCrewUseCase,
     private val clock: Clock = Clock.systemUTC(),
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<CrewGatherState, CrewGatherState, CrewGatherSideEffect> {
     override val container =
@@ -32,6 +38,7 @@ class CrewGatherViewModel(
 
     /** Figma S07 E: 공식 존이 아닌 값 · 제출 중은 무시한다. 쿨다운이면 서버를 부르지 않고 안내한다. */
     fun onZoneTapped(zoneId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.CrewGather)
         if (state.isSubmitting || state.zones.none { it.id == zoneId }) return@intent
         val availableAt = state.availableAt
         if (availableAt != null && availableAt.isAfter(clock.instant())) {
@@ -42,7 +49,10 @@ class CrewGatherViewModel(
         gather(state.crewId, zoneId)
     }
 
-    fun onAlertDismissed() = intent { reduce { state.copy(alert = null) } }
+    fun onAlertDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.CrewGather)
+        reduce { state.copy(alert = null) }
+    }
 
     // MARK: - Async
 

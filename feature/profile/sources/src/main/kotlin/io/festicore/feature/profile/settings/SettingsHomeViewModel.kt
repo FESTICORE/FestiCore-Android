@@ -6,8 +6,11 @@ import io.festicore.feature.profile.appearance.AppearanceMode
 import io.festicore.feature.profile.appearance.AppearanceModeSettings
 import io.festicore.feature.web.LegalDocumentUrls
 import io.festicore.feature.web.WebPage
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
@@ -41,33 +44,52 @@ class SettingsHomeViewModel(
     }
 
     fun onAnalyticsTapped() = intent {
+        analytics.action(AnalyticsButton.ChangePreference, AnalyticsScreen.SettingsHome)
         val saved = analytics.setCollectionEnabled(!state.analyticsEnabled)
         reduce {
             state.copy(analyticsEnabled = analytics.isCollectionEnabled, alert = if (saved) null else SettingsHomeAlert.AnalyticsSaveFailed)
         }
     }
 
-    fun onBackTapped() = intent { postSideEffect(SettingsHomeSideEffect.BackRequested) }
+    fun onBackTapped() = intent {
+        analytics.action(AnalyticsButton.Back, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.BackRequested)
+    }
 
-    fun onNotificationsTapped() = intent { postSideEffect(SettingsHomeSideEffect.NotificationsRequested) }
+    fun onNotificationsTapped() = intent {
+        analytics.action(AnalyticsButton.OpenNotifications, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.NotificationsRequested)
+    }
 
-    fun onHomeWidgetTapped() = intent { postSideEffect(SettingsHomeSideEffect.HomeWidgetRequested) }
+    fun onHomeWidgetTapped() = intent {
+        analytics.action(AnalyticsButton.OpenHomeWidget, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.HomeWidgetRequested)
+    }
 
-    fun onAppearanceTapped() = intent { postSideEffect(SettingsHomeSideEffect.AppearanceRequested) }
+    fun onAppearanceTapped() = intent {
+        analytics.action(AnalyticsButton.OpenAppearance, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.AppearanceRequested)
+    }
 
     fun onAccountTapped() = intent {
+        analytics.action(AnalyticsButton.OpenAccount, AnalyticsScreen.SettingsHome)
         if (!state.showsAccount) return@intent
         postSideEffect(SettingsHomeSideEffect.AccountRequested)
     }
 
-    fun onNoticeTapped() = intent { postSideEffect(SettingsHomeSideEffect.NoticeListRequested) }
+    fun onNoticeTapped() = intent {
+        analytics.action(AnalyticsButton.OpenNotice, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.NoticeListRequested)
+    }
 
     /** '정보 출처' · '이용약관' · '개인정보 처리방침' · '위치기반서비스 이용약관'. iOS `sourcesTapped` · `termsTapped` · `privacyTapped` · `locationTermsTapped`. */
     fun onLegalDocumentTapped(document: SettingsLegalDocument) = intent {
+        analytics.action(AnalyticsButton.OpenLegal, AnalyticsScreen.SettingsHome)
         openLegalDocument(document.path, document.title)
     }
 
     fun onContactTapped() = intent {
+        analytics.action(AnalyticsButton.OpenLink, AnalyticsScreen.SettingsHome)
         postSideEffect(SettingsHomeSideEffect.ContactRequested("mailto:suhwj81@gmail.com"))
     }
 
@@ -87,6 +109,7 @@ class SettingsHomeViewModel(
 
     /** 팝업의 확인 · 딤 · 뒤로. */
     fun onAlertDismissed() = intent {
+        analytics.action(AnalyticsButton.Close, AnalyticsScreen.SettingsHome)
         if (state.alert != null) reduce { state.copy(alert = null) }
     }
 

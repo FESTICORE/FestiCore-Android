@@ -31,6 +31,8 @@ import io.festicore.domain.auth.entity.AuthProfile
 import io.festicore.feature.auth.AuthRoute
 import io.festicore.feature.web.LegalDocumentUrls
 import io.festicore.feature.web.WebPage
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.button.FCPrimaryButton
 import io.festicore.ui.designkit.component.divider.FCDivider
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -68,6 +70,7 @@ fun SignUpScreen(
     viewModel: SignUpViewModel = koinViewModel { parametersOf(route) },
     legalDocumentUrls: LegalDocumentUrls = koinInject(),
 ) {
+    TrackScreen(AnalyticsScreen.SignUp)
     val state by viewModel.collectAsState()
 
     BackHandler(enabled = handlesSystemBack, onBack = viewModel::onCloseTapped)

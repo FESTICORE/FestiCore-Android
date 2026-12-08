@@ -98,7 +98,12 @@ class TimetableViewModelTest {
             expectNoItems()
         }
         // 축제가 없으면 날짜 선택은 남기지 않는다.
-        assertEquals(listOf(AnalyticsEvent.ScreenView(AnalyticsScreen.Timetable)), analytics.events)
+        assertEquals(
+            listOf(AnalyticsEvent.ScreenView(AnalyticsScreen.Timetable)),
+            analytics.events.filterNot {
+                it is AnalyticsEvent.UiAction
+            },
+        )
     }
 
     @Test
@@ -115,7 +120,7 @@ class TimetableViewModelTest {
                 AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.MineOnlyToggle, "fst")),
                 AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.DaySelect, "fst")),
             ),
-            analytics.events,
+            analytics.events.filterNot { it is AnalyticsEvent.UiAction },
         )
     }
 

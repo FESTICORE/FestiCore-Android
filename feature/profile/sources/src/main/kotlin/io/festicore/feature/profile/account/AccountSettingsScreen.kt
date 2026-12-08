@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import io.festicore.domain.auth.entity.AuthNicknameRule
 import io.festicore.domain.auth.entity.AuthUser
 import io.festicore.feature.profile.AccountState
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -72,6 +74,7 @@ fun AccountSettingsScreen(
     onNicknameUpdated: (AuthUser) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.AccountSettings)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
@@ -297,6 +300,7 @@ fun NicknameEditContent(
     onNicknameChanged: (String) -> Unit = {},
     onSaveTapped: () -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.NicknameEdit)
     Column(
         modifier =
             modifier

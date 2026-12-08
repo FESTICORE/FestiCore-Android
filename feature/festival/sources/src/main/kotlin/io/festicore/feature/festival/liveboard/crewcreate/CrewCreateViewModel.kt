@@ -5,6 +5,11 @@ import io.festicore.domain.festival.crew.FestivalCrewUseCase
 import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewError
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlinx.coroutines.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -17,6 +22,7 @@ class CrewCreateViewModel(
     festivalId: String,
     private val crewUseCase: FestivalCrewUseCase,
     boardSelectionUseCase: FestivalBoardSelectionUseCase,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<CrewCreateState, CrewCreateState, CrewCreateSideEffect> {
     override val container =
@@ -34,27 +40,36 @@ class CrewCreateViewModel(
         reduce { state.copy(name = name.take(FestivalCrew.MAX_NAME_LENGTH), errorMessage = null) }
     }
 
-    fun onSubmitTapped() = intent { submit() }
+    fun onSubmitTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.CrewCreate)
+        submit()
+    }
 
     /** 제출 중에는 닫지 않는다. */
     fun onCloseTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.CrewCreate)
         if (state.isSubmitting) return@intent
         postSideEffect(CrewCreateSideEffect.CloseRequested)
     }
 
     fun onOpenCrewTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenCrew, AnalyticsScreen.CrewCreate)
         val crew = (state.step as? CrewCreateStep.Created)?.crew ?: return@intent
         postSideEffect(CrewCreateSideEffect.OpenCrewRequested(crew.id))
     }
 
     /** 다이얼로그 "다시 시도"(iOS `alert(.presented(.confirmTapped))` → `submitTapped`). */
     fun onRetryConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.CrewCreate)
         reduce { state.copy(isRetryDialogPresented = false) }
         submit()
     }
 
     /** 다이얼로그 "닫기". 이름은 그대로 둔다. */
-    fun onRetryDismissed() = intent { reduce { state.copy(isRetryDialogPresented = false) } }
+    fun onRetryDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.CrewCreate)
+        reduce { state.copy(isRetryDialogPresented = false) }
+    }
 
     // MARK: - Async
 

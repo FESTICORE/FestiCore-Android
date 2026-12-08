@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import io.festicore.domain.timetable.entity.TimetableSetDetail
 import io.festicore.feature.timetable.TimetablePushGate
 import io.festicore.feature.timetable.main.TimetableState
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.modal.FCSheet
 import io.festicore.ui.designkit.component.toast.FCToast
 import io.festicore.ui.sharedui.sheet.FCSetSheet
@@ -25,6 +27,7 @@ internal fun TimetableSetDetailSheet(
     onScheduleToggled: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    TrackScreen(AnalyticsScreen.TimetableSetDetail)
     FCSheet(
         item = state,
         onDismissRequest = onDismissRequest,

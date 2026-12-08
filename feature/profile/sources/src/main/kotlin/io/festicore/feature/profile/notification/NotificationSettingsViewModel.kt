@@ -4,6 +4,11 @@ import io.festicore.domain.festival.notificationsettings.FestivalNotificationSet
 import io.festicore.domain.festival.notificationsettings.NotificationInvalidRegistration
 import io.festicore.domain.festival.notificationsettings.NotificationRegistrationUnavailable
 import io.festicore.domain.festival.notificationsettings.NotificationSetting
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
@@ -21,8 +26,10 @@ data class NotificationSettingsState(
     val pending: Map<NotificationSetting, Boolean> = emptyMap(),
     val generation: Long = 0,
 )
-class NotificationSettingsViewModel(private val useCase: FestivalNotificationSettingsUseCase) :
-    ViewModel(),
+class NotificationSettingsViewModel(
+    private val useCase: FestivalNotificationSettingsUseCase,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
+) : ViewModel(),
     OrbitContainerHost<NotificationSettingsState, NotificationSettingsState, Nothing> {
     override val container = orbitContainer<NotificationSettingsState, Nothing>(NotificationSettingsState())
 
@@ -63,6 +70,7 @@ class NotificationSettingsViewModel(private val useCase: FestivalNotificationSet
     }
 
     fun onToggle(key: NotificationSetting, value: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.NotificationPreferenceChange, AnalyticsScreen.NotificationSettings)
         var ownsSave = false
         reduce {
             if (state.terminal || key !in state.values) {

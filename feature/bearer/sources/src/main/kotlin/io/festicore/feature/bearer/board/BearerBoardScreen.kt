@@ -44,6 +44,8 @@ import io.festicore.domain.bearer.entity.BearerActivity
 import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.feature.bearer.BearerRoute
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCBackPill
 import io.festicore.ui.designkit.component.action.FCBearerCTA
@@ -111,6 +113,7 @@ fun BearerBoardScreen(
     modifier: Modifier = Modifier,
     viewModel: BearerBoardViewModel = koinViewModel { parametersOf(route.festivalId, route.flagId, viewerUserId) },
 ) {
+    TrackScreen(AnalyticsScreen.BearerBoard)
     val state by viewModel.collectAsState()
     val haptic = LocalHapticFeedback.current
     viewModel.collectSideEffect { sideEffect ->
@@ -516,12 +519,14 @@ private fun BoardSheets(state: BearerBoardState, callbacks: BearerBoardCallbacks
         item = state.destination as? BearerBoardDestination.ZonePicker,
         onDismissRequest = callbacks.onSheetDismissed,
     ) { picker ->
+        TrackScreen(AnalyticsScreen.BearerZonePicker)
         BearerZonePicker(zones = picker.zones, selectedZoneId = picker.selectedZoneId, onZoneTapped = callbacks.onZonePicked)
     }
     FCSheet(
         item = state.destination as? BearerBoardDestination.ActivityPicker,
         onDismissRequest = callbacks.onSheetDismissed,
     ) { picker ->
+        TrackScreen(AnalyticsScreen.BearerActivityPicker)
         BearerActivityPicker(selected = picker.selected, onActivityTapped = callbacks.onActivityPicked)
     }
 }

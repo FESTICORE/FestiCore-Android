@@ -2,6 +2,11 @@ package io.festicore.feature.bearer.plan
 
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.entity.BearerSet
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
@@ -15,17 +20,20 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 class BearerPlanPickViewModel(
     sets: List<BearerSet>,
     plan: List<String>,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<BearerPlanPickState, BearerPlanPickState, BearerPlanPickSideEffect> {
     override val container =
         orbitContainer<BearerPlanPickState, BearerPlanPickSideEffect>(BearerPlanPickState.initial(sets = sets, plan = plan))
 
     fun onDayTapped(index: Int) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectDay, AnalyticsScreen.BearerPlanPick)
         if (index !in state.days.indices) return@intent
         reduce { state.copy(selectedDayIndex = index) }
     }
 
     fun onSetTapped(setId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerPlanPick)
         val selected = state.selectedSetIds
         when {
             setId in selected -> reduce { state.copy(selectedSetIds = selected - setId, limitMessage = null) }
@@ -38,10 +46,12 @@ class BearerPlanPickViewModel(
     }
 
     fun onDoneTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Finish, AnalyticsScreen.BearerPlanPick)
         postSideEffect(BearerPlanPickSideEffect.Picked(setIds = state.orderedPlan))
     }
 
     fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerPlanPick)
         postSideEffect(BearerPlanPickSideEffect.CloseRequested)
     }
 }

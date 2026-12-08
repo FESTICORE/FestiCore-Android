@@ -17,11 +17,14 @@ import io.festicore.feature.timetable.SchedulePickResult
 import io.festicore.feature.timetable.TimetableRoute
 import io.festicore.feature.timetable.setdetail.TimetableSetDetailContent
 import io.festicore.feature.timetable.setdetail.TimetableSetDetailState
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.AnalyticsTimetableAction
 import io.festicore.service.analytics.event.TimetableActionData
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.time.Duration as JavaDuration
 import java.time.Instant
@@ -96,12 +99,14 @@ class TimetableViewModel(
 
     /** "다시 시도"(iOS `retryTapped` → 상위가 보드 온라인 상세를 다시 읽는다). */
     fun onRetryClicked() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.Timetable)
         val festivalId = boardSelectionUseCase.selection.value?.festivalId ?: return@intent
         boardSelectionUseCase.requestRetry(festivalId)
     }
 
     /** 날짜 세그먼트 · 칩 · 좌우 스와이프(iOS `daySelected`). 범위 밖은 무시한다. */
     fun onDaySelected(index: Int) = intent {
+        analyticsUseCase.action(AnalyticsButton.TimetableDaySelect, AnalyticsScreen.Timetable)
         if (index !in state.days.indices) return@intent
         val festivalId = state.festivalId
         if (index != state.selectedDayIndex && festivalId != null) {
@@ -115,6 +120,7 @@ class TimetableViewModel(
     }
 
     fun onMineOnlyToggled() = intent {
+        analyticsUseCase.action(AnalyticsButton.TimetableMineOnly, AnalyticsScreen.Timetable)
         update { it.copy(showsMineOnly = !it.showsMineOnly) }
         state.festivalId?.let { festivalId ->
             analyticsUseCase.track(AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.MineOnlyToggle, festivalId)))
@@ -123,6 +129,7 @@ class TimetableViewModel(
 
     /** 블록을 눌렀다(iOS `setTapped`). 없는 공연이면 시트를 닫는다. 다른 공연을 열면 토스트를 멈춘다. */
     fun onSetClicked(id: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenSet, AnalyticsScreen.Timetable)
         update { current ->
             current.copy(setDetail = current.setDetailContent(id, clock.instant())?.let { TimetableSetDetailState(id, it) })
         }
@@ -134,19 +141,23 @@ class TimetableViewModel(
     }
 
     fun onChangeBannerClicked() = intent {
+        analyticsUseCase.action(AnalyticsButton.ShowAll, AnalyticsScreen.Timetable)
         postSideEffect(TimetableSideEffect.ShowChanges)
     }
 
     fun onSearchClicked() = intent {
+        analyticsUseCase.action(AnalyticsButton.TimetableSearch, AnalyticsScreen.Timetable)
         postSideEffect(TimetableSideEffect.Search)
     }
 
     fun onNotifyClicked() = intent {
+        analyticsUseCase.action(AnalyticsButton.TimetableNotify, AnalyticsScreen.Timetable)
         postSideEffect(TimetableSideEffect.RequestNotification)
     }
 
     /** "내 일정 N개"(iOS `schedulePickTapped`). 이미 열려 있거나 서버와 맞춰져 있지 않으면 열지 않는다. */
     fun onSchedulePickClicked() = intent {
+        analyticsUseCase.action(AnalyticsButton.TimetableSchedulePick, AnalyticsScreen.Timetable)
         plan {
             val festivalId = state.festivalId
             if (state.isPickOpen || !state.canPickSchedule || festivalId == null) return@plan
@@ -196,6 +207,7 @@ class TimetableViewModel(
      * 빼면 한도 안내를 끄고, 넣을 때는 끝난 공연을 거절하고 60개면 한도 안내를 띄운다. 넣으면 토스트를 2초 보인다.
      */
     fun onScheduleToggled() = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.TimetableSetDetail)
         plan {
             val id = state.setDetail?.setId ?: return@plan
             if (state.scheduleSync == TimetableScheduleSync.Loading) return@plan
@@ -221,6 +233,7 @@ class TimetableViewModel(
 
     /** 시트를 닫았다(iOS `setDetail.dismiss`). */
     fun onSetDetailDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.TimetableSetDetail)
         update { it.copy(setDetail = null, isScheduleLimitReached = false) }
     }
 

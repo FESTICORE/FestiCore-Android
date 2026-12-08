@@ -8,6 +8,11 @@ import io.festicore.domain.auth.entity.AuthProfile
 import io.festicore.domain.auth.entity.AuthUser
 import io.festicore.feature.auth.AuthCoordinator
 import io.festicore.feature.auth.AuthRoute
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlin.coroutines.cancellation.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -19,6 +24,7 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 class SignUpViewModel(
     private val route: AuthRoute.SignUp,
     private val authRepository: AuthRepository,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<SignUpState, SignUpState, SignUpSideEffect> {
     override val container =
@@ -51,18 +57,22 @@ class SignUpViewModel(
     }
 
     fun onServiceTermsChanged(accepted: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.SignUp)
         reduce { state.copy(acceptedServiceTerms = accepted).syncingRequiredTerms() }
     }
 
     fun onPrivacyTermsChanged(accepted: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.SignUp)
         reduce { state.copy(acceptedPrivacyTerms = accepted).syncingRequiredTerms() }
     }
 
     fun onLocationTermsChanged(accepted: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.SignUp)
         reduce { state.copy(acceptedLocationTerms = accepted).syncingRequiredTerms() }
     }
 
     fun onAllConsentToggled() = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectAll, AnalyticsScreen.SignUp)
         val accepted = !state.isAllConsented
         reduce {
             state
@@ -72,10 +82,12 @@ class SignUpViewModel(
     }
 
     fun onLegalDocumentTapped(document: LegalDocument) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenLegal, AnalyticsScreen.SignUp)
         postSideEffect(SignUpSideEffect.OpenLegalDocument(document))
     }
 
     fun onSubmitTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.SignUp)
         if (!state.canSubmit) return@intent
         val nickname = AuthNicknameRule.trimmed(state.nickname)
         if (!AuthNicknameRule.isValid(nickname)) {
@@ -88,7 +100,10 @@ class SignUpViewModel(
     }
 
     /** 뒤로(시스템 뒤로 포함). iOS와 같이 확정된 로그인 세션은 유지하고 흐름에 닫기를 알린다(`AuthCoordinator.swift:184-204`). */
-    fun onCloseTapped() = intent { postSideEffect(SignUpSideEffect.Closed) }
+    fun onCloseTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.SignUp)
+        postSideEffect(SignUpSideEffect.Closed)
+    }
 
     private suspend fun submit(nickname: String, termsVersion: String) = subIntent {
         val result =

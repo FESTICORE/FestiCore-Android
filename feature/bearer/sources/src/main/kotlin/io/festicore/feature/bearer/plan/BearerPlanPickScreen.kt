@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.bearer.entity.BearerSet
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.navigation.FCSegmented
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -52,6 +54,7 @@ fun BearerPlanPickScreen(
     onCloseRequested: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.BearerPlanPick)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {

@@ -6,6 +6,11 @@ import io.festicore.domain.festival.crew.FestivalCrewUseCase
 import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewError
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlinx.coroutines.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -21,6 +26,7 @@ class CrewJoinViewModel(
     private val crewUseCase: FestivalCrewUseCase,
     private val liveBoardUseCase: FestivalLiveBoardUseCase,
     private val currentUserProvider: CurrentUserProvider,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<CrewJoinState, CrewJoinState, CrewJoinSideEffect> {
     override val container =
@@ -39,13 +45,18 @@ class CrewJoinViewModel(
     }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.CrewJoin)
         reduce { state.copy(load = CrewJoinLoad.Loading) }
         load()
     }
 
-    fun onCancelTapped() = intent { postSideEffect(CrewJoinSideEffect.CloseRequested) }
+    fun onCancelTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.CrewJoin)
+        postSideEffect(CrewJoinSideEffect.CloseRequested)
+    }
 
     fun onJoinTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.CrewJoin)
         if (state.load != CrewJoinLoad.Loaded || state.isJoining) return@intent
         if (!state.hasSession) {
             postSideEffect(CrewJoinSideEffect.LoginRequested(state.crewName))
@@ -62,6 +73,7 @@ class CrewJoinViewModel(
 
     /** 다이얼로그 확인(iOS `alert(.presented(.confirmTapped))`). 나갈 크루가 있으면 나간 뒤 참여한다. */
     fun onAlertConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.CrewJoin)
         val pendingLeave = state.pendingLeave
         if (pendingLeave == null) {
             reduce { state.copy(alert = null) }
@@ -72,7 +84,10 @@ class CrewJoinViewModel(
     }
 
     /** 다이얼로그 닫기 · 취소. 기존 크루에 그대로 남는다. */
-    fun onAlertDismissed() = intent { reduce { state.copy(alert = null, pendingLeave = null) } }
+    fun onAlertDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.CrewJoin)
+        reduce { state.copy(alert = null, pendingLeave = null) }
+    }
 
     // MARK: - Async
 

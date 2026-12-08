@@ -28,6 +28,8 @@ import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
 import io.festicore.feature.bearer.BearerRoute
 import io.festicore.feature.bearer.di.bearerFeatureModule
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.ui.designkit.theme.FestiCoreTheme
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
@@ -76,7 +78,15 @@ class BearerEntryHostEditTest {
                 error("예상하지 않은 초대")
             },
         )
-        startKoin { modules(bearerFeatureModule, module { single<BearerUseCase> { fake } }) }
+        startKoin {
+            modules(
+                bearerFeatureModule,
+                module {
+                    single<BearerUseCase> { fake }
+                    single<AnalyticsUseCase> { PreviewAnalyticsUseCase }
+                },
+            )
+        }
     }
 
     @After

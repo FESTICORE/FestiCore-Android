@@ -26,9 +26,12 @@ import io.festicore.domain.usernotification.entity.UserNotificationBadge
 import io.festicore.domain.usernotification.entity.UserNotificationBadgeUseCase
 import io.festicore.feature.festival.festivallist.FestivalListPresentation
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherInput
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -162,6 +165,7 @@ class LiveBoardViewModel(
 
     /** 헤더의 축제 이름(iOS `festivalSwitchTapped`). 전환 목록은 이 기기에 받은 팩 기준이다. */
     fun onSwitchTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenSwitcher, AnalyticsScreen.LiveBoard)
         val now = clock.instant()
         val downloaded = FestivalListPresentation.sorted(state.festivals.filter { it.isCached }, now)
         val items =
@@ -176,10 +180,14 @@ class LiveBoardViewModel(
         reduce { state.copy(switcher = items) }
     }
 
-    fun onSwitcherDismissed() = intent { reduce { state.copy(switcher = null) } }
+    fun onSwitcherDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.FestivalSwitcher)
+        reduce { state.copy(switcher = null) }
+    }
 
     /** 시트에서 축제를 골랐다(iOS 시트 `festivalSelected`). */
     fun onSwitcherFestivalChosen(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.FestivalSwitcher)
         val items = state.switcher ?: return@intent
         reduce { state.copy(switcher = null) }
         if (items.any { it.id == festivalId }) selectFestival(festivalId)
@@ -187,21 +195,29 @@ class LiveBoardViewModel(
 
     /** 시트 "전체 페스티벌 보기"(iOS `seeAllFestivals` → `backToFestivalList`). */
     fun onSeeAllFestivals() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenFestivalList, AnalyticsScreen.FestivalSwitcher)
         reduce { state.copy(switcher = null) }
         postSideEffect(LiveBoardSideEffect.BackRequested)
     }
 
     /** 세 섹션의 "다시 시도"(iOS `retryLiveBoard`). 보이는 중일 때만 실패를 지우고 다시 조회한다. */
     fun onRetryLiveBoard() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.LiveBoard)
         if (!state.isVisible) return@intent
         reduce { state.copy(isUnavailable = false) }
         startLiveBoard()
     }
 
-    fun onRetryMySchedule() = intent { loadMySchedule() }
+    fun onRetryMySchedule() = intent {
+        analyticsUseCase.action(AnalyticsButton.RetrySchedule, AnalyticsScreen.LiveBoard)
+        loadMySchedule()
+    }
 
     /** 시간표 실패 카드의 "다시 시도"(iOS `onlineDetailOnAppear`). */
-    fun onRetryOnlineDetail() = intent { loadOnlineDetail(force = true) }
+    fun onRetryOnlineDetail() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.LiveBoard)
+        loadOnlineDetail(force = true)
+    }
 
     /**
      * 타임테이블 탭의 "다시 시도"(iOS `onlineDetailOnAppear`). 보드가 보이지 않아도 지금 축제면 온라인 상세를 다시 읽는다.
@@ -213,20 +229,31 @@ class LiveBoardViewModel(
         launchOnlineDetail(festivalId)
     }
 
-    fun onHideFollowGuideTapped() = intent { reduce { state.copy(isFollowGuideDialogPresented = true) } }
+    fun onHideFollowGuideTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.HideGuide, AnalyticsScreen.LiveBoard)
+        reduce { state.copy(isFollowGuideDialogPresented = true) }
+    }
 
-    fun onFollowGuideDialogDismissed() = intent { reduce { state.copy(isFollowGuideDialogPresented = false) } }
+    fun onFollowGuideDialogDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.LiveBoard)
+        reduce { state.copy(isFollowGuideDialogPresented = false) }
+    }
 
     /** 안내 숨김 확인(iOS `followGuideAlert(.confirmTapped)`). 이 축제 동안 안내를 숨긴다. */
     fun onHideFollowGuideConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.LiveBoard)
         val festivalId = state.festivalId
         reduce { state.copy(isFollowGuideDialogPresented = false, isFollowedFlagGuideHidden = true) }
         attempt { preferenceUseCase.hideFollowedFlagGuide(festivalId) }
     }
 
-    fun onOfficialNewsPostTapped(url: String) = intent { postSideEffect(LiveBoardSideEffect.OpenUrl(url)) }
+    fun onOfficialNewsPostTapped(url: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenLink, AnalyticsScreen.LiveBoard)
+        postSideEffect(LiveBoardSideEffect.OpenUrl(url))
+    }
 
     fun onNotificationTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenNotifications, AnalyticsScreen.LiveBoard)
         boundary(if (state.hasSession) LiveBoardBoundary.NotificationInbox else LiveBoardBoundary.Login)
     }
 
@@ -239,21 +266,35 @@ class LiveBoardViewModel(
     }
 
     fun onBearerTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.LiveBoard)
         val flagId = state.bearerFlagId ?: return@intent
         val festivalId = state.selectedFestival?.id ?: return@intent
         boundary(LiveBoardBoundary.Bearer(festivalId, flagId, state.sessionUserId))
     }
 
-    fun onCrewLoginTapped() = intent { boundary(LiveBoardBoundary.CrewLogin) }
+    fun onCrewLoginTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.SignIn, AnalyticsScreen.LiveBoard)
+        boundary(LiveBoardBoundary.CrewLogin)
+    }
 
-    fun onFollowLoginTapped() = intent { boundary(LiveBoardBoundary.FollowLogin) }
+    fun onFollowLoginTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.SignIn, AnalyticsScreen.LiveBoard)
+        boundary(LiveBoardBoundary.FollowLogin)
+    }
 
-    fun onFindFlagTapped() = intent { boundary(LiveBoardBoundary.FlagDirectory) }
+    fun onFindFlagTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenFlag, AnalyticsScreen.LiveBoard)
+        boundary(LiveBoardBoundary.FlagDirectory)
+    }
 
-    fun onZoneChipTapped(zoneId: String) = intent { boundary(LiveBoardBoundary.ZoneMap(state.festivalId, zoneId)) }
+    fun onZoneChipTapped(zoneId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenZone, AnalyticsScreen.LiveBoard)
+        boundary(LiveBoardBoundary.ZoneMap(state.festivalId, zoneId))
+    }
 
     /** "모여!"(iOS `gatherCrewTapped`). 로그인 · 온라인 · 크루 있음 · 행사 종료 전일 때만. */
     fun onGatherCrewTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenGather, AnalyticsScreen.LiveBoard)
         val crew = state.snapshot?.crew ?: return@intent
         val festival = state.selectedFestival ?: return@intent
         if (!state.hasSession || state.isUnavailable) return@intent
@@ -276,7 +317,10 @@ class LiveBoardViewModel(
         }
     }
 
-    fun onCrewGatherDismissed() = intent { reduce { state.copy(crewGather = null) } }
+    fun onCrewGatherDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.CrewGather)
+        reduce { state.copy(crewGather = null) }
+    }
 
     /** 모여를 보냈다(iOS `crewGather(.delegate(.gathered))`). 시트를 닫고 크루 카드를 새로 받는다. */
     fun onCrewGathered() = intent {
@@ -284,9 +328,13 @@ class LiveBoardViewModel(
         startLiveBoard()
     }
 
-    fun onCreateCrewTapped() = intent { createCrew() }
+    fun onCreateCrewTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.CrewCreate, AnalyticsScreen.LiveBoard)
+        createCrew()
+    }
 
     fun onCrewTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenCrew, AnalyticsScreen.LiveBoard)
         val crew = state.snapshot?.crew ?: return@intent
         if (state.hasSession) boundary(LiveBoardBoundary.Crew(state.festivalId, crew.id))
     }
@@ -300,6 +348,7 @@ class LiveBoardViewModel(
 
     /** 귀가 "가는 길"(iOS `homeDirectionsTapped`). 안내할 역 · 정류장이 없으면 기존처럼 팩 상세의 가는 길로 보낸다. */
     fun onHomeDirectionsTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalDirections, AnalyticsScreen.LiveBoard)
         val festival = state.selectedFestival ?: return@intent
         val now = LiveBoardPresentation.serverNow(state.snapshot?.serverAt, state.clockAnchorAt, clock.instant())
         val place = state.homeDirectionsPlace(now)
@@ -311,7 +360,10 @@ class LiveBoardViewModel(
     }
 
     /** "같이 귀가"(iOS `homeTogetherTapped` → `createCrewTapped`). */
-    fun onHomeTogetherTapped() = intent { createCrew() }
+    fun onHomeTogetherTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenGather, AnalyticsScreen.LiveBoard)
+        createCrew()
+    }
 
     // MARK: - Async
 

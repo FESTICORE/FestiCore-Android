@@ -83,10 +83,18 @@ val festivalFeatureModule = module {
             liveBoardUseCase = get(),
             packUseCase = get(),
             currentUserProvider = get(),
+            analyticsUseCase = get(),
         )
     }
     // 인자: 축제 ID. 축제 이름은 보드 선택 문서에서 읽는다.
-    viewModel { params -> CrewCreateViewModel(festivalId = params.get(), crewUseCase = get(), boardSelectionUseCase = get()) }
+    viewModel { params ->
+        CrewCreateViewModel(
+            festivalId = params.get(),
+            crewUseCase = get(),
+            boardSelectionUseCase = get(),
+            analyticsUseCase = get(),
+        )
+    }
     // 인자: 축제 ID, 크루 ID. 둘 다 문자열이라 순서로 꺼낸다.
     viewModel { params ->
         CrewViewModel(
@@ -97,12 +105,19 @@ val festivalFeatureModule = module {
             boardSelectionUseCase = get(),
             currentUserProvider = get(),
             moderation = get(),
+            analyticsUseCase = get(),
         )
     }
     // 인자: 초대 코드. 로그인 상태는 현재 사용자로 정한다.
     viewModel { params ->
-        CrewJoinViewModel(code = params.get(), crewUseCase = get(), liveBoardUseCase = get(), currentUserProvider = get())
+        CrewJoinViewModel(
+            code = params.get(),
+            crewUseCase = get(),
+            liveBoardUseCase = get(),
+            currentUserProvider = get(),
+            analyticsUseCase = get(),
+        )
     }
     // 인자: 시트를 여는 값(CrewGatherInput). 보드 · 크루 메인이 연다.
-    viewModel { params -> CrewGatherViewModel(input = params.get(), crewUseCase = get()) }
+    viewModel { params -> CrewGatherViewModel(input = params.get(), crewUseCase = get(), analyticsUseCase = get()) }
 }

@@ -58,6 +58,8 @@ import io.festicore.feature.festival.crew.MenuRowSpacing
 import io.festicore.feature.festival.crew.MenuTitleSpacing
 import io.festicore.feature.festival.crew.withEulReul
 import io.festicore.feature.festival.flag.FlagPresentation
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
@@ -126,6 +128,7 @@ fun FlagDetailScreen(
     onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
     onBlockedListRequested: () -> Unit = {},
 ) {
+    TrackScreen(AnalyticsScreen.FlagDetail)
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->
@@ -626,6 +629,7 @@ private fun ReportSheet(
     onDismiss: () -> Unit,
 ) {
     FCSheet(isPresented = sheet != null, onDismissRequest = onDismiss) {
+        TrackScreen(AnalyticsScreen.FlagReport)
         FCReportSheet(
             selection = sheet?.selectedReason?.let(ReportReasons::indexOf),
             options = ReportReasons.map(::reportTitle),

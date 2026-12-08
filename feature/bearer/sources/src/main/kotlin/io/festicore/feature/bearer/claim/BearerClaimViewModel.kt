@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -21,6 +26,7 @@ class BearerClaimViewModel(
     festivalId: String,
     private val bearerUseCase: BearerUseCase,
     private val clock: Clock = Clock.systemUTC(),
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<BearerClaimState, BearerClaimState, BearerClaimSideEffect> {
     override val container =
@@ -37,6 +43,7 @@ class BearerClaimViewModel(
     }
 
     fun onSubmitTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.BearerClaim)
         val next = state.copy(now = clock.instant())
         if (!next.canSubmit) {
             reduce { next }
@@ -47,6 +54,7 @@ class BearerClaimViewModel(
     }
 
     fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerClaim)
         cancelRunning()
         reduce { state.copy(isSubmitting = false) }
         postSideEffect(BearerClaimSideEffect.CloseRequested)

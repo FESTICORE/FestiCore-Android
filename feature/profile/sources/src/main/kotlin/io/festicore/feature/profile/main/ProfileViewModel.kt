@@ -7,9 +7,12 @@ import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.domain.festival.packdetail.FestivalPackDetailUseCase
 import io.festicore.domain.festival.receivedpack.FestivalReceivedPackUseCase
 import io.festicore.feature.profile.AccountState
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import kotlin.coroutines.cancellation.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -63,23 +66,35 @@ class ProfileViewModel(
     }
 
     fun onPacksRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.Profile)
         if (state.packLoad != ProfilePackLoad.Failed) return@intent
         reduce { state.copy(packLoad = ProfilePackLoad.Loading) }
         fetchPacks()
     }
 
-    fun onLoginTapped() = intent { postSideEffect(ProfileSideEffect.LoginRequested) }
+    fun onLoginTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.SignIn, AnalyticsScreen.Profile)
+        postSideEffect(ProfileSideEffect.LoginRequested)
+    }
 
-    fun onGoogleLoginTapped() = intent { postSideEffect(ProfileSideEffect.GoogleLoginRequested) }
+    fun onGoogleLoginTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.LoginGoogle, AnalyticsScreen.LoginSheet)
+        postSideEffect(ProfileSideEffect.GoogleLoginRequested)
+    }
 
     fun onPackTapped(id: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenPack, AnalyticsScreen.Profile)
         val pack = state.packs.firstOrNull { it.id == id } ?: return@intent
         postSideEffect(ProfileSideEffect.PackDetailRequested(festivalId = pack.id, title = pack.name))
     }
 
-    fun onBearerEntryTapped() = intent { postSideEffect(ProfileSideEffect.BearerEntryRequested) }
+    fun onBearerEntryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.Profile)
+        postSideEffect(ProfileSideEffect.BearerEntryRequested)
+    }
 
     fun onBearerModeToggled(enabled: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.Profile)
         if (!state.account.hasSession || state.account.profile?.bearerMode == null || state.account.isLoading ||
             !state.bearerFlagsLoaded || state.bearerFlagsLoading || state.bearerFlagsLoadFailed || enabled == state.isBearerMode
         ) {
@@ -95,31 +110,49 @@ class ProfileViewModel(
     }
 
     fun onBearerModeOffConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.Profile)
         if (!state.confirmingBearerModeOff || !state.account.hasSession || !state.isBearerMode) return@intent
         reduce { state.copy(confirmingBearerModeOff = false) }
         postSideEffect(ProfileSideEffect.BearerModeRequested(enabled = false))
     }
 
-    fun onBearerModeOffDismissed() = intent { reduce { state.copy(confirmingBearerModeOff = false) } }
+    fun onBearerModeOffDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.Profile)
+        reduce { state.copy(confirmingBearerModeOff = false) }
+    }
 
     /** 기수 흐름을 닫으면 새로 등록 · 인증한 깃발을 다시 읽는다(iOS `bearerEntryClosed`). */
-    fun onBearerEntryClosed() = intent { fetchBearerFlags() }
+    fun onBearerEntryClosed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.Profile)
+        fetchBearerFlags()
+    }
 
-    fun onBearerFlagsRetryTapped() = intent { fetchBearerFlags() }
+    fun onBearerFlagsRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.Profile)
+        fetchBearerFlags()
+    }
 
     fun onBearerFlagTapped(flagId: String, opensBoard: Boolean) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenFlag, AnalyticsScreen.Profile)
         val flag = state.bearerFlags.firstOrNull { it.id == flagId } ?: return@intent
         postSideEffect(ProfileSideEffect.BearerFlagRequested(flag, opensBoard))
     }
 
     /** 라이브 보드 "가는 길" 경계. 받은 팩 목록과 상관없이 그 축제의 팩 상세를 연다. */
     fun onOpenPackDirections(festivalId: String, title: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.FestivalDirections, AnalyticsScreen.Profile)
         postSideEffect(ProfileSideEffect.PackDetailRequested(festivalId = festivalId, title = title))
     }
 
-    fun onSettingsTapped() = intent { postSideEffect(ProfileSideEffect.SettingsRequested) }
+    fun onSettingsTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.ProfileSettings, AnalyticsScreen.Profile)
+        postSideEffect(ProfileSideEffect.SettingsRequested)
+    }
 
-    fun onBrowseFestivalsTapped() = intent { postSideEffect(ProfileSideEffect.FestivalListRequested) }
+    fun onBrowseFestivalsTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenFestivalList, AnalyticsScreen.Profile)
+        postSideEffect(ProfileSideEffect.FestivalListRequested)
+    }
 
     // scope: 팩 상세 결과(iOS `PackDetailDelegate`). 상세를 닫는 것은 Coordinator다.
 

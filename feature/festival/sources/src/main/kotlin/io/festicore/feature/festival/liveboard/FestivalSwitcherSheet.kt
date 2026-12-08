@@ -30,6 +30,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.festicore.feature.festival.festivallist.FestivalPoster
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.modal.FCSheet
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
@@ -57,6 +59,7 @@ internal fun FestivalSwitcherSheet(
     onFestivalChosen: (String) -> Unit,
     onSeeAllFestivals: () -> Unit,
 ) {
+    TrackScreen(AnalyticsScreen.FestivalSwitcher)
     FCSheet(item = items, onDismissRequest = onDismissRequest) { festivals ->
         Column(
             modifier =

@@ -4,6 +4,11 @@ import androidx.lifecycle.ViewModel
 import io.festicore.domain.usernotification.entity.UserNotificationBadgeUseCase
 import io.festicore.domain.usernotification.entity.UserNotificationPage
 import io.festicore.domain.usernotification.usernotification.UserNotificationUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.action
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -19,6 +24,7 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 class NotificationInboxViewModel(
     private val notificationUseCase: UserNotificationUseCase,
     private val badgeUseCase: UserNotificationBadgeUseCase,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<NotificationInboxState, NotificationInboxState, NotificationInboxSideEffect> {
     override val container = orbitContainer<NotificationInboxState, NotificationInboxSideEffect>(NotificationInboxState())
@@ -35,24 +41,31 @@ class NotificationInboxViewModel(
     }
 
     fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.NotificationInbox)
         if (state.load != NotificationInboxLoad.Failed) return@intent
         reduce { state.copy(load = NotificationInboxLoad.Loading) }
         fetchPage(before = null)
     }
 
     fun onEditTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenEditor, AnalyticsScreen.NotificationInbox)
         if (state.load != NotificationInboxLoad.Loaded || state.items.isEmpty() || state.isLoadingMore) return@intent
         reduce { state.copy(isEditing = true) }
     }
 
-    fun onCancelSelectionTapped() = intent { reduce { state.copy(isEditing = false, selectedIds = emptySet()) } }
+    fun onCancelSelectionTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.NotificationInbox)
+        reduce { state.copy(isEditing = false, selectedIds = emptySet()) }
+    }
 
     fun onSelectAllTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.SelectAll, AnalyticsScreen.NotificationInbox)
         if (state.load != NotificationInboxLoad.Loaded || !state.isEditing || state.items.isEmpty()) return@intent
         reduce { state.copy(selectedIds = if (state.allLoadedSelected) emptySet() else state.items.map { it.id }.toSet()) }
     }
 
     fun onDeleteTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.NotificationInbox)
         val current = state
         if (current.load != NotificationInboxLoad.Loaded || !current.isEditing || current.items.isEmpty()) return@intent
         if (current.selectedIds.isEmpty() || current.isDeleting) return@intent
@@ -68,6 +81,7 @@ class NotificationInboxViewModel(
      * 다른 경로는 "아직 열 수 없는 알림이에요" 팝업.
      */
     fun onRowTapped(id: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.NotificationRowOpen, AnalyticsScreen.NotificationInbox)
         if (state.load != NotificationInboxLoad.Loaded) return@intent
         val item = state.items.firstOrNull { it.id == id } ?: return@intent
         if (state.isEditing) {
@@ -89,6 +103,7 @@ class NotificationInboxViewModel(
     }
 
     fun onLoadMoreTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.ShowMore, AnalyticsScreen.NotificationInbox)
         if (state.load != NotificationInboxLoad.Loaded || state.isEditing || state.isLoadingMore) return@intent
         val cursor = state.nextCursor ?: return@intent
         reduce { state.copy(isLoadingMore = true) }
@@ -98,7 +113,10 @@ class NotificationInboxViewModel(
     /** 보드에 그 축제가 없어 열 수 없다(iOS `destinationUnavailable`). */
     fun onDestinationUnavailable() = intent { reduce { state.copy(dialog = NotificationInboxDialog.DestinationUnavailable) } }
 
-    fun onDialogDismissed() = intent { reduce { state.copy(dialog = null) } }
+    fun onDialogDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.NotificationInbox)
+        reduce { state.copy(dialog = null) }
+    }
 
     // MARK: - Async
 

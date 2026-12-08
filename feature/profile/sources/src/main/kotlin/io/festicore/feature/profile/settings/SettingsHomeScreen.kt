@@ -21,6 +21,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.core.net.toUri
 import io.festicore.feature.profile.AccountState
 import io.festicore.feature.web.WebPage
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.ad.LocalFestiCoreAdPrivacyAction
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.list.FCListRow
@@ -54,6 +56,7 @@ fun SettingsHomeScreen(
     onBlockedListRequested: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    TrackScreen(AnalyticsScreen.SettingsHome)
     val state by viewModel.collectAsState()
     val context = LocalContext.current
     viewModel.collectSideEffect { sideEffect ->

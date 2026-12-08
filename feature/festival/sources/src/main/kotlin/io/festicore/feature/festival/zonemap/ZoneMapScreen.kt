@@ -35,6 +35,8 @@ import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.domain.festival.entity.FestivalZoneMap
 import io.festicore.feature.festival.liveboard.ForegroundEffect
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -70,6 +72,7 @@ fun ZoneMapScreen(
     modifier: Modifier = Modifier,
     clock: Clock = Clock.systemUTC(),
 ) {
+    TrackScreen(AnalyticsScreen.ZoneMap)
     val state by viewModel.collectAsState()
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnFlagDirectoryRequested by rememberUpdatedState(onFlagDirectoryRequested)

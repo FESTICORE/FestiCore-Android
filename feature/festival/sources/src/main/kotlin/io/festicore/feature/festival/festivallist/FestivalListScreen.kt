@@ -59,6 +59,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import io.festicore.domain.festival.entity.FestivalOverview
 import io.festicore.feature.festival.accessibility.FestivalAccessibilityId
+import io.festicore.service.analytics.event.AnalyticsScreen
+import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
 import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
@@ -219,6 +221,7 @@ fun FestivalListContent(
             label = "festivalListSearch",
         ) { isSearching ->
             if (isSearching) {
+                TrackScreen(AnalyticsScreen.FestivalSearch)
                 SearchMode(
                     state = state,
                     now = now,

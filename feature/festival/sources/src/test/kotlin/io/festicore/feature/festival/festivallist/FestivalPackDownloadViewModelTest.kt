@@ -169,7 +169,12 @@ class FestivalPackDownloadViewModelTest {
             expectState { copy(packDownloads = emptyMap(), cachedPacks = mapOf("festival" to pack(2))) }
         }
         assertEquals(listOf("festival"), packs.downloaded)
-        assertEquals(listOf(AnalyticsEvent.PackSync(PackSyncData("festival", AnalyticsPackSyncResult.Updated))), analytics.events)
+        assertEquals(
+            listOf(AnalyticsEvent.PackSync(PackSyncData("festival", AnalyticsPackSyncResult.Updated))),
+            analytics.events.filterNot {
+                it is AnalyticsEvent.UiAction
+            },
+        )
     }
 
     @Test
@@ -288,7 +293,12 @@ class FestivalPackDownloadViewModelTest {
             expectState { copy(packDownloads = mapOf("festival" to null)) }
             expectState { copy(packDownloads = emptyMap(), toast = FestivalListToast.PackDownloadFailed, toastRevision = 1) }
         }
-        assertEquals(listOf(AnalyticsEvent.PackSync(PackSyncData("festival", AnalyticsPackSyncResult.Failed))), analytics.events)
+        assertEquals(
+            listOf(AnalyticsEvent.PackSync(PackSyncData("festival", AnalyticsPackSyncResult.Failed))),
+            analytics.events.filterNot {
+                it is AnalyticsEvent.UiAction
+            },
+        )
     }
 
     @Test
