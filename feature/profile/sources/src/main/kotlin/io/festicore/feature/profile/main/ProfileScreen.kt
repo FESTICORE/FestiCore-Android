@@ -227,14 +227,17 @@ private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> U
             label = "기수 모드",
             isOn = state.isBearerMode,
             enabled = !state.account.isLoading && state.bearerFlagsLoaded && !state.bearerFlagsLoading && !state.bearerFlagsLoadFailed,
-            modifier = Modifier.background(FestiCoreSemanticColor.backgroundElevated.color, RoundedCornerShape(FestiCoreRadius.r16)),
+            modifier =
+                Modifier
+                    .clip(RoundedCornerShape(FestiCoreRadius.r16))
+                    .background(FestiCoreSemanticColor.backgroundElevated.color, RoundedCornerShape(FestiCoreRadius.r16)),
             onIsOnChange = onModeToggled,
         )
         Text(
             text = state.account.bearerModeMessage ?: if (state.isBearerMode) {
                 "지금 기수예요. 끄면 내 깃발이 목록·지도에서 숨겨지고, 프로필과 팔로워는 그대로 남아요."
             } else {
-                "지금 관객이에요. 기수 모드를 켜면 내 깃발을 보여줄 수 있어요."
+                "지금 관객이에요. 켜면 내 깃발 프로필을 만들고 기수로 시작해요."
             },
             style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
             color = if (state.account.bearerModeMessage == null) {
