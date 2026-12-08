@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +79,7 @@ internal fun WebContent(
             Modifier
                 .fillMaxSize()
                 .background(FestiCoreSemanticColor.backgroundNormal.color)
+                .statusBarsPadding()
                 .navigationBarsPadding(),
     ) {
         FCTopBar(style = FCTopBarStyle.Back, title = state.page.title, onBack = onCloseTapped)
