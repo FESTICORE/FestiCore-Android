@@ -27,12 +27,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.blockingIntent
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 /**
- * S00 페스티벌 목록. iOS `FestivalFeature`의 목록 부분만 옮긴다(라이브 보드 · 북마크는 이후 단계).
+ * S00 페스티벌 목록. iOS `FestivalFeature`의 목록 부분을 옮긴다(라이브 보드는 이후 단계).
  * 함수 이름은 iOS `Action.View`와 같고, 순서는 view → async → inner를 따른다.
  * 카탈로그 요청(첫 쪽 · 다음 쪽 · 전체)은 한 번에 하나만 돈다. 새 요청은 진행 중인 것을 취소한다(iOS `CancelID.catalog` + `cancelInFlight`).
  * 팩 받기는 축제마다 하나만 돈다(iOS `PackDownloadID`). 받은 팩은 팩 저장소의 공유 상태를 따라 목록에 합친다(설계 D1).
@@ -61,6 +63,7 @@ class FestivalListViewModel(
 
     private val catalogJob = AtomicReference<Job?>(null)
     private val packDownloadJobs = ConcurrentHashMap<String, Job>()
+    private val bookmarkMutex = Mutex()
 
     // MARK: - View
 
@@ -108,6 +111,41 @@ class FestivalListViewModel(
         analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.FestivalList)
         if (state.festivals.none { it.id == festivalId }) return@intent
         postSideEffect(FestivalListSideEffect.FestivalSelected(festivalId))
+    }
+
+    /**
+     * 카드 북마크(iOS `toggleBookedFestival` → 세션 `requestBookmark` → `bookmarkSaved`).
+     * 로그인 계정이면 바로 저장하고 토스트를 띄운다. 비로그인이면 로그인을 요청한다.
+     * 로그인 뒤 대기 북마크 이어 적용과 가입 자격 확인은 후속 이슈에서 옮긴다.
+     */
+    fun onToggleBookedFestival(festivalId: String) = intent {
+        if (state.festivals.none { it.id == festivalId }) return@intent
+        val userId = state.userId
+        if (userId.isNullOrEmpty()) {
+            postSideEffect(FestivalListSideEffect.LoginRequested)
+            return@intent
+        }
+        // 연타 · 여러 카드 조작이 서로의 결과를 덮지 않도록 계산부터 반영까지 하나씩 처리한다.
+        bookmarkMutex.withLock {
+            val booked = festivalId !in state.bookedFestivalIds
+            val ids =
+                try {
+                    libraryUseCase.setBooked(festivalId, booked, userId)
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    // 저장에 실패하면 화면 상태를 그대로 둔다.
+                    return@withLock
+                }
+            if (state.userId != userId) return@withLock
+            reduce {
+                state.copy(
+                    bookedFestivalIds = ids,
+                    toast = if (booked) FestivalListToast.Bookmarked else FestivalListToast.Unbookmarked,
+                    toastRevision = state.toastRevision + 1,
+                )
+            }
+        }
     }
 
     fun onTicketLinkTapped(festivalId: String) = intent {
@@ -362,13 +400,16 @@ class FestivalListViewModel(
                     isSearching = false,
                     query = "",
                     recentSearches = emptyList(),
+                    bookedFestivalIds = emptySet(),
                     packDownloads = emptyMap(),
                     accountGeneration = state.accountGeneration + 1,
                 )
             }
         }
         val searches = libraryUseCase.recentSearches(userId)
-        if (state.userId == userId) reduce { state.copy(recentSearches = searches) }
+        // iOS `reloadBookmarks(userID)`: 비로그인이면 빈 집합이다.
+        val booked = userId?.let { libraryUseCase.bookedFestivalIds(it) }.orEmpty()
+        if (state.userId == userId) reduce { state.copy(recentSearches = searches, bookedFestivalIds = booked) }
     }
 
     private fun refreshed(

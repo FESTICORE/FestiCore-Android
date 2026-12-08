@@ -180,6 +180,9 @@ class FestivalCoordinator(
         clearPrep()
     }
 
+    /** 목록 북마크에 로그인이 필요하다(iOS `bookmarkRequested` → 세션 로그인 시트). 문맥이 없으면 상위가 탭 기본 문맥을 쓴다. */
+    fun onBookmarkLoginRequested() = intent { postSideEffect(FestivalCoordinatorSideEffect.LoginRequested(null)) }
+
     fun onPrepLoginRequested() = intent { postSideEffect(FestivalCoordinatorSideEffect.LoginRequested(FestivalLoginContext.Follow)) }
     fun onPrepTermsRequested() = intent { postSideEffect(FestivalCoordinatorSideEffect.TermsAcceptanceRequested) }
 

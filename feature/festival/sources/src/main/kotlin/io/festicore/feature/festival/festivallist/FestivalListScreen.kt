@@ -107,6 +107,7 @@ fun FestivalListScreen(
     clock: Clock = Clock.systemDefaultZone(),
     prepToken: () -> Long = { 0L },
     onPrepRequested: (String, Long) -> Unit = { _, _ -> },
+    onLoginRequested: () -> Unit = {},
 ) {
     val state by viewModel.collectAsState()
     val context = LocalContext.current
@@ -116,6 +117,7 @@ fun FestivalListScreen(
             is FestivalListSideEffect.PrepRequested -> onPrepRequested(sideEffect.festivalId, sideEffect.token)
             is FestivalListSideEffect.OpenTicket -> openExternalUrl(context, sideEffect.url)
             is FestivalListSideEffect.FestivalSelected -> onFestivalSelected(sideEffect.festivalId)
+            FestivalListSideEffect.LoginRequested -> onLoginRequested()
         }
     }
 
@@ -134,6 +136,7 @@ fun FestivalListScreen(
         onLoadMoreFestivals = viewModel::onLoadMoreFestivals,
         onSelectFestival = viewModel::onSelectFestival,
         onTicketLinkTapped = viewModel::onTicketLinkTapped,
+        onToggleBookedFestival = viewModel::onToggleBookedFestival,
         onDownloadPack = { viewModel.onDownloadPack(it, prepToken()) },
         onRecentSearchSubmitted = viewModel::onRecentSearchSubmitted,
         onRecentSearchRemoved = viewModel::onRecentSearchRemoved,
@@ -190,17 +193,29 @@ fun FestivalListContent(
     onLoadMoreFestivals: () -> Unit = {},
     onSelectFestival: (String) -> Unit = {},
     onTicketLinkTapped: (String) -> Unit = {},
+    onToggleBookedFestival: (String) -> Unit = {},
     onDownloadPack: (String) -> Unit = {},
     onRecentSearchSubmitted: (String) -> Unit = {},
     onRecentSearchRemoved: (String) -> Unit = {},
     onRecentSearchesCleared: () -> Unit = {},
     onToastExpired: () -> Unit = {},
 ) {
+    val bookedIconColor = FestiCoreSemanticColor.staticLime.color
     val toastItem =
-        remember(state.toast, state.toastRevision) {
+        remember(state.toast, state.toastRevision, bookedIconColor) {
             when (state.toast) {
+                FestivalListToast.Bookmarked -> FCToastItem(
+                    R.drawable.ic_bookmark_16,
+                    "내가 예매한 페스티벌에 담았어요",
+                    bookedIconColor,
+                )
+
+                FestivalListToast.Unbookmarked -> FCToastItem(R.drawable.ic_bookmark_16, "내가 예매한 페스티벌에서 제외했어요")
+
                 FestivalListToast.TicketLinkMissing -> FCToastItem(R.drawable.ic_circle_info_16, "예매처 정보가 없습니다")
+
                 FestivalListToast.PackDownloadFailed -> FCToastItem(R.drawable.ic_circle_info_16, "팩을 받지 못했어요. 다시 시도해 주세요")
+
                 null -> null
             }
         }
@@ -243,6 +258,7 @@ fun FestivalListContent(
                     onLoadMoreFestivals = onLoadMoreFestivals,
                     onSelectFestival = onSelectFestival,
                     onTicketLinkTapped = onTicketLinkTapped,
+                    onToggleBookedFestival = onToggleBookedFestival,
                     onDownloadPack = onDownloadPack,
                 )
             }
@@ -261,6 +277,7 @@ private fun ListMode(
     onLoadMoreFestivals: () -> Unit,
     onSelectFestival: (String) -> Unit,
     onTicketLinkTapped: (String) -> Unit,
+    onToggleBookedFestival: (String) -> Unit,
     onDownloadPack: (String) -> Unit,
 ) {
     val visibleFestivals =
@@ -313,6 +330,7 @@ private fun ListMode(
                                     isBooked = festival.id in state.bookedFestivalIds,
                                     download = FestivalListPresentation.packDownloadDisplay(state.packDownloads, festival.id),
                                     onSelect = { onSelectFestival(festival.id) },
+                                    onBookmark = { onToggleBookedFestival(festival.id) },
                                     onTicketLink = { onTicketLinkTapped(festival.id) },
                                     onDownloadPack = { onDownloadPack(festival.id) },
                                 )
@@ -377,6 +395,7 @@ private fun FestivalCard(
     isBooked: Boolean,
     download: FestivalListPresentation.PackDownloadDisplay?,
     onSelect: () -> Unit,
+    onBookmark: () -> Unit,
     onTicketLink: () -> Unit,
     onDownloadPack: () -> Unit,
 ) {
@@ -392,8 +411,7 @@ private fun FestivalCard(
                 .testTag(FestivalAccessibilityId.card(festival.id)),
         pack = pack(festival, download, onDownloadPack),
         isBooked = isBooked,
-        // 북마크는 로그인 · 대기 예약 흐름과 함께 옮긴다(설계 D3). 그 전에는 버튼을 숨긴다.
-        onBookmark = null,
+        onBookmark = onBookmark,
         onTicketLink = onTicketLink,
         media = { FestivalPoster(url = festival.thumbnailUrl, imageRevision = imageRevision) },
     )
