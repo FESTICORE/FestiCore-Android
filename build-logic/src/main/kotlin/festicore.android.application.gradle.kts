@@ -92,8 +92,22 @@ android {
         }
     }
 
+    // Play 업로드 키(FESTICORE_UPLOAD_*). 값이 모두 있을 때만 release를 서명한다. 없으면 서명 안 된 AAB가 나온다.
+    val uploadStoreFile = secretValue("FESTICORE_UPLOAD_STORE_FILE").trim()
+    val uploadSigning = listOf("FESTICORE_UPLOAD_STORE_PASSWORD", "FESTICORE_UPLOAD_KEY_ALIAS", "FESTICORE_UPLOAD_KEY_PASSWORD")
+        .all { secretValue(it).isNotEmpty() } && uploadStoreFile.isNotEmpty() && file(uploadStoreFile).isFile
+    if (uploadSigning) {
+        signingConfigs.create("upload") {
+            storeFile = file(uploadStoreFile)
+            storePassword = secretValue("FESTICORE_UPLOAD_STORE_PASSWORD")
+            keyAlias = secretValue("FESTICORE_UPLOAD_KEY_ALIAS")
+            keyPassword = secretValue("FESTICORE_UPLOAD_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            if (uploadSigning) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
