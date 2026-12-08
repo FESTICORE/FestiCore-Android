@@ -13,6 +13,9 @@ dependencies {
     implementation(project(":service:apiendpoint"))
     implementation(project(":core:network:interface"))
     implementation(libs.lib("kotlinx-coroutines-core"))
+    implementation(libs.lib("androidx-core"))
+    implementation(platform(libs.lib("firebase-bom")))
+    implementation(libs.lib("firebase-messaging"))
 
     implementation(platform(libs.lib("koin-bom")))
     implementation(libs.lib("koin-core"))

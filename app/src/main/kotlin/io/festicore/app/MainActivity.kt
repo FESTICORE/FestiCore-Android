@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         activityProvider.attach(this)
         // 회전 등으로 다시 만들 때는 이미 받은 인텐트라 다시 넣지 않는다.
-        if (savedInstanceState == null) deeplinkBridge.handleIntent(intent)
+        if (savedInstanceState == null) handleLaunchIntent(intent)
         enableEdgeToEdge()
         setContent {
             // 저장된 화면 모드를 읽기 전에는 그리지 않는다. 그동안 시스템 스플래시가 남아 다른 모드가 잠깐 보이지 않는다.
@@ -59,7 +59,19 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        deeplinkBridge.handleIntent(intent)
+        handleLaunchIntent(intent)
+    }
+
+    /** `festicore://` 링크, 아니면 알림을 눌러 온 푸시 data(`deeplink` · `route` · `flagId` · `festivalId`)를 연다. */
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (deeplinkBridge.handleIntent(intent)) return
+        val extras = intent?.extras ?: return
+        val payload = PUSH_KEYS.mapNotNull { key -> extras.getString(key)?.let { key to it } }.toMap()
+        if (payload.isNotEmpty()) deeplinkBridge.handlePushPayload(payload)
+    }
+
+    private companion object {
+        val PUSH_KEYS = listOf("deeplink", "route", "flagId", "festivalId")
     }
 
     override fun onDestroy() {

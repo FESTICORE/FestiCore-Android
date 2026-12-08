@@ -22,6 +22,12 @@ class DeviceNotificationSettingsServiceImpl(
 ) : DeviceNotificationSettingsService {
     private val mutex = Mutex()
     private var registered: Credential? = null
+
+    /** 마지막으로 받은 FCM 토큰. 등록할 때마다 함께 보낸다. */
+    private var pushToken: String? = null
+
+    /** 서버가 받아 준(등록 성공) FCM 토큰. 실패하면 바뀌지 않아 같은 토큰으로 다시 시도한다. */
+    private var registeredPushToken: String? = null
     private var terminal: Exception? = null
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -30,6 +36,17 @@ class DeviceNotificationSettingsServiceImpl(
         require(changes.keys.all { key -> key in keys })
         val response = request.saveSettings(it.deviceId, it.token, changes)
         if (validSettings(response)) response else request.settings(it.deviceId, it.token)
+    }
+
+    /** FCM 토큰이 바뀌면 같은 기기로 다시 등록한다(iOS 토큰 변경 시 같은 PUT). 같은 토큰이면 보내지 않는다. */
+    suspend fun updatePushToken(token: String) = mutex.withLock {
+        if (token.isBlank() || (token == registeredPushToken && registered != null)) return@withLock
+        terminal?.let { throw it }
+        pushToken = token
+        val id = installation.installationDeviceId()
+        if (registered?.deviceId != id) registered = null
+        register(id, registered ?: savedCredential(id))
+        Unit
     }
 
     private suspend fun perform(action: suspend (Credential) -> JsonObject): Map<String, Boolean> = mutex.withLock {
@@ -74,7 +91,7 @@ class DeviceNotificationSettingsServiceImpl(
     private suspend fun register(id: String, old: Credential?): Credential =
         kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) {
             val response = try {
-                kotlinx.coroutines.withTimeout(60_000) { request.register(id, old?.token, metadata()) }
+                kotlinx.coroutines.withTimeout(60_000) { request.register(id, old?.token, metadata(), pushToken) }
             } catch (error: NetworkError.Http) {
                 throw mapped(error, registration = true)
             }
@@ -86,6 +103,7 @@ class DeviceNotificationSettingsServiceImpl(
             val value = Credential(id, token)
             storage.write(KEY, json.encodeToString(value))
             registered = value
+            registeredPushToken = pushToken
             value
         }
 

@@ -15,7 +15,12 @@ import io.festicore.service.analytics.configuration.FestiCoreAnalyticsConfigurat
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.config.FirebaseConfiguration
 import io.festicore.service.config.FirebaseValues
+import io.festicore.service.device.DevicePushService
 import io.festicore.ui.sharedui.remoteimage.installFestiCoreImageLoader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -66,5 +71,9 @@ class FestiCoreApplication :
         // iOS는 분석 설정 직후 부른다. Android는 AnalyticsUseCase가 Koin에 있어 Koin 시작 뒤에 부른다. 토큰이 없으면 아무것도 하지 않는다.
         get<AnalyticsUseCase>().registerBaseProperties()
         festivalWidgetUpdater.start()
+        // iOS AppDelegate+Push: 시작할 때 푸시 토큰으로 기기를 등록한다. Firebase가 꺼져 있거나 실패해도 앱 시작은 막지 않는다.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            runCatching { get<DevicePushService>().registerCurrentToken() }
+        }
     }
 }
