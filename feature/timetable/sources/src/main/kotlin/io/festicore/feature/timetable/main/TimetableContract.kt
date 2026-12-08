@@ -119,9 +119,6 @@ sealed interface TimetableSideEffect {
 
     data object ShowChanges : TimetableSideEffect
 
-    /** 공개 전 "알림 받기"(iOS `requestNotification`). 알림 설정 PR에서 처리한다. */
-    data object RequestNotification : TimetableSideEffect
-
     /** "내 일정 N개"(iOS `schedulePickTapped`). Coordinator가 이 경로를 쌓는다. */
     data class SchedulePick(val route: TimetableRoute.SchedulePick) : TimetableSideEffect
 

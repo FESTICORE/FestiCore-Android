@@ -6,6 +6,8 @@ import io.festicore.domain.festival.entity.FestivalBoardSelection
 import io.festicore.domain.festival.entity.FestivalSchedule
 import io.festicore.domain.festival.entity.FestivalScheduleError
 import io.festicore.domain.festival.entity.FestivalScheduleSaved
+import io.festicore.domain.festival.notificationsettings.FestivalNotificationSettingsUseCase
+import io.festicore.domain.festival.notificationsettings.NotificationSetting
 import io.festicore.domain.festival.schedule.FestivalScheduleUseCase
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
 import io.festicore.domain.timetable.FestivalPackTimetableMapper
@@ -58,6 +60,9 @@ class TimetableViewModel(
     private val analyticsUseCase: AnalyticsUseCase,
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    private val notificationSettingsUseCase: FestivalNotificationSettingsUseCase,
+    /** 기기에서 이 앱의 알림이 켜져 있는지(iOS `notificationSettingsUseCase.permission()`). */
+    private val notificationsAllowed: () -> Boolean,
 ) : ViewModel(),
     OrbitContainerHost<TimetableState, TimetableState, TimetableSideEffect> {
     override val container: OrbitContainer<TimetableState, TimetableState, TimetableSideEffect> =
@@ -150,9 +155,27 @@ class TimetableViewModel(
         postSideEffect(TimetableSideEffect.Search)
     }
 
+    /**
+     * 공개 전 "알림 받기"(iOS `notifyTapped` → `enablePackNotifications`). 팩 업데이트 알림이 꺼져 있으면 켜고,
+     * 기기 알림 허용 여부로 결과 문구를 고른다. 저장 중에는 다시 누르지 않는다.
+     */
     fun onNotifyClicked() = intent {
         analyticsUseCase.action(AnalyticsButton.TimetableNotify, AnalyticsScreen.Timetable)
-        postSideEffect(TimetableSideEffect.RequestNotification)
+        if (state.notificationStatus == TimetableNotificationStatus.Saving) return@intent
+        reduce { state.copy(notificationStatus = TimetableNotificationStatus.Saving) }
+        val status =
+            try {
+                val settings = notificationSettingsUseCase.load()
+                if (settings[NotificationSetting.PackUpdates] != true) {
+                    notificationSettingsUseCase.save(mapOf(NotificationSetting.PackUpdates to true))
+                }
+                if (notificationsAllowed()) TimetableNotificationStatus.Enabled else TimetableNotificationStatus.PermissionRequired
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                TimetableNotificationStatus.Failed
+            }
+        reduce { state.copy(notificationStatus = status) }
     }
 
     /** "내 일정 N개"(iOS `schedulePickTapped`). 이미 열려 있거나 서버와 맞춰져 있지 않으면 열지 않는다. */

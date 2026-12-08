@@ -35,8 +35,18 @@ class TimetableScheduleSyncTest {
     private val mapper = FakeMapper()
     private var schedule = FakeScheduleUseCase()
 
-    private fun viewModel() =
-        TimetableViewModel(boardSelection, schedule, user, mapper, FakeOverlapCalculator(), analytics, clock, sleeper::sleep)
+    private fun viewModel() = TimetableViewModel(
+        boardSelectionUseCase = boardSelection,
+        scheduleUseCase = schedule,
+        currentUserProvider = user,
+        mapper = mapper,
+        overlapCalculator = FakeOverlapCalculator(),
+        analyticsUseCase = analytics,
+        clock = clock,
+        sleep = sleeper::sleep,
+        notificationSettingsUseCase = FakeNotificationSettingsUseCase(),
+        notificationsAllowed = { true },
+    )
 
     private fun readyState(mine: Set<String> = emptySet()): TimetableState =
         sample().copy(festivalId = "fst", mySetIds = mine, scheduleSync = TimetableScheduleSync.Ready).derived()

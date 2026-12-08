@@ -39,6 +39,8 @@ class TimetableSchedulePickTest {
         RecordingAnalyticsUseCase(),
         clock,
         TestSleeper()::sleep,
+        FakeNotificationSettingsUseCase(),
+        { true },
     )
 
     private fun pickViewModel(route: TimetableRoute.SchedulePick) =
