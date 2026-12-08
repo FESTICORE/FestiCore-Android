@@ -551,18 +551,24 @@ private fun MemberRow(member: CrewPresentation.Member, onMore: (() -> Unit)?) {
                 horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = member.nickname,
-                    style = FestiCoreTextStyle.baseCalloutBold.textStyle,
-                    color = primary.color,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (member.isMe) FCTag("나")
-                if (member.isLeader) FCTag("크루장")
+                // 이름 · 태그가 남는 폭을 모두 차지해 메뉴는 행 오른쪽 끝에 놓인다(iOS 이름 줄 Spacer).
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = member.nickname,
+                        style = FestiCoreTextStyle.baseCalloutBold.textStyle,
+                        color = primary.color,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (member.isMe) FCTag("나")
+                    if (member.isLeader) FCTag("크루장")
+                }
                 if (onMore != null) {
-                    Spacer(Modifier.weight(1f))
                     Image(
                         painter = painterResource(R.drawable.ic_ellipsis_24),
                         contentDescription = "${member.nickname} 메뉴",
