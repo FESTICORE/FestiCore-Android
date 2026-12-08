@@ -1,5 +1,10 @@
 package io.festicore.app.navigation.maintab
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +13,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,8 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.core.content.ContextCompat
 import io.festicore.ui.designkit.component.navigation.FCTabBar
 import io.festicore.ui.designkit.component.navigation.FCTabBarTab
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
@@ -48,6 +56,7 @@ fun MainTabScreen(
     modifier: Modifier = Modifier,
     isLoginSheetPresented: Boolean = false,
 ) {
+    NotificationPermissionRequest()
     var hidesLiveTabBar by rememberSaveable { mutableStateOf(true) }
     var hidesMyTabBar by rememberSaveable { mutableStateOf(false) }
     var hidesTimetableTabBar by rememberSaveable { mutableStateOf(false) }
@@ -92,6 +101,25 @@ fun MainTabScreen(
                 onSelectionChange = {},
                 modifier = tabBarModifier.alpha(0f).clearAndSetSemantics {},
             )
+        }
+    }
+}
+
+/**
+ * 홈에 들어오면 알림 권한을 한 번 묻는다(iOS 홈에서 `requestNotificationPermission`). Android 13 미만은 권한이 없다.
+ * 이미 허용했거나 이번 실행에서 이미 물었으면 다시 묻지 않는다.
+ */
+@Composable
+private fun NotificationPermissionRequest() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val context = LocalContext.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        if (asked) return@LaunchedEffect
+        asked = true
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

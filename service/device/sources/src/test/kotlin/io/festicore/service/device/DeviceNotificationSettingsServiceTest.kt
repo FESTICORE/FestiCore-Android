@@ -7,6 +7,7 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -59,6 +60,67 @@ class DeviceNotificationSettingsServiceTest {
             val registrations = requests.filter { it.url.encodedPath.endsWith("/devices") }
             assertEquals(2, registrations.size)
             assertEquals("Bearer refreshed-token", registrations.last().headers[HttpHeaders.Authorization])
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test fun pushTokenIsRegisteredOnceAndSentWithLaterRegistrations() = runTest {
+        val bodies = mutableListOf<String>()
+        val client = createFestiCoreHttpClient(
+            "https://festicore.test/",
+            engine = MockEngine {
+                requests += it
+                if (it.url.encodedPath.endsWith("/devices")) bodies += (it.body as TextContent).text
+                respond(
+                    """{"code":"SUCCESS","message":"OK","data":{"deviceId":"device-id","deviceAccessToken":"device-token"}}""",
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            },
+        )
+        try {
+            val service = DeviceNotificationSettingsServiceImpl(DeviceRequest(client), installation, storage) { JsonObject(emptyMap()) }
+            service.updatePushToken("fcm-1")
+            service.updatePushToken("fcm-1")
+            service.updatePushToken("fcm-2")
+            assertEquals(2, bodies.size)
+            assertTrue(bodies[0].contains(""""fcmToken":"fcm-1""""))
+            assertTrue(bodies[1].contains(""""fcmToken":"fcm-2""""))
+            assertEquals("Bearer device-token", requests.last().headers[HttpHeaders.Authorization])
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test fun failedPushTokenUpdateIsRetriedWithSameToken() = runTest {
+        var fail = false
+        var registrations = 0
+        val client = createFestiCoreHttpClient(
+            "https://festicore.test/",
+            engine = MockEngine {
+                registrations++
+                if (fail) {
+                    respond(
+                        """{"code":"ERROR"}""",
+                        HttpStatusCode.InternalServerError,
+                        headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                } else {
+                    respond(
+                        """{"code":"SUCCESS","message":"OK","data":{"deviceId":"device-id","deviceAccessToken":"device-token"}}""",
+                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                    )
+                }
+            },
+        )
+        try {
+            val service = DeviceNotificationSettingsServiceImpl(DeviceRequest(client), installation, storage) { JsonObject(emptyMap()) }
+            service.updatePushToken("fcm-1")
+            fail = true
+            assertTrue(runCatching { service.updatePushToken("fcm-2") }.isFailure)
+            fail = false
+            service.updatePushToken("fcm-2")
+            assertEquals(3, registrations)
         } finally {
             client.close()
         }

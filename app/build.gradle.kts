@@ -21,6 +21,7 @@ dependencies {
     implementation(project(":service:analytics:sources"))
     implementation(project(":service:auth:interface"))
     implementation(project(":service:config"))
+    implementation(project(":service:device:interface"))
     implementation(project(":service:serviceassembly"))
     implementation(project(":domain:auth:sources"))
     implementation(project(":domain:bearer:sources"))

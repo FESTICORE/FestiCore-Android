@@ -12,6 +12,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -21,6 +22,7 @@ class DeviceRequest(private val client: HttpClient) {
         deviceId: String,
         token: String?,
         metadata: JsonObject,
+        fcmToken: String? = null,
     ): JsonObject = client.festiCoreRequest {
         method = HttpMethod.Put
         url(DeviceApi.REGISTER)
@@ -31,7 +33,7 @@ class DeviceRequest(private val client: HttpClient) {
             buildJsonObject {
                 metadata.forEach { (key, value) -> put(key, value) }
                 put("platform", "android")
-                put("fcmToken", JsonNull)
+                put("fcmToken", fcmToken?.let(::JsonPrimitive) ?: JsonNull)
             },
         )
     }
