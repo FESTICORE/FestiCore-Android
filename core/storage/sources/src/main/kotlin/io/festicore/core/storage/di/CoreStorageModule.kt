@@ -11,7 +11,9 @@ import io.festicore.core.storage.secure.KeystoreValueCipher
 import io.festicore.core.storage.secure.SecureStorage
 import io.festicore.core.storage.shared.AnalyticsConsentStore
 import io.festicore.core.storage.shared.AppearanceModeStore
+import io.festicore.core.storage.shared.BookedFestivalStore
 import io.festicore.core.storage.shared.DataStoreAppearanceModeStore
+import io.festicore.core.storage.shared.DataStoreBookedFestivalStore
 import io.festicore.core.storage.shared.DataStoreFestivalPackLocalStore
 import io.festicore.core.storage.shared.DataStoreLiveBoardPreferenceStore
 import io.festicore.core.storage.shared.DataStoreLocationPermissionStore
@@ -31,6 +33,7 @@ import org.koin.dsl.module
 private val Context.onboardingDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_onboarding")
 private val Context.secureDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_secure")
 private val Context.recentSearchDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_recent_search")
+private val Context.bookedFestivalDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_booked_festival")
 private val Context.liveBoardDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_live_board")
 private val Context.deeplinkDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_deeplink")
 private val Context.festivalPackDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_festival_pack")
@@ -45,6 +48,7 @@ val coreStorageModule = module {
     single<FirstInstallOnboardingStore> { DataStoreFirstInstallOnboardingStore(androidContext().onboardingDataStore) }
     single<SecureStorage> { DataStoreSecureStorage(androidContext().secureDataStore, KeystoreValueCipher()) }
     single<RecentSearchStore> { DataStoreRecentSearchStore(androidContext().recentSearchDataStore) }
+    single<BookedFestivalStore> { DataStoreBookedFestivalStore(androidContext().bookedFestivalDataStore) }
     single<LiveBoardPreferenceStore> { DataStoreLiveBoardPreferenceStore(androidContext().liveBoardDataStore) }
     single<PendingDeeplinkStore> { DataStorePendingDeeplinkStore(androidContext().deeplinkDataStore) }
     single<FestivalPackLocalStore> { DataStoreFestivalPackLocalStore(androidContext().festivalPackDataStore) }

@@ -214,6 +214,46 @@ class FestivalListViewModelTest {
     }
 
     @Test
+    fun `계정이 바뀌면 그 계정의 예매 축제를 읽는다`() = runTest {
+        val currentUser = FakeCurrentUserProvider()
+        val library = FakeLibraryUseCase(booked = mutableMapOf("u1" to setOf("fst_booked")))
+        viewModel(library = library, currentUser = currentUser).test(this, initialState = FestivalListState()) {
+            val subscription = runOnCreate()
+
+            currentUser.currentUserId.value = "u1"
+            expectState { copy(userId = "u1", accountGeneration = 1) }
+            expectState { copy(bookedFestivalIds = setOf("fst_booked")) }
+            subscription.cancel()
+        }
+    }
+
+    @Test
+    fun `로그인 계정은 북마크를 바로 저장하고 담음 · 해제 토스트를 띄운다`() = runTest {
+        val library = FakeLibraryUseCase()
+        viewModel(library = library).test(this, initialState = loaded.copy(userId = "u1", catalog = listOf(first))) {
+            containerHost.onToggleBookedFestival(first.id)
+            expectState { copy(bookedFestivalIds = setOf(first.id), toast = FestivalListToast.Bookmarked, toastRevision = 1) }
+
+            containerHost.onToggleBookedFestival(first.id)
+            expectState { copy(bookedFestivalIds = emptySet(), toast = FestivalListToast.Unbookmarked, toastRevision = 2) }
+        }
+        assertEquals(emptySet<String>(), library.booked["u1"])
+    }
+
+    @Test
+    fun `비로그인 북마크는 저장하지 않고 로그인을 요청한다`() = runTest {
+        val library = FakeLibraryUseCase()
+        viewModel(library = library).test(this, initialState = loaded.copy(catalog = listOf(first))) {
+            containerHost.onToggleBookedFestival(first.id)
+            expectSideEffect(FestivalListSideEffect.LoginRequested)
+
+            // 목록에 없는 축제는 무시한다(iOS `toggleBookedFestival` guard).
+            containerHost.onToggleBookedFestival("missing")
+        }
+        assertTrue(library.booked.isEmpty())
+    }
+
+    @Test
     fun searchActionsUpdateVisibleKeywordsThroughDependency() = runTest {
         val library = FakeLibraryUseCase(mutableMapOf("u1" to listOf("원더")))
         viewModel(library = library).test(this, initialState = loaded.copy(userId = "u1", recentSearches = listOf("원더"))) {
@@ -312,7 +352,23 @@ internal class FakeCatalogUseCase(
     override fun imageUrl(value: String?): String? = value
 }
 
-internal class FakeLibraryUseCase(val searches: MutableMap<String?, List<String>> = mutableMapOf()) : FestivalLibraryUseCase {
+internal class FakeLibraryUseCase(
+    val searches: MutableMap<String?, List<String>> = mutableMapOf(),
+    val booked: MutableMap<String, Set<String>> = mutableMapOf(),
+) : FestivalLibraryUseCase {
+    override suspend fun bookedFestivalIds(userId: String): Set<String> = booked[userId].orEmpty()
+
+    override suspend fun setBooked(
+        festivalId: String,
+        booked: Boolean,
+        userId: String,
+    ): Set<String> {
+        val current = this.booked[userId].orEmpty()
+        val updated = if (booked) current + festivalId else current - festivalId
+        this.booked[userId] = updated
+        return updated
+    }
+
     override suspend fun recentSearches(userId: String?): List<String> = searches[userId].orEmpty()
 
     override suspend fun addRecentSearch(query: String, userId: String?): List<String> {

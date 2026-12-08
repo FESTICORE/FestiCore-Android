@@ -51,6 +51,8 @@ private const val ANIMATION_MILLIS = 250
 class FCToastItem(
     @param:DrawableRes val icon: Int?,
     val message: String,
+    /** 아이콘 색. null이면 [FCToast] 기본색이다(iOS `iconColor(_:)`). */
+    val iconColor: Color? = null,
 )
 
 /** 화면에 표시하는 짧은 알림. [iconColor]는 iOS `iconColor(_:)` 설정이다. */
@@ -111,7 +113,7 @@ fun FCToastHost(
             contentAlignment = Alignment.BottomCenter,
             label = "FCToast",
         ) { shown ->
-            if (shown != null) FCToast(shown)
+            if (shown != null) FCToast(shown, iconColor = shown.iconColor ?: FestiCoreSemanticColor.staticWhite.color)
         }
     }
     if (item != null) {

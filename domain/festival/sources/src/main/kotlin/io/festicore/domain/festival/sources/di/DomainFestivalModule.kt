@@ -77,7 +77,7 @@ val domainFestivalModule = module {
     single<FestivalWidgetUseCase> { get<FestivalWidgetRepository>() }
     single<FestivalCatalogRepository> { FestivalCatalogRepositoryImpl(get()) }
     factory<FestivalCatalogUseCase> { FestivalCatalogUseCaseImpl(get()) }
-    factory<FestivalLibraryUseCase> { FestivalLibraryUseCaseImpl(get()) }
+    factory<FestivalLibraryUseCase> { FestivalLibraryUseCaseImpl(get(), get()) }
     single { FlagBlockStore(get(), get<AuthSession>()::currentSessionId) }
     single<FestivalModerationUseCase> { FestivalModerationUseCaseImpl(get(), get(), get(), get<AuthSession>()::currentSessionId) }
     single<FestivalLiveBoardRepository> { FestivalLiveBoardRepositoryImpl(get(), get(), get(), get(), get()) }

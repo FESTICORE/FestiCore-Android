@@ -16,8 +16,10 @@ enum class FestivalListFilter {
     Booked,
 }
 
-/** 목록 위 토스트. iOS `FestivalFeature.Toast`의 목록 단계 범위. 북마크 토스트는 그 단계에서 붙인다. */
+/** 목록 위 토스트. iOS `FestivalFeature.Toast`. */
 enum class FestivalListToast {
+    Bookmarked,
+    Unbookmarked,
     TicketLinkMissing,
     PackDownloadFailed,
 }
@@ -91,4 +93,7 @@ sealed interface FestivalListSideEffect {
 
     /** 축제를 골랐다(iOS `selectFestival` → `FestivalCoordinator`). */
     data class FestivalSelected(val festivalId: String) : FestivalListSideEffect
+
+    /** 비로그인 상태에서 북마크를 눌렀다(iOS `bookmarkRequested` → 세션이 로그인 시트를 띄운다). */
+    data object LoginRequested : FestivalListSideEffect
 }

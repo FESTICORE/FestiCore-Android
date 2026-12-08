@@ -118,6 +118,7 @@ fun rememberFestivalFlowEntries(
                         onFestivalSelected = coordinator::onFestivalSelected,
                         prepToken = { coordinator.listVisitToken },
                         onPrepRequested = { id, token -> coordinator.onPrepRequested(id, token, hasScheduleDays) },
+                        onLoginRequested = coordinator::onBookmarkLoginRequested,
                     )
                 }
                 entry<FestivalRoute.PrepSchedule> { prepScheduleContent(it) }
