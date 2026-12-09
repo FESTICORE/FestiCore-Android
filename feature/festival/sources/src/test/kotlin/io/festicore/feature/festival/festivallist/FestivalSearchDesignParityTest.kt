@@ -20,7 +20,7 @@ class FestivalSearchDesignParityTest {
     @Test
     fun `아티스트 검색을 지원하는 빈 결과는 시안의 안내를 표시한다`() {
         showEmptySearch(supportsArtists = true)
-        composeRule.onNodeWithText("페스티벌 이름, 아티스트, 장소로 다시 찾아보세요").assertExists()
+        composeRule.onNodeWithText("페스티벌, 아티스트 이름이나 장소로 다시 찾아보세요").assertExists()
     }
 
     @Test

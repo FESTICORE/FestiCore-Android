@@ -192,7 +192,14 @@ fun TimetableContent(
                 }
             }
             // 일반 높이는 Figma처럼 출처를 하단에 고정하고 낮은 창은 본문과 함께 스크롤한다.
-            if (state.source.isNotEmpty()) FCSourceLine(state.source)
+            // Figma S02: iOS inset(false) + 명시적 패딩과 맞춤. 띠 배경 없이 아이콘과 글자만 그린다.
+            if (state.source.isNotEmpty()) {
+                FCSourceLine(
+                    source = state.source,
+                    modifier = Modifier.padding(horizontal = FestiCoreSpacing.paddingP16, vertical = FestiCoreSpacing.paddingP12),
+                    isInset = false,
+                )
+            }
         }
     }
     TimetableSetDetailSheet(
