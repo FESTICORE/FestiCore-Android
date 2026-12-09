@@ -222,7 +222,7 @@ fun ProfileContent(
 @Composable
 private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
-        SectionTitle("내 역할")
+        SectionTitle("내 역할", modifier = Modifier.padding(horizontal = FestiCoreSpacing.paddingP4))
         FCListRow(
             label = "기수 모드",
             isOn = state.isBearerMode,
@@ -245,7 +245,7 @@ private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> U
             } else {
                 FestiCoreSemanticColor.statusNegative.color
             },
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.padding(horizontal = FestiCoreSpacing.paddingP4).semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }
@@ -496,22 +496,22 @@ private fun PackFailure(onPacksRetryTapped: () -> Unit) {
 
 /** Figma More 그룹 제목: Pretendard Bold 13, 줄 높이 18. */
 @Composable
-private fun SectionTitle(title: String) {
+private fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     Text(
         text = title,
         style = FestiCoreTextStyle.baseFootnoteBold.textStyle,
         color = FestiCoreSemanticColor.labelAssistive.color,
+        modifier = modifier,
     )
 }
 
-/** Figma More 구분선: 좌우 16 안쪽. */
+/** Figma More 구분선: 카드 너비를 채운다. */
 @Composable
 private fun RowDivider() {
     Box(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = FestiCoreSpacing.paddingP16)
                 .height(DividerHeight)
                 .background(FestiCoreSemanticColor.lineNormal.color),
     )
