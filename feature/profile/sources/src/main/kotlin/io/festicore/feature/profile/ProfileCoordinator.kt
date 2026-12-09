@@ -15,7 +15,7 @@ data class ProfileCoordinatorState(
     val isPresentingModal: Boolean = false,
 ) {
     /**
-     * 경로 때문에 탭 바를 숨기는지(iOS `hidesTabBarForProfileRoute`). 설정 홈과 그 아래는 숨기고 자리도 비운다.
+     * 경로 때문에 탭 바를 숨기는지(iOS `hidesTabBarForProfileRoute`). 설정 홈과 그 아래(차단 목록 포함)는 숨기고 자리도 비운다.
      * 마이 루트 · 팩 상세는 보인다(Figma Pack A~H).
      */
     val hidesTabBarForRoute: Boolean
@@ -29,6 +29,7 @@ data class ProfileCoordinatorState(
             ProfileRoute.NoticeList,
             is ProfileRoute.NoticeDetail,
             is ProfileRoute.LegalDocument,
+            ProfileRoute.BlockedList,
             -> true
 
             else -> false
