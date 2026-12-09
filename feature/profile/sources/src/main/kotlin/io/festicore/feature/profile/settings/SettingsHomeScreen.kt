@@ -169,7 +169,7 @@ fun SettingsHomeContent(
                 Text(
                     text = "앱 개선을 위해 Firebase·Mixpanel에 사용 정보, Sentry에 오류·성능 정보를 보내요. " +
                         "로그인 시 내부 사용자 ID가 연결돼요. 켜지 않아도 앱을 사용할 수 있고 언제든 끌 수 있어요.",
-                    style = FestiCoreTextStyle.baseCaption1Regular.textStyleWithoutLineBox,
+                    style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox,
                     color = FestiCoreSemanticColor.labelAssistive.color,
                     modifier = Modifier.padding(FestiCoreSpacing.paddingP16),
                 )
