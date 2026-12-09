@@ -1,9 +1,11 @@
 package io.festicore.feature.timetable.di
 
+import androidx.core.app.NotificationManagerCompat
 import io.festicore.feature.timetable.TimetableCoordinator
 import io.festicore.feature.timetable.main.TimetableViewModel
 import io.festicore.feature.timetable.schedulepick.SchedulePickViewModel
 import io.festicore.feature.timetable.setlist.TimetableSetListViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -18,6 +20,8 @@ val timetableFeatureModule = module {
             mapper = get(),
             overlapCalculator = get(),
             analyticsUseCase = get(),
+            notificationSettingsUseCase = get(),
+            notificationsAllowed = { NotificationManagerCompat.from(androidContext()).areNotificationsEnabled() },
         )
     }
     // 인자: 목록 모드, 열 때 타임테이블이 가진 날짜(iOS가 타임테이블 상태를 복사해 push하는 것과 같은 자리).

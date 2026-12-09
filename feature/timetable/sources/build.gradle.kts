@@ -16,4 +16,5 @@ dependencies {
     implementation(project(":ui:sharedui"))
     implementation(libs.lib("compose-foundation"))
     implementation(libs.lib("lifecycle-runtime-compose"))
+    implementation(libs.lib("androidx-core"))
 }

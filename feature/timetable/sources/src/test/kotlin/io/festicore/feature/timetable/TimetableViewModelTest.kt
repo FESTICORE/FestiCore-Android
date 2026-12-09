@@ -2,12 +2,14 @@ package io.festicore.feature.timetable
 
 import io.festicore.domain.festival.entity.FestivalBoardSelection
 import io.festicore.domain.festival.entity.FestivalPackDocument
+import io.festicore.domain.festival.notificationsettings.NotificationSetting
 import io.festicore.domain.timetable.entity.TimetableInterval
 import io.festicore.domain.timetable.entity.TimetableOverlap
 import io.festicore.domain.timetable.entity.TimetableSet
 import io.festicore.domain.timetable.entity.TimetableSetDetail
 import io.festicore.domain.timetable.entity.TimetableSetOverlap
 import io.festicore.feature.timetable.main.TimetableContentStatus
+import io.festicore.feature.timetable.main.TimetableNotificationStatus
 import io.festicore.feature.timetable.main.TimetableScheduleSync
 import io.festicore.feature.timetable.main.TimetableSideEffect
 import io.festicore.feature.timetable.main.TimetableState
@@ -42,6 +44,8 @@ class TimetableViewModelTest {
     private val mapper = FakeMapper()
     private val schedule = FakeScheduleUseCase()
     private val analytics = RecordingAnalyticsUseCase()
+    private val notifications = FakeNotificationSettingsUseCase()
+    private var notificationsAllowed = true
 
     private fun viewModel() = TimetableViewModel(
         boardSelection,
@@ -52,6 +56,8 @@ class TimetableViewModelTest {
         analytics,
         clock,
         sleeper::sleep,
+        notifications,
+        { notificationsAllowed },
     )
 
     private fun minute(value: Int, day: Int = 0): Instant = FIRST_DAY.plusSeconds(day * 86_400L + value * 60L)
@@ -78,6 +84,38 @@ class TimetableViewModelTest {
     ): TimetableSetDetailContent? = opened(state, id, now).setDetail?.content
 
     // MARK: - 화면 · 시계 (iOS TimetableFeatureTests)
+
+    @Test
+    fun `알림 받기는 꺼진 팩 알림을 켜고 허용 여부로 결과를 고른다`() = runTest {
+        viewModel().test(this, initialState = TimetableState()) {
+            containerHost.onNotifyClicked()
+            expectState { copy(notificationStatus = TimetableNotificationStatus.Saving) }
+            expectState { copy(notificationStatus = TimetableNotificationStatus.Enabled) }
+        }
+        assertEquals(listOf(mapOf(NotificationSetting.PackUpdates to true)), notifications.saved)
+
+        notificationsAllowed = false
+        viewModel().test(this, initialState = TimetableState()) {
+            containerHost.onNotifyClicked()
+            expectState { copy(notificationStatus = TimetableNotificationStatus.Saving) }
+            expectState { copy(notificationStatus = TimetableNotificationStatus.PermissionRequired) }
+        }
+        // 이미 켜져 있으면 다시 저장하지 않는다.
+        assertEquals(1, notifications.saved.size)
+    }
+
+    @Test
+    fun `알림 설정을 읽지 못하면 실패로 두고 저장 중에는 다시 누르지 않는다`() = runTest {
+        notifications.failure = IllegalStateException()
+        viewModel().test(this, initialState = TimetableState()) {
+            containerHost.onNotifyClicked()
+            expectState { copy(notificationStatus = TimetableNotificationStatus.Saving) }
+            expectState { copy(notificationStatus = TimetableNotificationStatus.Failed) }
+        }
+        viewModel().test(this, initialState = TimetableState(notificationStatus = TimetableNotificationStatus.Saving)) {
+            containerHost.onNotifyClicked()
+        }
+    }
 
     @Test
     fun clockRefreshesOnEntryTickAndDayChangeThenCancels() = runTest {

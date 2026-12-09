@@ -79,7 +79,6 @@ private const val SKELETON_COUNT = 3
 fun TimetableScreen(
     onSearch: () -> Unit,
     onShowChanges: () -> Unit,
-    onRequestNotification: () -> Unit,
     onSchedulePick: (TimetableRoute.SchedulePick) -> Unit,
     onCloseSchedulePick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -92,7 +91,6 @@ fun TimetableScreen(
         when (sideEffect) {
             TimetableSideEffect.Search -> onSearch()
             TimetableSideEffect.ShowChanges -> onShowChanges()
-            TimetableSideEffect.RequestNotification -> onRequestNotification()
             is TimetableSideEffect.SchedulePick -> onSchedulePick(sideEffect.route)
             TimetableSideEffect.CloseSchedulePick -> onCloseSchedulePick()
         }
