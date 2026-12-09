@@ -42,6 +42,30 @@ class OnboardingViewModelTest {
         }
     }
 
+    /** iOS `OnboardingFeatureTests` 마지막 페이지 자동 완료. */
+    @Test
+    fun `마지막 페이지에 도착하면 0점4초 뒤 완료를 알린다`() = runTest {
+        OnboardingViewModel().test(this) {
+            containerHost.onPageChanged(2)
+            expectState { copy(page = 2) }
+
+            containerHost.onNextTapped()
+            expectState { copy(page = 3) }
+            expectSideEffect(OnboardingSideEffect.Completed)
+        }
+    }
+
+    @Test
+    fun `자동 완료 전에 마지막 페이지를 떠나면 완료하지 않는다`() = runTest {
+        OnboardingViewModel().test(this) {
+            containerHost.onPageChanged(3)
+            expectState { copy(page = 3) }
+            containerHost.onPageChanged(2)
+            expectState { copy(page = 2) }
+            testScheduler.advanceTimeBy(OnboardingViewModel.AUTO_COMPLETE_DELAY_MS * 2)
+        }
+    }
+
     @Test
     fun `건너뛰기는 어느 페이지에서든 완료를 알린다`() = runTest {
         OnboardingViewModel().test(this) {
