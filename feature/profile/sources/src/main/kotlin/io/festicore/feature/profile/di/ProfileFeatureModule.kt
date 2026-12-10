@@ -3,6 +3,7 @@ package io.festicore.feature.profile.di
 import io.festicore.feature.profile.ProfileCoordinator
 import io.festicore.feature.profile.account.AccountSettingsViewModel
 import io.festicore.feature.profile.appearance.AppearanceSettingsViewModel
+import io.festicore.feature.profile.lockscreen.LockScreenSettingsViewModel
 import io.festicore.feature.profile.main.ProfileViewModel
 import io.festicore.feature.profile.notice.NoticeDetailViewModel
 import io.festicore.feature.profile.notice.NoticeListViewModel
@@ -35,6 +36,8 @@ val profileFeatureModule = module {
     }
     viewModelOf(::AppearanceSettingsViewModel)
     viewModelOf(::HomeWidgetSettingsViewModel)
+    // `LiveUpdateSettings`는 app이 `core/storage` `LiveUpdateSettingsStore`를 감싸 등록한다.
+    viewModelOf(::LockScreenSettingsViewModel)
     viewModelOf(::NotificationSettingsViewModel)
     // 인자: 화면을 만들 때의 계정 상태(AccountState). 닉네임 저장은 domain/auth `AuthRepository.updateNickname`.
     viewModel { params -> AccountSettingsViewModel(initialAccount = params.get(), authRepository = get(), analyticsUseCase = get()) }

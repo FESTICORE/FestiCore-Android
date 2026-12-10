@@ -25,6 +25,7 @@ data class ProfileCoordinatorState(
             ProfileRoute.Account,
             ProfileRoute.Appearance,
             ProfileRoute.HomeWidget,
+            ProfileRoute.LockScreen,
             ProfileRoute.Notifications,
             ProfileRoute.NoticeList,
             is ProfileRoute.NoticeDetail,
@@ -134,6 +135,8 @@ class ProfileCoordinator(currentUserProvider: CurrentUserProvider) :
     fun onNotificationsRequested() = openOnSettings(ProfileRoute.Notifications)
 
     fun onHomeWidgetRequested() = openOnSettings(ProfileRoute.HomeWidget)
+
+    fun onLockScreenRequested() = openOnSettings(ProfileRoute.LockScreen)
 
     fun onAppearanceRequested() = openOnSettings(ProfileRoute.Appearance)
 

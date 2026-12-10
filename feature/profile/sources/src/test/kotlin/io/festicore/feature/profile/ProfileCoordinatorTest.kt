@@ -38,6 +38,17 @@ class ProfileCoordinatorTest {
     }
 
     @Test
+    fun `잠금화면 설정은 설정 위에 쌓이고 탭 바를 숨긴다`() = runTest {
+        ProfileCoordinator(FakeCurrentUserProvider()).test(this, initialState = onSettings) {
+            containerHost.onLockScreenRequested()
+            expectState { copy(routes = listOf(profile, settings, ProfileRoute.LockScreen)) }
+            assertTrue(containerHost.container.stateFlow.value.hidesTabBar)
+            containerHost.goBack()
+            expectState { copy(routes = listOf(profile, settings)) }
+        }
+    }
+
+    @Test
     fun notificationSettingsReturnsToSettingsAndHidesTabs() = runTest {
         ProfileCoordinator(FakeCurrentUserProvider()).test(this, initialState = onSettings) {
             containerHost.onNotificationsRequested().join()

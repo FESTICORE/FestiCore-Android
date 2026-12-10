@@ -15,6 +15,7 @@ import io.festicore.domain.auth.entity.AuthUser
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.feature.profile.account.AccountSettingsScreen
 import io.festicore.feature.profile.appearance.AppearanceSettingsScreen
+import io.festicore.feature.profile.lockscreen.LockScreenSettingsScreen
 import io.festicore.feature.profile.main.ProfileScreen
 import io.festicore.feature.profile.main.ProfileViewModel
 import io.festicore.feature.profile.notice.NoticeDetailScreen
@@ -149,6 +150,7 @@ fun rememberProfileFlowEntries(
                         onBackRequested = coordinator::goBack,
                         onAppearanceRequested = coordinator::onAppearanceRequested,
                         onHomeWidgetRequested = coordinator::onHomeWidgetRequested,
+                        onLockScreenRequested = coordinator::onLockScreenRequested,
                         onNotificationsRequested = coordinator::onNotificationsRequested,
                         onAccountRequested = coordinator::onAccountRequested,
                         onBlockedListRequested = coordinator::onBlockedListRequested,
@@ -175,6 +177,9 @@ fun rememberProfileFlowEntries(
                 }
                 entry<ProfileRoute.Notifications> {
                     NotificationSettingsScreen(viewModel = koinViewModel(), onBack = coordinator::goBack)
+                }
+                entry<ProfileRoute.LockScreen> {
+                    LockScreenSettingsScreen(viewModel = koinViewModel(), onBackRequested = coordinator::goBack)
                 }
                 entry<ProfileRoute.HomeWidget> {
                     HomeWidgetSettingsScreen(

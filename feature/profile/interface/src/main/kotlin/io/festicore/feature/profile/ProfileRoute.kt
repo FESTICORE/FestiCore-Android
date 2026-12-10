@@ -44,6 +44,10 @@ sealed interface ProfileRoute : NavKey {
     @Serializable
     data object Notifications : ProfileRoute
 
+    /** 잠금화면 Live Update 설정(iOS `lockScreen`, Figma S13-C). */
+    @Serializable
+    data object LockScreen : ProfileRoute
+
     /** Android 홈 화면 위젯 추가와 실제 설치 상태. iOS 잠금화면과 구분한다. */
     @Serializable
     data object HomeWidget : ProfileRoute

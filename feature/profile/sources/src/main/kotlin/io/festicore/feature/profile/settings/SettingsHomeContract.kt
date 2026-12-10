@@ -43,7 +43,7 @@ enum class SettingsLegalDocument(
     LocationTerms("location", "위치기반서비스 이용약관"),
 }
 
-/** iOS `SettingsHomeDelegate`와 `destination` 이동. Android 알림 설정은 서버 값만 편집하고 잠금화면 행은 표시하지 않는다. */
+/** iOS `SettingsHomeDelegate`와 `destination` 이동. Android 알림 설정은 서버 값만 편집한다. */
 sealed interface SettingsHomeSideEffect {
     data object NotificationsRequested : SettingsHomeSideEffect
 
@@ -52,6 +52,9 @@ sealed interface SettingsHomeSideEffect {
 
     /** 화면 모드를 연다. */
     data object AppearanceRequested : SettingsHomeSideEffect
+
+    /** 잠금화면 Live Update 설정을 연다(iOS `lockScreenTapped`). */
+    data object LockScreenRequested : SettingsHomeSideEffect
 
     /** Android 홈 위젯 추가 안내를 연다. */
     data object HomeWidgetRequested : SettingsHomeSideEffect

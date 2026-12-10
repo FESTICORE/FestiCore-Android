@@ -15,7 +15,7 @@ import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
 /**
- * 설정 홈(Figma S13-0). iOS `SettingsHomeFeature`(알림 · 잠금화면 줄은 설계 쟁점 M4 · M5로 숨김, 알림 저장 보내기는 S6).
+ * 설정 홈(Figma S13-0). iOS `SettingsHomeFeature`(잠금화면은 Live Update 설정, 알림 저장 보내기는 S6).
  * 하위 화면은 SideEffect로 요청하고 Coordinator가 연다. 계정 화면의 요청(로그아웃 · 탈퇴 등)은 Coordinator가 앱으로 넘긴다(S3 · T1).
  *
  * @param initialAccount 화면을 만들 때의 계정 상태.
@@ -59,6 +59,11 @@ class SettingsHomeViewModel(
     fun onNotificationsTapped() = intent {
         analytics.action(AnalyticsButton.OpenNotifications, AnalyticsScreen.SettingsHome)
         postSideEffect(SettingsHomeSideEffect.NotificationsRequested)
+    }
+
+    fun onLockScreenTapped() = intent {
+        analytics.action(AnalyticsButton.OpenLockScreen, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.LockScreenRequested)
     }
 
     fun onHomeWidgetTapped() = intent {
