@@ -58,8 +58,18 @@ internal const val COUNTDOWN_WINDOW_MILLIS = 12 * HOUR
 
 private fun clock(millis: Long) = Instant.ofEpochMilli(millis).atZone(liveUpdateZone).format(DateTimeFormatter.ofPattern("HH:mm"))
 
-internal fun liveUpdateKey(festivalId: String, now: Long): String =
-    "$festivalId@${Instant.ofEpochMilli(now).atZone(liveUpdateZone).toLocalDate()}"
+/**
+ * 사용자가 지운 알림을 그 축제일 동안 다시 올리지 않기 위한 키. 날짜는 달력 날짜가 아니라 지금 속한 축제일(개장 2시간 전부터 다음 개장 전까지)이라
+ * 자정을 넘기는 공연 중에 지워도 그날 밤은 다시 뜨지 않는다. 개장 정보가 없으면 지금 날짜를 쓴다.
+ */
+internal fun liveUpdateKey(snapshot: FestivalWidgetSnapshot, now: Long): String {
+    val day = snapshot.days
+        .filter { it.opensAt != null && it.opensAt!! <= now + START_WINDOW_MILLIS }
+        .maxByOrNull { it.opensAt!! }
+        ?.date
+        ?: Instant.ofEpochMilli(now).atZone(liveUpdateZone).toLocalDate().toString()
+    return "${snapshot.festivalId}@$day"
+}
 
 /** 홈 위젯과 같은 상태 계산([presentWidget])에서 Live Update를 올릴지 정한다. 순수 함수라 시계를 주입해 시험한다. */
 internal fun decideLiveUpdate(
@@ -74,7 +84,7 @@ internal fun decideLiveUpdate(
     val next = snapshot?.let { nextBoundary(it, now) }
     if (!notificationsAllowed) return LiveUpdateDecision.End(LiveUpdateEndReason.NotificationsBlocked, next)
     if (snapshot == null || read.unavailable) return LiveUpdateDecision.End(LiveUpdateEndReason.NoFestival, next)
-    val key = liveUpdateKey(snapshot.festivalId, now)
+    val key = liveUpdateKey(snapshot, now)
     if (dismissedKey == key) return LiveUpdateDecision.End(LiveUpdateEndReason.Dismissed, next)
     val presentation = presentWidget(snapshot, now)
     val opening = snapshot.days.mapNotNull { it.opensAt }.filter { it > now }.minOrNull()

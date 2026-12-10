@@ -5,6 +5,7 @@ import io.festicore.domain.festival.widget.FestivalWidgetRead
 import io.festicore.service.liveupdate.content.LiveUpdateDecision
 import io.festicore.service.liveupdate.content.LiveUpdateEndReason
 import io.festicore.service.liveupdate.content.decideLiveUpdate
+import io.festicore.service.liveupdate.content.liveUpdateKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -119,6 +120,24 @@ class LiveUpdateContentTest {
             days = emptyList(),
         )
         assertEquals(LiveUpdateEndReason.NothingToShow, ended(decide("2026-12-12T01:00:00Z", snapshot = snapshot)))
+    }
+
+    /** 리뷰 지적: 자정을 넘기는 공연 중 지운 알림은 달력 날짜가 바뀌어도 같은 축제일로 본다. */
+    @Test
+    fun `지운 알림 키는 달력 날짜가 아니라 지금 축제일을 따른다`() {
+        val snapshot = festivalSnapshot(
+            days = listOf(
+                FestivalWidgetSnapshot.Day("2026-11-26", time("2026-11-26T06:00:00Z")),
+                FestivalWidgetSnapshot.Day("2026-11-27", time("2026-11-27T06:00:00Z")),
+            ),
+        )
+        // 23:50 KST(14:50Z)와 다음 날 00:30 KST(15:30Z)는 같은 11/26 축제일이다.
+        assertEquals("festival@2026-11-26", liveUpdateKey(snapshot, time("2026-11-26T14:50:00Z")))
+        assertEquals("festival@2026-11-26", liveUpdateKey(snapshot, time("2026-11-26T15:30:00Z")))
+        // 다음 개장 2시간 전부터는 다음 축제일이다.
+        assertEquals("festival@2026-11-27", liveUpdateKey(snapshot, time("2026-11-27T04:00:00Z")))
+        // 개장 정보가 없으면 지금 날짜(KST)를 쓴다.
+        assertEquals("festival@2026-11-27", liveUpdateKey(festivalSnapshot(days = emptyList()), time("2026-11-26T15:30:00Z")))
     }
 
     @Test
