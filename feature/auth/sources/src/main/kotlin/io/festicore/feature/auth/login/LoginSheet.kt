@@ -101,14 +101,19 @@ internal fun LoginSheetContent(
     onSignInTapped: () -> Unit,
     onCloseTapped: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    // iOS `VStack`의 기본 항목 간격(8)을 시트 내용과 오류 문구 사이에 둔다.
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         SheetBody(context = context, state = state, onSignInTapped = onSignInTapped, onCloseTapped = onCloseTapped)
         state.errorMessage?.let { message ->
-            // iOS `LoginModalView`는 시트 내용 아래에 아래 여백 16으로 둔다. 글자 모양은 첫 진입 로그인 화면과 같게 둔다.
+            // iOS `LoginModalView`는 글꼴을 지정하지 않아 시스템 기본(body)이고, 아래 여백은 16이다.
             BasicText(
                 text = message,
                 style =
-                    FestiCoreTextStyle.baseFootnoteMedium.textStyleWithoutLineBox.copy(
+                    FestiCoreTextStyle.baseBodyRegular.textStyleWithoutLineBox.copy(
                         color = FestiCoreSemanticColor.statusNegative.color,
                         textAlign = TextAlign.Center,
                     ),

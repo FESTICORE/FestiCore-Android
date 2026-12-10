@@ -98,6 +98,8 @@ fun SignUpScreen(
         onLocationTermsChanged = viewModel::onLocationTermsChanged,
         onAllConsentToggled = viewModel::onAllConsentToggled,
         onLegalDocumentTapped = viewModel::onLegalDocumentTapped,
+        // iOS `SignUpFeature.canOpenLegal`: 기준 주소를 쓸 수 없으면 약관 상세 화살표를 숨긴다.
+        canOpenLegal = remember(legalDocumentUrls) { legalDocumentUrls.url("terms") != null },
         onSubmitTapped = viewModel::onSubmitTapped,
         onCloseTapped = viewModel::onCloseTapped,
     )
@@ -114,6 +116,7 @@ internal fun SignUpContent(
     onLegalDocumentTapped: (LegalDocument) -> Unit,
     onSubmitTapped: () -> Unit,
     onCloseTapped: () -> Unit,
+    canOpenLegal: Boolean = true,
 ) {
     // iOS `.scrollDismissesKeyboard(.interactively)`. Android에는 손가락을 따라 내려가는 방식이 없어 사용자가 끌기 시작하면 숨긴다.
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -164,6 +167,7 @@ internal fun SignUpContent(
                 onLocationTermsChanged = onLocationTermsChanged,
                 onAllConsentToggled = onAllConsentToggled,
                 onLegalDocumentTapped = onLegalDocumentTapped,
+                canOpenLegal = canOpenLegal,
             )
             state.message?.let { message ->
                 BasicText(
@@ -195,6 +199,7 @@ private fun ConsentBox(
     onLocationTermsChanged: (Boolean) -> Unit,
     onAllConsentToggled: () -> Unit,
     onLegalDocumentTapped: (LegalDocument) -> Unit,
+    canOpenLegal: Boolean,
 ) {
     val shape = RoundedCornerShape(FestiCoreRadius.r16)
     Column(
@@ -210,21 +215,21 @@ private fun ConsentBox(
                 label = LegalDocument.Terms.title,
                 isChecked = state.acceptedServiceTerms,
                 tag = "필수",
-                onDetail = { onLegalDocumentTapped(LegalDocument.Terms) },
+                onDetail = if (canOpenLegal) ({ onLegalDocumentTapped(LegalDocument.Terms) }) else null,
                 onClick = { onServiceTermsChanged(!state.acceptedServiceTerms) },
             )
             FCConsentRow(
                 label = LegalDocument.Privacy.title,
                 isChecked = state.acceptedPrivacyTerms,
                 tag = "필수",
-                onDetail = { onLegalDocumentTapped(LegalDocument.Privacy) },
+                onDetail = if (canOpenLegal) ({ onLegalDocumentTapped(LegalDocument.Privacy) }) else null,
                 onClick = { onPrivacyTermsChanged(!state.acceptedPrivacyTerms) },
             )
             FCConsentRow(
                 label = LegalDocument.Location.title,
                 isChecked = state.acceptedLocationTerms,
                 tag = "필수",
-                onDetail = { onLegalDocumentTapped(LegalDocument.Location) },
+                onDetail = if (canOpenLegal) ({ onLegalDocumentTapped(LegalDocument.Location) }) else null,
                 onClick = { onLocationTermsChanged(!state.acceptedLocationTerms) },
             )
         }
