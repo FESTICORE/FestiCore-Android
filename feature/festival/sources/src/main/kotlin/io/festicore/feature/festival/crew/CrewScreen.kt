@@ -674,7 +674,8 @@ private fun BoxScope.CrewToastView(toast: CrewToast?, edge: FCToastEdge) {
     }
 }
 
-private fun CrewToast?.isModeration(): Boolean = this is CrewToast.AlreadyReported || this is CrewToast.Blocked
+private fun CrewToast?.isModeration(): Boolean =
+    this is CrewToast.AlreadyReported || this is CrewToast.ReportReceived || this is CrewToast.Blocked
 
 private fun toastItem(toast: CrewToast): FCToastItem = when (toast) {
     CrewToast.InviteRotated -> FCToastItem(icon = R.drawable.ic_check, message = "새 초대 링크를 만들었어요")
@@ -683,6 +684,7 @@ private fun toastItem(toast: CrewToast): FCToastItem = when (toast) {
     is CrewToast.Removed -> FCToastItem(icon = R.drawable.ic_check, message = "${toast.nickname}님을 내보냈어요")
     CrewToast.StatusFailed -> FCToastItem(icon = R.drawable.ic_circle_info_16, message = "상태를 보내지 못했어요. 다시 눌러 주세요")
     CrewToast.GatherExpired -> FCToastItem(icon = R.drawable.ic_circle_info_16, message = "모여 요청이 끝나서 응답하지 못했어요")
+    CrewToast.ReportReceived -> FCToastItem(icon = null, message = "신고를 접수했어요")
     CrewToast.AlreadyReported -> FCToastItem(icon = null, message = "이미 신고한 크루원이에요")
     is CrewToast.Blocked -> FCToastItem(icon = null, message = "${toast.nickname}님을 차단했어요")
 }

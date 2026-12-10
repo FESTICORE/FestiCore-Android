@@ -164,13 +164,15 @@ class CrewViewModel(
         reduce {
             state.copy(
                 isSendingModeration = false,
-                destination = when (error) {
-                    null -> CrewDestination.Moderation.ReportReceived(report.member)
-                    is FestivalModerationError.AlreadyReported -> null
-                    else -> CrewDestination.Alert("신고하지 못했어요", "잠시 후 다시 시도해 주세요.")
+                destination = when {
+                    error == null -> if (report.member.isLeader) null else CrewDestination.Moderation.ReportReceived(report.member)
+                    error is FestivalModerationError.AlreadyReported -> null
+                    else -> CrewDestination.Alert("요청하지 못했어요", moderationMessage(error))
                 },
             )
         }
+        // 크루장은 차단할 수 없으니 팝업 없이 토스트로만 알린다(iOS `memberReported`).
+        if (error == null && report.member.isLeader) showToast(CrewToast.ReportReceived)
         if (error is FestivalModerationError.AlreadyReported) showToast(CrewToast.AlreadyReported)
     }
 
@@ -202,14 +204,7 @@ class CrewViewModel(
             reduce {
                 state.copy(
                     isSendingModeration = false,
-                    destination = CrewDestination.Alert(
-                        "차단하지 못했어요",
-                        if (error is FestivalModerationError.CannotBlock) {
-                            "크루장은 차단할 수 없어요."
-                        } else {
-                            "잠시 후 다시 시도해 주세요."
-                        },
-                    ),
+                    destination = CrewDestination.Alert("요청하지 못했어요", moderationMessage(error)),
                 )
             }
             return@intent
@@ -224,6 +219,12 @@ class CrewViewModel(
         }
         showToast(CrewToast.Blocked(member.nickname))
         load()
+    }
+
+    private fun moderationMessage(error: Exception): String = when (error) {
+        is FestivalModerationError.CannotBlock -> "크루장은 차단할 수 없어요."
+        is FestivalModerationError.LoginRequired -> "로그인 상태를 확인해 주세요."
+        else -> "연결을 확인한 뒤 다시 시도해 주세요."
     }
 
     private suspend fun moderationError(operation: suspend () -> Unit): Exception? = try {
