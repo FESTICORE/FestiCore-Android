@@ -120,7 +120,7 @@ fun SettingsHomeScreen(
 }
 
 /**
- * 설정 홈(순수 UI). 앱(화면 모드 · 홈 화면 위젯) · 계정(로그인했을 때만) · 정보 그룹과 버전.
+ * 설정 홈(순수 UI). 앱 · 계정(로그인했을 때만) · 정보 · 개인정보 선택 그룹과 버전(iOS 순서).
  * 알림은 서버 설정 편집을 제공한다. Android에 대응하지 않는 잠금화면 줄은 숨긴다.
  *
  * @param appVersion 앱 버전 이름. 없으면 버전 줄을 숨긴다.
@@ -156,23 +156,9 @@ fun SettingsHomeContent(
             SettingsSection(title = "앱") {
                 FCListRow(label = "알림", onClick = onNotificationsTapped)
                 SettingsRowDivider()
-                FCListRow(label = "화면 모드", value = state.appearanceMode.summary, onClick = onAppearanceTapped)
-                SettingsRowDivider()
                 FCListRow(label = "홈 화면 위젯", onClick = onHomeWidgetTapped)
-                LocalFestiCoreAdPrivacyAction.current?.let { showPrivacyOptions ->
-                    SettingsRowDivider()
-                    FCListRow(label = "광고 개인정보 옵션", onClick = showPrivacyOptions)
-                }
-            }
-            SettingsSection(title = "선택적 분석·진단") {
-                FCListRow(label = "분석·진단 공유", value = if (state.analyticsEnabled) "켜짐" else "꺼짐", onClick = onAnalyticsTapped)
-                Text(
-                    text = "앱 개선을 위해 Firebase·Mixpanel에 사용 정보, Sentry에 오류·성능 정보를 보내요. " +
-                        "로그인 시 내부 사용자 ID가 연결돼요. 켜지 않아도 앱을 사용할 수 있고 언제든 끌 수 있어요.",
-                    style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox,
-                    color = FestiCoreSemanticColor.labelAssistive.color,
-                    modifier = Modifier.padding(FestiCoreSpacing.paddingP16),
-                )
+                SettingsRowDivider()
+                FCListRow(label = "화면 모드", value = state.appearanceMode.summary, onClick = onAppearanceTapped)
             }
             if (state.showsAccount) {
                 SettingsSection(title = "계정") {
@@ -185,10 +171,27 @@ fun SettingsHomeContent(
                 FCListRow(label = "공지사항", onClick = onNoticeTapped)
                 SettingsRowDivider()
                 FCListRow(label = "문의하기", onClick = onContactTapped)
+                val adPrivacyAction = LocalFestiCoreAdPrivacyAction.current
                 SettingsLegalDocument.entries.forEach { document ->
+                    // iOS는 광고 개인정보 설정 행을 개인정보 처리방침과 위치기반서비스 이용약관 사이에 둔다.
+                    if (document == SettingsLegalDocument.LocationTerms && adPrivacyAction != null) {
+                        SettingsRowDivider()
+                        FCListRow(label = "광고 개인정보 설정", onClick = adPrivacyAction)
+                    }
                     SettingsRowDivider()
                     FCListRow(label = document.title, onClick = { onLegalDocumentTapped(document) })
                 }
+            }
+            SettingsSection(
+                title = "개인정보 선택",
+                footnote = "앱 이용 기록과 오류 정보를 서비스 개선에 사용해요. 선택 사항이며 언제든 끌 수 있어요. " +
+                    "수집 항목과 처리 방법은 개인정보 처리방침에서 확인해 주세요.",
+            ) {
+                FCListRow(
+                    label = "분석 및 진단 정보 공유",
+                    isOn = state.analyticsEnabled,
+                    onIsOnChange = { onAnalyticsTapped() },
+                )
             }
             appVersion?.let { version ->
                 Text(
