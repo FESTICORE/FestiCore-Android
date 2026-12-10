@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -39,9 +40,9 @@ class PrepGuideScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    /** 아직 제품 UI를 바꾸지 않은 회귀: 저장 중 단계 이동을 시각적으로도 막는다. */
+    /** iOS처럼 저장 중에도 건너뛰기 · 나중에 할게요 모양은 그대로 둔다(탭은 ViewModel이 막는다). */
     @Test
-    fun savingScheduleDisablesSkipAndShowsPendingInsteadOfLater() {
+    fun savingScheduleKeepsSkipAndLaterLookLikeIos() {
         composeRule.setContent {
             FestiCoreTheme {
                 SchedulePickContent(
@@ -55,8 +56,9 @@ class PrepGuideScreenTest {
             }
         }
         composeRule.onNodeWithText("Step 1. 내 일정 고르기").assertExists()
-        composeRule.onNodeWithText("건너뛰기").assertIsNotEnabled()
-        composeRule.onNodeWithText("나중에 할게요").assertDoesNotExist()
+        composeRule.onNodeWithText("건너뛰기").assertIsEnabled()
+        composeRule.onNodeWithText("나중에 할게요").assertExists()
+        composeRule.onNodeWithText("저장하는 중").assertExists()
     }
 
     @Test
