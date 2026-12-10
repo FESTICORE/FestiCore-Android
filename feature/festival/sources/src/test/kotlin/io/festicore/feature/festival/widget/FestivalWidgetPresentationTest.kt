@@ -1,6 +1,8 @@
 package io.festicore.feature.festival.widget
 
 import io.festicore.domain.festival.entity.FestivalWidgetSnapshot
+import io.festicore.domain.festival.widget.WidgetPhase
+import io.festicore.domain.festival.widget.presentWidget
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

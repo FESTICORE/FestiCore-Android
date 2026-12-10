@@ -1,10 +1,13 @@
-package io.festicore.feature.festival.widget
+package io.festicore.domain.festival.widget
 
 import io.festicore.domain.festival.entity.FestivalIsoTime
 import io.festicore.domain.festival.entity.FestivalWidgetSnapshot
 
-internal enum class WidgetPhase { NoPack, Unavailable, Before, Playing, GoingHome, Finished, Unknown }
-internal data class FestivalWidgetPresentation(
+/** 홈 위젯과 잠금화면 Live Update가 함께 쓰는 단계. */
+enum class WidgetPhase { NoPack, Unavailable, Before, Playing, GoingHome, Finished, Unknown }
+
+/** 홈 위젯 · Live Update 공통 문구. 순수 계산이라 RemoteViews · 알림 어느 쪽에도 쓴다. */
+data class FestivalWidgetPresentation(
     val phase: WidgetPhase,
     val title: String,
     val subtitle: String = "",
@@ -18,7 +21,7 @@ private fun dayOf(millis: Long) = java.time.Instant.ofEpochMilli(millis).atZone(
 private fun clock(millis: Long) = java.time.Instant.ofEpochMilli(millis).atZone(widgetZone)
     .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
 
-internal fun presentWidget(
+fun presentWidget(
     snapshot: FestivalWidgetSnapshot?,
     now: Long,
     unavailable: Boolean = false,
