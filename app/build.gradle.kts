@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":domain:bearer:sources"))
     implementation(project(":domain:festival:sources"))
     implementation(project(":domain:notice:sources"))
+    implementation(project(":domain:appupdate:sources"))
     implementation(project(":domain:timetable:sources"))
     implementation(project(":domain:usernotification:sources"))
     implementation(project(":ui:designkit"))

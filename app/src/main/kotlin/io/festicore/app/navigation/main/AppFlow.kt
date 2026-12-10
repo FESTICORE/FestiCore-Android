@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -35,6 +36,7 @@ import io.festicore.app.navigation.splash.SplashScreen
 import io.festicore.core.logger.FestiCoreLogCategory
 import io.festicore.core.logger.FestiCoreLogger
 import io.festicore.core.utility.deeplink.FestiCoreDeeplink
+import io.festicore.domain.appupdate.entity.AppUpdateInfo
 import io.festicore.domain.auth.auth.CurrentUserProvider
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardPreferenceUseCase
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
@@ -76,6 +78,9 @@ import io.festicore.feature.timetable.schedulepick.SchedulePickScreen
 import io.festicore.feature.web.WebPage
 import io.festicore.feature.web.WebScreen
 import io.festicore.ui.designkit.component.navigation.FCTabBarTab
+import io.festicore.ui.designkit.component.popup.FCDialog
+import io.festicore.ui.designkit.component.popup.FCDialogItem
+import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -123,6 +128,7 @@ fun AppFlow(coordinator: AppCoordinator = koinViewModel(), onLaunchContentReady:
                             coordinator.onSplashAppeared()
                         },
                     )
+                    state.appUpdate?.let { update -> AppUpdateDialog(update, coordinator) }
                 }
                 entry<OnboardingRoute>(metadata = rootScreen(RootScreen.Onboarding)) {
                     OnboardingScreen(
@@ -139,6 +145,38 @@ fun AppFlow(coordinator: AppCoordinator = koinViewModel(), onLaunchContentReady:
 }
 
 private fun rootScreen(screen: RootScreen): Map<String, Any> = mapOf(LaunchTransitions.ROOT_SCREEN_KEY to screen)
+
+/** 스플래시 위 선택 업데이트 안내(iOS `FCAlertState.appUpdate`). 뒤로 가기는 "나중에 할게요"와 같다. */
+@Composable
+private fun AppUpdateDialog(update: AppUpdateInfo, coordinator: AppCoordinator) {
+    val uriHandler = LocalUriHandler.current
+    val item =
+        remember(update) {
+            FCDialogItem(
+                title = "새로운 버전이 출시되었어요!",
+                message = appUpdateMessage(update.displayVersion),
+                confirmTitle = "지금 업데이트",
+                cancelTitle = "나중에 할게요",
+                onConfirm = {
+                    coordinator.onAppUpdateConfirmed()
+                    runCatching { uriHandler.openUri(update.storeUrl) }
+                },
+            )
+        }
+    // 확인 뒤에는 onDismiss를 부르지 않아 "나중에"로 넘어가지 않는다. 팝업은 상태가 비면서 닫힌다.
+    FCDialog(
+        item = item,
+        onDismiss = coordinator::onAppUpdateDismissed,
+        textAlign = FCDialogTextAlign.Center,
+        dismissOnConfirm = false,
+    )
+}
+
+/** iOS 문구와 같고, Play처럼 버전 이름이 없으면 버전 숫자만 뺀다. */
+internal fun appUpdateMessage(version: String?): String {
+    val headline = if (version.isNullOrBlank()) "새로운 버전이 출시되었습니다!" else "새로운 버전 ${version}이 출시되었습니다!"
+    return "$headline\n\n더 나은 경험을 위해 지금 업데이트하세요!"
+}
 
 /**
  * 메인 탭과 그 위 덮개(iOS `MainTabView`의 overlay).

@@ -35,6 +35,7 @@ sentry-android-gradle-plugin = "6.28.0"
 [libraries]
 google-mobile-ads = { module = "com.google.android.gms:play-services-ads", version = "25.5.0" }
 google-ump = { module = "com.google.android.ump:user-messaging-platform", version = "4.0.0" }
+google-play-app-update = { module = "com.google.android.play:app-update", version = "2.1.0" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
