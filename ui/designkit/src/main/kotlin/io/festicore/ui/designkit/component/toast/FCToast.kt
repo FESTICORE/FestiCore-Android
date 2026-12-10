@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,7 +46,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
 private val IconSize = 16.dp
+
+/** 화면 위쪽 토스트의 상단 여백(iOS 목록·크루 `padding(.top, 30)`). */
+private val TopInset = 30.dp
 private const val ANIMATION_MILLIS = 250
+
+/** 토스트가 나타나는 가장자리. [Top]은 위에서 내려오고 [Bottom]은 아래에서 올라온다(iOS `.move(edge:)`). */
+enum class FCToastEdge { Top, Bottom }
 
 /** 토스트 한 건. 같은 문구도 새로 띄울 수 있게 인스턴스마다 다른 값으로 본다(iOS `id = UUID()`). */
 class FCToastItem(
@@ -96,6 +103,7 @@ fun FCToastHost(
     onItemChange: (FCToastItem?) -> Unit,
     modifier: Modifier = Modifier,
     duration: Duration = 2.seconds,
+    edge: FCToastEdge = FCToastEdge.Bottom,
     content: @Composable () -> Unit,
 ) {
     val currentOnItemChange by rememberUpdatedState(onItemChange)
@@ -104,13 +112,13 @@ fun FCToastHost(
         content()
         AnimatedContent(
             targetState = item,
-            modifier = Modifier.align(Alignment.BottomCenter).toastPadding(),
+            modifier = Modifier.align(edge.alignment).toastPadding(edge),
             transitionSpec = {
                 val spec = tween<Float>(ANIMATION_MILLIS, easing = EaseOut)
-                (slideInVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { it } + fadeIn(spec)) togetherWith
-                    (slideOutVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { it } + fadeOut(spec))
+                (slideInVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { edge.offset(it) } + fadeIn(spec)) togetherWith
+                    (slideOutVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { edge.offset(it) } + fadeOut(spec))
             },
-            contentAlignment = Alignment.BottomCenter,
+            contentAlignment = edge.alignment,
             label = "FCToast",
         ) { shown ->
             if (shown != null) FCToast(shown, iconColor = shown.iconColor ?: FestiCoreSemanticColor.staticWhite.color)
@@ -129,19 +137,37 @@ fun FCToastHost(
 fun FCToastOverlay(
     visible: Boolean,
     modifier: Modifier = Modifier,
+    edge: FCToastEdge = FCToastEdge.Bottom,
     content: @Composable () -> Unit,
 ) {
     AnimatedVisibility(
         visible = visible,
-        modifier = modifier.toastPadding(),
-        enter = slideInVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { it } + fadeIn(tween(ANIMATION_MILLIS, easing = EaseOut)),
-        exit = slideOutVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { it } + fadeOut(tween(ANIMATION_MILLIS, easing = EaseOut)),
+        modifier = modifier.toastPadding(edge),
+        enter =
+            slideInVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { edge.offset(it) } +
+                fadeIn(tween(ANIMATION_MILLIS, easing = EaseOut)),
+        exit =
+            slideOutVertically(tween(ANIMATION_MILLIS, easing = EaseOut)) { edge.offset(it) } +
+                fadeOut(tween(ANIMATION_MILLIS, easing = EaseOut)),
     ) {
         content()
     }
 }
 
+private val FCToastEdge.alignment: Alignment
+    get() = if (this == FCToastEdge.Top) Alignment.TopCenter else Alignment.BottomCenter
+
+private fun FCToastEdge.offset(fullHeight: Int): Int = if (this == FCToastEdge.Top) -fullHeight else fullHeight
+
 @Composable
-private fun Modifier.toastPadding(): Modifier = windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-    .padding(horizontal = FestiCoreSpacing.paddingP16)
-    .padding(bottom = FestiCoreSpacing.paddingP16)
+private fun Modifier.toastPadding(edge: FCToastEdge): Modifier = when (edge) {
+    FCToastEdge.Top ->
+        windowInsetsPadding(WindowInsets.statusBars)
+            .padding(horizontal = FestiCoreSpacing.paddingP16)
+            .padding(top = TopInset)
+
+    FCToastEdge.Bottom ->
+        windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+            .padding(horizontal = FestiCoreSpacing.paddingP16)
+            .padding(bottom = FestiCoreSpacing.paddingP16)
+}

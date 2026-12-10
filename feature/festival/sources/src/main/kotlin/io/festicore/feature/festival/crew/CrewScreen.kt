@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,6 +75,7 @@ import io.festicore.ui.designkit.component.selection.FCTextField
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
 import io.festicore.ui.designkit.component.toast.FCToast
+import io.festicore.ui.designkit.component.toast.FCToastEdge
 import io.festicore.ui.designkit.component.toast.FCToastItem
 import io.festicore.ui.designkit.component.toast.FCToastOverlay
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
@@ -259,12 +261,15 @@ fun CrewContent(
                     }
                     Members(state, presentation, onRetryTapped, onShareTapped, onMemberMenuTapped)
                 }
-                CrewToastView(state.toast, Modifier.align(Alignment.BottomCenter))
+                // 신고 · 차단 토스트는 상태 패널 바로 위에서 올라온다(iOS `moderationToast`).
+                CrewToastView(state.toast, FCToastEdge.Bottom)
             }
             if (!presentation.isArchived) {
                 StatusPanel(state, onStateTapped, Modifier.onSizeChanged { statusPanelHeight = it.height })
             }
         }
+        // 일반 토스트는 상단바까지 덮어 화면 위에서 내려온다(iOS 화면 전체 `.overlay(alignment: .top)` + 30).
+        CrewToastView(state.toast, FCToastEdge.Top)
     }
 }
 
@@ -654,15 +659,22 @@ private fun stateIcon(crewState: FestivalCrewState): Int = when (crewState) {
     FestivalCrewState.LEAVING -> R.drawable.ic_route_24
 }
 
-/** 아래에서 올라오는 토스트. 만료(2초)는 ViewModel이 맡는다. 사라지는 동안 마지막 문구를 둔다. */
+/** 일반 토스트는 위에서 내려오고, 신고 · 차단 토스트만 아래에서 올라온다(iOS `toast` / `moderationToast`). 만료(2초)는 ViewModel이 맡는다. 사라지는 동안 마지막 문구를 둔다. */
 @Composable
-private fun CrewToastView(toast: CrewToast?, modifier: Modifier) {
-    var last by remember { mutableStateOf(toast) }
-    if (toast != null) last = toast
-    FCToastOverlay(visible = toast != null, modifier = modifier) {
+private fun BoxScope.CrewToastView(toast: CrewToast?, edge: FCToastEdge) {
+    val shown = toast?.takeIf { it.isModeration() == (edge == FCToastEdge.Bottom) }
+    var last by remember { mutableStateOf(shown) }
+    if (shown != null) last = shown
+    FCToastOverlay(
+        visible = shown != null,
+        modifier = Modifier.align(if (edge == FCToastEdge.Top) Alignment.TopCenter else Alignment.BottomCenter),
+        edge = edge,
+    ) {
         last?.let { FCToast(toastItem(it)) }
     }
 }
+
+private fun CrewToast?.isModeration(): Boolean = this is CrewToast.AlreadyReported || this is CrewToast.Blocked
 
 private fun toastItem(toast: CrewToast): FCToastItem = when (toast) {
     CrewToast.InviteRotated -> FCToastItem(icon = R.drawable.ic_check, message = "새 초대 링크를 만들었어요")
