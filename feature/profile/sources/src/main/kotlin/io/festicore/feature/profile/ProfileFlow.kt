@@ -47,6 +47,7 @@ fun ProfileFlow(
     entries: List<NavEntry<NavKey>>,
     onHidesTabBarChanged: (hides: Boolean, reservesSpace: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onSettledChange: (Boolean) -> Unit = {},
     coordinator: ProfileCoordinator = koinViewModel(),
 ) {
     val state by coordinator.collectAsState()
@@ -58,6 +59,7 @@ fun ProfileFlow(
         entries = entries,
         onBack = coordinator::goBack,
         modifier = modifier,
+        onSettledChange = onSettledChange,
     )
 }
 

@@ -51,6 +51,18 @@ class TimetableCoordinator :
         }
     }
 
+    /** 타임테이블 탭을 다시 눌렀다(메인 탭 재선택). 타임테이블만 남기고, 고르기를 닫으면 [goBack]처럼 [SchedulePickResult.Skipped]를 남긴다. */
+    fun goBackToRoot() = intent {
+        if (state.routes.size <= 1) return@intent
+        val closesPick = state.routes.drop(1).any { it is TimetableRoute.SchedulePick }
+        reduce {
+            state.copy(
+                routes = state.routes.take(1),
+                pendingPickResult = if (closesPick) SchedulePickResult.Skipped else state.pendingPickResult,
+            )
+        }
+    }
+
     /** 타임테이블 `search`(iOS `delegate(.search)`). [festivalId]는 지금 타임테이블 축제다. */
     fun onSearch(festivalId: String?) = openSetList(TimetableSetListMode.Search, festivalId)
 

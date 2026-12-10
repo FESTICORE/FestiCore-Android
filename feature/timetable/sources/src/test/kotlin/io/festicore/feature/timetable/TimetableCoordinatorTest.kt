@@ -146,4 +146,13 @@ class TimetableCoordinatorTest {
             containerHost.onSetListSetSelected("set_a")
         }
     }
+
+    @Test
+    fun `타임테이블 탭을 다시 누르면 타임테이블만 남기고 고르기를 닫으면 건너뛰기를 남긴다`() = runTest {
+        TimetableCoordinator().test(this, initialState = TimetableCoordinatorState(routes = listOf(TimetableRoute.Timetable, pick))) {
+            containerHost.goBackToRoot()
+            expectState { copy(routes = listOf(TimetableRoute.Timetable), pendingPickResult = SchedulePickResult.Skipped) }
+            containerHost.goBackToRoot()
+        }
+    }
 }

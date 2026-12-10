@@ -26,8 +26,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import io.festicore.ui.designkit.component.navigation.FCTabBarTab
+import io.festicore.ui.sharedui.navigation.FCNavDisplay
 import kotlinx.serialization.Serializable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
@@ -41,6 +41,7 @@ import org.robolectric.annotation.Config
 /**
  * 탭마다 스택 항목을 탭 밖(`HomeWithCovers`)에서 만들고 고른 탭만 그리는 방식을 확인한다(이슈 #200).
  * 탭을 바꿔도 화면 ViewModel · 저장 상태가 남고, 스택에서 빠진 항목은 탭이 안 보여도 정리된다.
+ * 탭 흐름처럼 고른 탭은 [FCNavDisplay]로 그려 공통 래퍼가 이 보존을 깨지 않는지도 함께 본다.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -100,11 +101,11 @@ class TabStateRetentionTest {
             liveContent = { onHidesTabBarChanged, _ ->
                 // 스택이 쌓인 라이브 탭처럼 탭 바를 보인다.
                 LaunchedEffect(Unit) { onHidesTabBarChanged(false) }
-                NavDisplay(entries = liveEntries, onBack = {})
+                FCNavDisplay(entries = liveEntries, onBack = {})
             },
             flagContent = { Text("깃발 흐름") },
             myContent = { Text("마이 흐름") },
-            timetableContent = { NavDisplay(entries = timetableEntries, onBack = {}) },
+            timetableContent = { FCNavDisplay(entries = timetableEntries, onBack = {}) },
         )
     }
 

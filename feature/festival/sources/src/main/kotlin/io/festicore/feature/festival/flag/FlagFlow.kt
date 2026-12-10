@@ -40,6 +40,7 @@ fun FlagFlow(
     entries: List<NavEntry<NavKey>>,
     input: FlagTabInput,
     modifier: Modifier = Modifier,
+    onSettledChange: (Boolean) -> Unit = {},
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
 ) {
@@ -57,6 +58,7 @@ fun FlagFlow(
         entries = entries,
         onBack = coordinator::goBack,
         modifier = modifier,
+        onSettledChange = onSettledChange,
     )
 }
 

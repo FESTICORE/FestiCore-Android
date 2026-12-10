@@ -32,6 +32,7 @@ fun TimetableFlow(
     entries: List<NavEntry<NavKey>>,
     onHidesTabBarChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onSettledChange: (Boolean) -> Unit = {},
     coordinator: TimetableCoordinator = koinViewModel(),
     timetableViewModel: TimetableViewModel = koinViewModel(),
 ) {
@@ -53,6 +54,7 @@ fun TimetableFlow(
         entries = entries,
         onBack = coordinator::goBack,
         modifier = modifier,
+        onSettledChange = onSettledChange,
     )
 }
 

@@ -1,5 +1,6 @@
 package io.festicore.app.navigation.main
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -29,6 +30,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.festicore.app.navigation.bearer.BearerEntryHost
 import io.festicore.app.navigation.maintab.LiveTabRequest
 import io.festicore.app.navigation.maintab.MainTabCoordinator
+import io.festicore.app.navigation.maintab.MainTabCoordinatorSideEffect
 import io.festicore.app.navigation.maintab.MainTabScreen
 import io.festicore.app.navigation.splash.LaunchTransitions
 import io.festicore.app.navigation.splash.RootScreen
@@ -261,6 +263,17 @@ private fun HomeWithCovers(
             }
         }
     }
+    mainTab.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is MainTabCoordinatorSideEffect.BackToRoot ->
+                when (sideEffect.tab) {
+                    FCTabBarTab.Live -> festivalCoordinator.goBackToRoot()
+                    FCTabBarTab.Timetable -> timetableCoordinator.goBackToRoot()
+                    FCTabBarTab.Flag -> flagCoordinator.goBackToRoot()
+                    FCTabBarTab.My -> profileCoordinator.goBackToRoot()
+                }
+        }
+    }
     // 탭마다 스택 항목을 탭 밖에서 만들어 둔다. 고른 탭만 그려도 다른 탭의 화면 ViewModel · 저장 상태가 남고(iOS `TabView`),
     // 스택에서 빠진 항목(계정 변경 정리 등)은 탭이 안 보여도 바로 정리된다(Navigation 3 `rememberDecoratedNavEntries` 여러 백스택).
     val festivalEntries =
@@ -397,6 +410,24 @@ private fun HomeWithCovers(
         WebPage,
         () -> Unit,
     ) -> Unit = { page, onBackToRoot -> WebScreen(page = page, onBackToRoot = onBackToRoot) }
+    // 첫 탭이 아닌 탭의 첫 화면에서 시스템 뒤로 가기는 첫 탭으로 간다. 흐름 전환이 끝난 뒤에만 받는다(pop 직후 연타로 탭이 바뀌지 않게).
+    // 흐름 스택이 쌓여 있으면 흐름의 FCNavDisplay가 먼저 받는다. 첫 탭 첫 화면은 이 처리가 꺼져 있어 전처럼 앱 밖으로 나간다.
+    val flagFlowState by flagCoordinator.collectAsState()
+    val profileFlowState by profileCoordinator.collectAsState()
+    val timetableFlowState by timetableCoordinator.collectAsState()
+    var isSelectedTabSettled by remember { mutableStateOf(false) }
+    val isSelectedTabAtRoot =
+        mainTabState.selectedTab != MainTabCoordinator.FIRST_TAB &&
+            when (mainTabState.selectedTab) {
+                FCTabBarTab.Live -> festivalState.routes.size == 1
+                FCTabBarTab.Timetable -> timetableFlowState.routes.size == 1
+                FCTabBarTab.Flag -> flagFlowState.routes.size == 1
+                FCTabBarTab.My -> profileFlowState.routes.size == 1
+            }
+    BackHandler(enabled = isSelectedTabAtRoot && !state.hasCover && state.loginSheet == null) {
+        if (isSelectedTabSettled) mainTab.onBackAtTabRoot()
+    }
+    val onSettledChange: (Boolean) -> Unit = { isSelectedTabSettled = it }
     Box(modifier = Modifier.fillMaxSize()) {
         Box(
             modifier =
@@ -412,6 +443,7 @@ private fun HomeWithCovers(
                 liveContent = { onHidesTabBarChanged, onFlagTabRequested ->
                     FestivalFlow(
                         entries = festivalEntries,
+                        onSettledChange = onSettledChange,
                         onHidesTabBarChanged = onHidesTabBarChanged,
                         onFlagTabRequested = onFlagTabRequested,
                         onLoginRequested = { context ->
@@ -426,6 +458,7 @@ private fun HomeWithCovers(
                 flagContent = {
                     FlagFlow(
                         entries = flagEntries,
+                        onSettledChange = onSettledChange,
                         input = flagBoard.flagTabInput(accountId),
                         coordinator = flagCoordinator,
                         flagViewModel = flagViewModel,
@@ -434,6 +467,7 @@ private fun HomeWithCovers(
                 myContent = { onHidesTabBarChanged ->
                     ProfileFlow(
                         entries = profileEntries,
+                        onSettledChange = onSettledChange,
                         onHidesTabBarChanged = onHidesTabBarChanged,
                         coordinator = profileCoordinator,
                     )
@@ -441,6 +475,7 @@ private fun HomeWithCovers(
                 timetableContent = { onHidesTabBarChanged ->
                     TimetableFlow(
                         entries = timetableEntries,
+                        onSettledChange = onSettledChange,
                         onHidesTabBarChanged = onHidesTabBarChanged,
                         coordinator = timetableCoordinator,
                         timetableViewModel = timetableViewModel,

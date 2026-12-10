@@ -51,6 +51,7 @@ fun FestivalFlow(
     entries: List<NavEntry<NavKey>>,
     onHidesTabBarChanged: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onSettledChange: (Boolean) -> Unit = {},
     onFlagTabRequested: () -> Unit = {},
     onLoginRequested: (FestivalLoginContext?) -> Unit = {},
     onTermsAcceptanceRequested: () -> Unit = {},
@@ -75,6 +76,7 @@ fun FestivalFlow(
         entries = entries,
         onBack = coordinator::goBack,
         modifier = modifier,
+        onSettledChange = onSettledChange,
     )
     // 준비 화면이 이동을 막은 동안에는 뒤로 가기를 여기서 받고 버린다. 게이트로 넘기면 스택이 그대로라 막힘이 풀린 뒤에도 뒤로 가기를 받지 않는다.
     BackHandler(enabled = state.prepNavigationBlocked) {}

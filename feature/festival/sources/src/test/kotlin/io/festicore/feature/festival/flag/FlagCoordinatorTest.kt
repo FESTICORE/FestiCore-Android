@@ -90,4 +90,14 @@ class FlagCoordinatorTest {
         assertTrue(coordinator.onAccountChanged("usr_2"))
         assertTrue(coordinator.container.stateFlow.value == FlagCoordinatorState())
     }
+
+    @Test
+    fun `깃발 탭을 다시 누르면 목록만 남긴다`() = runTest {
+        val onTransfer = FlagCoordinatorState(routes = listOf(FlagRoute.Directory, detail, FlagRoute.FestivalTransfer(detail.flagId)))
+        FlagCoordinator().test(this, initialState = onTransfer) {
+            containerHost.goBackToRoot()
+            expectState { copy(routes = listOf(FlagRoute.Directory)) }
+            containerHost.goBackToRoot()
+        }
+    }
 }
