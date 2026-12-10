@@ -73,6 +73,10 @@ jobs:
             app/build/outputs/bundle/prodRelease/app-prod-release.aab
             app/build/outputs/mapping/prodRelease/mapping.txt
 
+      # iOS release_notes.rb처럼 앱 버전으로 출시 노트 문구를 고른다(fastlane/release_notes.yml)
+      - name: 출시 노트 생성
+        run: python3 fastlane/release_notes.py "$RUNNER_TEMP/whatsnew"
+
       - name: Play Console 업로드
         if: ${{ env.PLAY_UPLOAD_ENABLED == 'true' }}
         uses: r0adkll/upload-google-play@v1
@@ -83,3 +87,4 @@ jobs:
           mappingFile: app/build/outputs/mapping/prodRelease/mapping.txt
           track: ${{ inputs.track }}
           status: draft
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew

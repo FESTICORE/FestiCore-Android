@@ -29,6 +29,9 @@ def steps_for(files, run_all):
     if touched(".claude/hooks", ".claude/scripts", ".githooks", ".claude/settings.json",
                "gradle/svg-to-vector.py", "gradle/sync-design-tokens"):
         steps.append(("hooks-test", [sys.executable, "-m", "unittest", "discover", "-s", os.path.join(".claude", "hooks", "tests")], ".", {}))
+    # Play 스토어 메타데이터 · 출시 노트 스크립트가 바뀌면 길이 제한과 문구 선택을 본다
+    if touched("fastlane"):
+        steps.append(("fastlane-test", [sys.executable, "-m", "unittest", "discover", "-s", "fastlane", "-p", "test_*.py"], ".", {}))
     # 모듈 경계(저장소 API 등)는 빠르니 코드가 바뀌면 항상 본다
     if run_all or files:
         steps.append(("boundaries", [os.path.join(".claude", "scripts", "check-boundaries")], ".", {}))
@@ -53,6 +56,8 @@ def check_log(name, log):
     """종료 코드 0이어도 실패로 볼 경우. 이유를 돌려준다."""
     if name == "hooks-test" and re.search(r"^Ran 0 tests", log, re.M):
         return "훅 테스트가 0개 실행됐습니다. .claude/hooks/tests를 확인하세요."
+    if name == "fastlane-test" and re.search(r"^Ran 0 tests", log, re.M):
+        return "fastlane 테스트가 0개 실행됐습니다. fastlane/test_*.py를 확인하세요."
     return ""
 
 

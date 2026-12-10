@@ -59,10 +59,10 @@ release 빌드는 업로드 키 값 네 개(`FESTICORE_UPLOAD_STORE_FILE` · `_S
 
 1. Play Console에서 앱을 만들고 패키지 이름 `io.festicore.co`로 정한다.
 2. Play App Signing을 사용하고, 첫 AAB를 내부 테스트 트랙에 직접 올린다. 이때 올린 키가 업로드 키로 등록된다.
-3. 앱 콘텐츠: 개인정보처리방침 URL, 데이터 보안(위 "계정 · 콘솔 작업"의 위치 · 분석 · 진단 항목), 광고 포함 여부(AdMob), 콘텐츠 등급, 대상 연령을 입력한다.
-4. 스토어 등록정보: 앱 이름, 짧은 설명 · 자세한 설명, 아이콘 512px, 그래픽 이미지 1024×500, 휴대전화 스크린샷 2장 이상을 넣는다.
+3. 앱 콘텐츠: 개인정보처리방침 URL(`https://festicore.up.railway.app/api/v1/legal/privacy`), 데이터 보안(위 "계정 · 콘솔 작업"의 위치 · 분석 · 진단 항목, 그리고 기기 ID · 광고 데이터를 광고 · 추적 목적으로 수집 · 공유), 광고 ID 선언(사용함 · 광고), 광고 포함 여부(AdMob), 콘텐츠 등급, 대상 연령을 입력한다.
+4. 스토어 등록정보: 앱 이름 · 짧은 설명 · 자세한 설명은 `fastlane/metadata/android/ko-KR`의 문구(iOS App Store 문구와 같음)를 넣고, 아이콘 512px, 그래픽 이미지 1024×500, 휴대전화 스크린샷 2장 이상을 넣는다.
 5. Play 앱 서명 키의 SHA-1을 Google OAuth Android 클라이언트와 Routes API 키 제한에 추가한다(업로드 키 SHA-1과 다르다).
 6. Google Cloud 서비스 계정을 만들어 Play Console 사용자로 초대하고 JSON 키를 CI 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다.
 7. CI 비밀 `FESTICORE_UPLOAD_KEYSTORE_BASE64`(`base64 -i ~/.festicore/festicore-upload.jks`) · `FESTICORE_UPLOAD_STORE_PASSWORD` · `FESTICORE_UPLOAD_KEY_ALIAS` · `FESTICORE_UPLOAD_KEY_PASSWORD`와 prod 설정 값을 등록한다.
 
-이후 배포는 Actions의 `Play 릴리스` 워크플로를 수동 실행한다(빌드 번호 · 트랙 입력). 업로드는 초안(draft)으로 올라가고 출시는 Play Console에서 사람이 승인한다.
+이후 배포는 Actions의 `Play 릴리스` 워크플로를 수동 실행한다(빌드 번호 · 트랙 입력). 출시 노트는 `fastlane/release_notes.py`가 앱 버전으로 `fastlane/release_notes.yml`에서 골라 붙인다(iOS와 같은 문구 · 규칙). 업로드는 초안(draft)으로 올라가고 출시는 Play Console에서 사람이 승인한다.
