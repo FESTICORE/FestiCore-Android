@@ -195,6 +195,15 @@ class TimetableViewModel(
         }
     }
 
+    /** "내 일정 다시 불러오기"(iOS `scheduleRetryTapped`). 서버 일정을 읽지 못해 이 기기에만 반영된 상태에서 다시 읽는다. */
+    fun onScheduleRetryClicked() = intent {
+        plan {
+            if (!state.canRetrySchedule) return@plan
+            effects += ScheduleEffect.Track(AnalyticsEvent.UiAction(AnalyticsButton.TimetableScheduleRetry, AnalyticsScreen.Timetable))
+            loadSchedule()
+        }
+    }
+
     /**
      * 내 일정 고르기 결과(iOS `handleSchedulePickDelegate`). Coordinator가 고르기를 닫고 넘긴다. 시스템 뒤로는 [SchedulePickResult.Skipped].
      * 저장했으면 서버에 맞춰진 목록으로 내 일정을 바꾸고 보드에 알린다. 이미 닫힌(축제 · 계정 · 팩이 바뀐) 고르기의 결과는 버린다.

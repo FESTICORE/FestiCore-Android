@@ -210,6 +210,28 @@ class TimetableScheduleSyncTest {
     }
 
     @Test
+    fun retryTapReloadsServerScheduleWhenLocalOnly() = runTest {
+        schedule = FakeScheduleUseCase(listOf(Result.success(FestivalSchedule(listOf("noise")))))
+        val local = readyState().copy(scheduleSync = TimetableScheduleSync.LocalOnly)
+        assertTrue(local.canRetrySchedule)
+        viewModel().test(this, initialState = local) {
+            containerHost.onScheduleRetryClicked()
+            expectState { copy(scheduleSync = TimetableScheduleSync.Loading, loadRequestId = 1) }
+            expectState { copy(mySetIds = setOf("noise"), scheduleSync = TimetableScheduleSync.Ready).derived() }
+        }
+    }
+
+    @Test
+    fun retryTapIsIgnoredUnlessLocalOnly() = runTest {
+        assertFalse(readyState().canRetrySchedule)
+        assertFalse(readyState().copy(scheduleSync = TimetableScheduleSync.LocalOnly, isSaving = true).canRetrySchedule)
+        assertFalse(readyState().copy(scheduleSync = TimetableScheduleSync.LocalOnly, isPickOpen = true).canRetrySchedule)
+        viewModel().test(this, initialState = readyState()) {
+            containerHost.onScheduleRetryClicked()
+        }
+    }
+
+    @Test
     fun rejectedSaveReloadsServerSchedule() = runTest {
         schedule =
             FakeScheduleUseCase(

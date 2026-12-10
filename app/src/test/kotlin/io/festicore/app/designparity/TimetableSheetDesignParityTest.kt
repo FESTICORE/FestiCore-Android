@@ -62,7 +62,7 @@ class TimetableSheetDesignParityTest {
                 TimetableContent(
                     state = TimetableState(days = listOf(day), source = "공식 출처"),
                     onSearchClicked = {}, onDaySelected = {}, onRetryClicked = {}, onNotifyClicked = {},
-                    onMineOnlyToggled = {}, onSchedulePickClicked = {}, onChangeBannerClicked = {},
+                    onMineOnlyToggled = {}, onSchedulePickClicked = {}, onScheduleRetryClicked = {}, onChangeBannerClicked = {},
                     onSetClicked = { selected = it }, onZoomChanged = {}, onScheduleToggled = {}, onSetDetailDismissed = {},
                 )
             }
@@ -188,7 +188,7 @@ class TimetableSheetDesignParityTest {
         TimetableContent(
             state = TimetableState(contentStatus = TimetableContentStatus.NoFestival, setDetail = sheet),
             onSearchClicked = {}, onDaySelected = {}, onRetryClicked = {}, onNotifyClicked = {},
-            onMineOnlyToggled = {}, onSchedulePickClicked = {}, onChangeBannerClicked = {},
+            onMineOnlyToggled = {}, onSchedulePickClicked = {}, onScheduleRetryClicked = {}, onChangeBannerClicked = {},
             onSetClicked = {}, onZoomChanged = {}, onScheduleToggled = onToggle, onSetDetailDismissed = onDismiss,
         )
     }
