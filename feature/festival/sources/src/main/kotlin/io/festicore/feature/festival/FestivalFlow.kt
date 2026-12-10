@@ -1,4 +1,5 @@
 package io.festicore.feature.festival
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,10 +11,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import io.festicore.domain.festival.entity.FestivalPackDocument
 import io.festicore.domain.festival.pack.FestivalPackUseCase
-import io.festicore.feature.festival.common.FestivalTransitions
 import io.festicore.feature.festival.crew.CrewJoinScreen
 import io.festicore.feature.festival.crew.CrewScreen
 import io.festicore.feature.festival.festivallist.FestivalListScreen
@@ -27,6 +26,7 @@ import io.festicore.feature.festival.liveboard.crewcreate.CrewCreateScreen
 import io.festicore.feature.festival.notificationinbox.NotificationInboxScreen
 import io.festicore.feature.festival.prepguide.FestivalPrepFlagsScreen
 import io.festicore.feature.festival.zonemap.ZoneMapScreen
+import io.festicore.ui.sharedui.navigation.FCNavDisplay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
@@ -71,14 +71,13 @@ fun FestivalFlow(
     // 라이브 탭을 고를 때마다 흐름이 다시 그려진다(iOS `MainTabCoordinator` `.live` → `reloadCachedPacks`).
     LaunchedEffect(Unit) { listViewModel.onReloadCachedPacks() }
 
-    NavDisplay(
+    FCNavDisplay(
         entries = entries,
-        modifier = modifier,
         onBack = coordinator::goBack,
-        transitionSpec = { FestivalTransitions.push() },
-        popTransitionSpec = { FestivalTransitions.pop() },
-        predictivePopTransitionSpec = { FestivalTransitions.pop() },
+        modifier = modifier,
     )
+    // 준비 화면이 이동을 막은 동안에는 뒤로 가기를 여기서 받고 버린다. 게이트로 넘기면 스택이 그대로라 막힘이 풀린 뒤에도 뒤로 가기를 받지 않는다.
+    BackHandler(enabled = state.prepNavigationBlocked) {}
 }
 
 /**

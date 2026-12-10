@@ -1,6 +1,5 @@
 package io.festicore.feature.timetable
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -146,11 +145,5 @@ class TimetableCoordinatorTest {
         TimetableCoordinator().test(this) {
             containerHost.onSetListSetSelected("set_a")
         }
-    }
-
-    @Test
-    fun `push · pop은 다른 탭과 같은 350ms FastOutSlowIn이다`() {
-        assertEquals(350, TimetableTransitions.DURATION_MILLIS)
-        assertEquals(FastOutSlowInEasing, TimetableTransitions.easing)
     }
 }

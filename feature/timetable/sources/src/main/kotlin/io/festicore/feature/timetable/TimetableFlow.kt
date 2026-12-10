@@ -10,12 +10,12 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import io.festicore.feature.timetable.main.TimetableScreen
 import io.festicore.feature.timetable.main.TimetableViewModel
 import io.festicore.feature.timetable.schedulepick.SchedulePickScreen
 import io.festicore.feature.timetable.setlist.TimetableSetListScreen
 import io.festicore.feature.timetable.setlist.TimetableSetListViewModel
+import io.festicore.ui.sharedui.navigation.FCNavDisplay
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
@@ -49,13 +49,10 @@ fun TimetableFlow(
         coordinator.onPendingSetConsumed()
     }
 
-    NavDisplay(
+    FCNavDisplay(
         entries = entries,
-        modifier = modifier,
         onBack = coordinator::goBack,
-        transitionSpec = { TimetableTransitions.push() },
-        popTransitionSpec = { TimetableTransitions.pop() },
-        predictivePopTransitionSpec = { TimetableTransitions.pop() },
+        modifier = modifier,
     )
 }
 

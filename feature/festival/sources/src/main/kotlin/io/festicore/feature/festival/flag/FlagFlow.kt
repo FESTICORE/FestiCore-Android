@@ -12,15 +12,14 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import io.festicore.domain.festival.entity.FestivalFlagFollowResult
 import io.festicore.feature.festival.FlagLoginContext
 import io.festicore.feature.festival.FlagRoute
 import io.festicore.feature.festival.FlagTabInput
-import io.festicore.feature.festival.common.FestivalTransitions
 import io.festicore.feature.festival.flagdetail.FlagDetailContext
 import io.festicore.feature.festival.flagdetail.FlagDetailScreen
 import io.festicore.feature.festival.flagdetail.FlagDetailViewModel
+import io.festicore.ui.sharedui.navigation.FCNavDisplay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -54,13 +53,10 @@ fun FlagFlow(
     // 깃발 탭을 고를 때마다 흐름이 다시 그려져 목록 문맥을 다시 맞춘다(iOS `MTCSy` 깃발 탭 동기화). 값 변화는 [rememberFlagFlowEntries]가 맞춘다.
     LaunchedEffect(Unit) { flagViewModel.onFestivalChanged(input.selectedFestivalId) }
 
-    NavDisplay(
+    FCNavDisplay(
         entries = entries,
-        modifier = modifier,
         onBack = coordinator::goBack,
-        transitionSpec = { FestivalTransitions.push() },
-        popTransitionSpec = { FestivalTransitions.pop() },
-        predictivePopTransitionSpec = { FestivalTransitions.pop() },
+        modifier = modifier,
     )
 }
 
