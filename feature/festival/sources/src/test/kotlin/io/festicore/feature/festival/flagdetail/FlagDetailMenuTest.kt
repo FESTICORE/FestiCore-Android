@@ -19,8 +19,8 @@ import org.junit.Test
 import org.orbitmvi.orbit.test.test
 
 /**
- * 깃발 관리 메뉴(공유 · 다른 페스티벌로 옮기기)와 옮긴 뒤 다시 불러오기. Android 먼저(백엔드 #409).
- * 메뉴는 내 깃발 · 원래 기수 · 공동 기수 없음일 때만 보인다.
+ * '다른 페스티벌로 옮기기' 버튼과 옮긴 뒤 다시 불러오기. Android 먼저(백엔드 #409).
+ * 버튼은 내 깃발 · 원래 기수 · 공동 기수 없음일 때만 보인다.
  */
 class FlagDetailMenuTest {
     private val bearerDetail = FlagDetailFixtures.detail().copy(isBearer = true)
@@ -74,7 +74,7 @@ class FlagDetailMenuTest {
         }
     }
 
-    /** 공동 기수 · 원래 기수 아님 · 조회 실패 · 기수 아님이면 메뉴를 두지 않는다(상단 바는 공유 그대로). */
+    /** 공동 기수 · 원래 기수 아님 · 조회 실패 · 기수 아님이면 버튼을 두지 않는다. */
     @Test
     fun noMenuUnlessOwnerWithoutCoBearers() = runTest {
         listOf(
@@ -87,7 +87,7 @@ class FlagDetailMenuTest {
                 containerHost.onAppeared()
                 expectState { copy(loadGeneration = 1) }
                 expectState { copy(content = FlagDetailContent.Loaded(detail), lastLoadedAt = NOW) }
-                containerHost.onMenuTapped()
+                containerHost.onTransferTapped()
                 containerHost.onDisappeared()
                 expectState { copy(loadGeneration = 2) }
             }
@@ -95,28 +95,10 @@ class FlagDetailMenuTest {
     }
 
     @Test
-    fun menuRequestsFestivalTransfer() = runTest {
+    fun transferButtonRequestsFestivalTransfer() = runTest {
         viewModel().test(this, initialState = eligibleState) {
-            containerHost.onMenuTapped()
-            expectState { copy(isMenuPresented = true) }
-            containerHost.onMenuTransferTapped()
-            expectState { copy(isMenuPresented = false) }
+            containerHost.onTransferTapped()
             expectSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = "flg_1"))
-        }
-    }
-
-    @Test
-    fun menuShareClosesAndShares() = runTest {
-        viewModel().test(this, initialState = eligibleState) {
-            containerHost.onMenuTapped()
-            expectState { copy(isMenuPresented = true) }
-            containerHost.onMenuShareTapped()
-            expectState { copy(isMenuPresented = false) }
-            expectSideEffect(FlagDetailSideEffect.ShareRequested(url = "festicore://flag/flg_1", title = "호락호락"))
-            containerHost.onMenuTapped()
-            expectState { copy(isMenuPresented = true) }
-            containerHost.onMenuDismissed()
-            expectState { copy(isMenuPresented = false) }
         }
     }
 

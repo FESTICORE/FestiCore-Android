@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import io.festicore.domain.bearer.entity.BearerFestivalOption
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.feature.bearer.register.BearerFestivalList
@@ -70,14 +71,13 @@ class FlagFestivalTransferCaptureTest {
             isHidden = false,
         )
 
-    private fun detailState(isMenuPresented: Boolean, isBearer: Boolean = true) = FlagDetailState(
+    private fun detailState(isBearer: Boolean = true) = FlagDetailState(
         flagId = "flg_1",
         context = FlagDetailContext(hasSession = true),
         now = now,
         content = FlagDetailContent.Loaded(detail.copy(isBearer = isBearer)),
         lastLoadedAt = now,
         canTransferFestival = isBearer,
-        isMenuPresented = isMenuPresented,
     )
 
     private val busan = BearerFestivalOption(id = "fst_busan", name = "부산국제록페스티벌 2026", dateText = "11/30-12/1", hasPack = true)
@@ -93,40 +93,26 @@ class FlagFestivalTransferCaptureTest {
             isConfirming = isConfirming,
         )
 
+    /** 기수 상세는 상단 바 공유 그대로이고, 본문 아래에 '다른 페스티벌로 옮기기' 버튼이 있다. */
     @Test
     @Config(qualifiers = "w393dp-h852dp-notnight-xxhdpi")
-    fun bearerMenuLight() = bearerMenu("light")
-
-    @Test
-    @Config(qualifiers = "w393dp-h852dp-night-xxhdpi")
-    fun bearerMenuDark() = bearerMenu("dark")
-
-    private fun bearerMenu(theme: String) {
+    fun bearerShowsTransferButton() {
         val taps = mutableListOf<String>()
         composeRule.setContent {
-            FestiCoreTheme {
-                FlagDetailContent(
-                    state = detailState(isMenuPresented = true),
-                    onMenuTransferTapped = { taps += "transfer" },
-                    onMenuShareTapped = { taps += "share" },
-                )
-            }
+            FestiCoreTheme { FlagDetailContent(state = detailState(), onTransferTapped = { taps += "transfer" }) }
         }
-        composeRule.onNodeWithText("깃발 관리").assertExists()
-        composeRule.onNodeWithText("공유하기").assertExists()
-        composeRule.onNodeWithText("옮기면 계획·주로 있는 존·현장 상태가 초기화돼요.").assertExists()
-        capture("flag-detail-menu-$theme")
-        composeRule.onNodeWithText("다른 페스티벌로 옮기기").performClick()
+        composeRule.onNodeWithContentDescription("공유").assertExists()
+        composeRule.onNodeWithText("다른 페스티벌로 옮기기").performScrollTo().performClick()
         assertEquals(listOf("transfer"), taps)
     }
 
-    /** 기수가 아니면 상단 바는 공유 그대로이고 메뉴가 없다. */
+    /** 기수가 아니면 옮기기 버튼이 없다. */
     @Test
     @Config(qualifiers = "w393dp-h852dp-notnight-xxhdpi")
-    fun nonBearerKeepsShare() {
-        composeRule.setContent { FestiCoreTheme { FlagDetailContent(state = detailState(isMenuPresented = false, isBearer = false)) } }
+    fun nonBearerHasNoTransferButton() {
+        composeRule.setContent { FestiCoreTheme { FlagDetailContent(state = detailState(isBearer = false)) } }
         composeRule.onNodeWithContentDescription("공유").assertExists()
-        composeRule.onNodeWithContentDescription("깃발 관리").assertDoesNotExist()
+        composeRule.onNodeWithText("다른 페스티벌로 옮기기").assertDoesNotExist()
     }
 
     @Test

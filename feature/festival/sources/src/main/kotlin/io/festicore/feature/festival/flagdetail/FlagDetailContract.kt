@@ -28,6 +28,9 @@ sealed interface FlagDetailToast {
 
     data object AlreadyReported : FlagDetailToast
 
+    /** 신고를 접수했다(차단 안내 팝업을 띄우지 않을 때). */
+    data object Reported : FlagDetailToast
+
     data object PinFailed : FlagDetailToast
 
     data object ReportFailed : FlagDetailToast
@@ -69,10 +72,8 @@ data class FlagDetailState(
     val pinOverride: Boolean? = null,
     val toast: FlagDetailToast? = null,
     val reportSheet: FlagReportSheetState? = null,
-    /** 내 깃발 · 원래 기수 · 공동 기수 없음. 이때만 상단 바 공유 대신 깃발 관리 메뉴(공유 · 다른 페스티벌로 옮기기)를 둔다. */
+    /** 내 깃발 · 원래 기수 · 공동 기수 없음. 이때만 본문 아래에 '다른 페스티벌로 옮기기' 버튼을 둔다(iOS `showsTransferMenu`). */
     val canTransferFestival: Boolean = false,
-    /** 깃발 관리 메뉴 시트(Figma S07 G 크루장 메뉴와 같은 모양). */
-    val isMenuPresented: Boolean = false,
     val followOverride: FlagDetailFollowOverride? = null,
     val loadGeneration: Int = 0,
 ) {
