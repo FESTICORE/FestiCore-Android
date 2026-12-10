@@ -48,6 +48,7 @@ fun SettingsHomeScreen(
     onBackRequested: () -> Unit,
     onAppearanceRequested: () -> Unit,
     onHomeWidgetRequested: () -> Unit,
+    onLockScreenRequested: () -> Unit = {},
     onNotificationsRequested: () -> Unit = {},
     onAccountRequested: () -> Unit,
     onNoticeListRequested: () -> Unit,
@@ -66,6 +67,8 @@ fun SettingsHomeScreen(
             SettingsHomeSideEffect.AppearanceRequested -> onAppearanceRequested()
 
             SettingsHomeSideEffect.NotificationsRequested -> onNotificationsRequested()
+
+            SettingsHomeSideEffect.LockScreenRequested -> onLockScreenRequested()
 
             SettingsHomeSideEffect.HomeWidgetRequested -> onHomeWidgetRequested()
 
@@ -103,6 +106,7 @@ fun SettingsHomeScreen(
         onAppearanceTapped = viewModel::onAppearanceTapped,
         onAnalyticsTapped = viewModel::onAnalyticsTapped,
         onHomeWidgetTapped = viewModel::onHomeWidgetTapped,
+        onLockScreenTapped = viewModel::onLockScreenTapped,
         onNotificationsTapped = viewModel::onNotificationsTapped,
         onAccountTapped = viewModel::onAccountTapped,
         onBlockedListTapped = onBlockedListRequested,
@@ -121,7 +125,7 @@ fun SettingsHomeScreen(
 
 /**
  * 설정 홈(순수 UI). 앱 · 계정(로그인했을 때만) · 정보 · 개인정보 선택 그룹과 버전(iOS 순서).
- * 알림은 서버 설정 편집을 제공한다. Android에 대응하지 않는 잠금화면 줄은 숨긴다.
+ * 알림은 서버 설정 편집을 제공한다. 잠금화면은 Live Update 설정을 연다.
  *
  * @param appVersion 앱 버전 이름. 없으면 버전 줄을 숨긴다.
  */
@@ -134,6 +138,7 @@ fun SettingsHomeContent(
     onAppearanceTapped: () -> Unit = {},
     onAnalyticsTapped: () -> Unit = {},
     onHomeWidgetTapped: () -> Unit = {},
+    onLockScreenTapped: () -> Unit = {},
     onNotificationsTapped: () -> Unit = {},
     onAccountTapped: () -> Unit = {},
     onBlockedListTapped: () -> Unit = {},
@@ -155,6 +160,8 @@ fun SettingsHomeContent(
         ) {
             SettingsSection(title = "앱") {
                 FCListRow(label = "알림", onClick = onNotificationsTapped)
+                SettingsRowDivider()
+                FCListRow(label = "잠금화면", onClick = onLockScreenTapped)
                 SettingsRowDivider()
                 FCListRow(label = "홈 화면 위젯", onClick = onHomeWidgetTapped)
                 SettingsRowDivider()

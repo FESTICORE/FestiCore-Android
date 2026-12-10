@@ -27,6 +27,8 @@ androidx-core = "1.18.0"
 lottie = "6.7.1"
 coil = "3.6.3"
 browser = "1.10.0"
+# 잠금화면 Live Update 보정 갱신(inexact, Apache-2.0). 정확 알람 · 포그라운드 서비스 대신 쓴다
+work = "2.11.2"
 firebase-bom = "35.2.0"
 mixpanel-android = "8.12.0"
 sentry-android = "8.65.1"
@@ -80,6 +82,7 @@ coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" 
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 coil-test = { module = "io.coil-kt.coil3:coil-test", version.ref = "coil" }
 browser = { module = "androidx.browser:browser", version.ref = "browser" }
+work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 firebase-common = { module = "com.google.firebase:firebase-common" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }

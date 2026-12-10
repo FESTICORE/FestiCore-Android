@@ -39,7 +39,7 @@ iOS 대응: `Projects/Feature/Profile/Sources/Main/{Reducer/ProfileFeature.swift
 iOS 대응: `Settings/{Reducer/SettingsHomeFeature.swift,View/SettingsHomeView.swift}`, 테스트 `SettingsHomeFeatureTests`. 설계 화면 3 · 쟁점 M4 · M5 · M11 · "문서 주소 규칙".
 
 1. 화면: 배경 `backgroundNormal`, `FCTopBar(Back, "설정")`. 세로 스크롤(간격 `P24`, 좌우 `P16`, 위 `P16`). 그룹 = 제목(`baseFootnoteBold` · `labelAssistive`, 좌우 `P4`, 간격 `P8`) + `backgroundElevated` r16 카드, 줄 사이 구분선(1, `lineNormal`, 좌우 `P16` 안쪽).
-2. 앱 그룹: "화면 모드"(값 = `시스템 설정` / `라이트` / `다크`, 저장소 값을 따른다). "알림"(M4, P0 전) · "잠금화면"(M5, 라이브 액티비티 단계 전) 줄은 숨긴다.
+2. 앱 그룹: "알림" · "잠금화면" · "홈 화면 위젯" · "화면 모드"(값 = `시스템 설정` / `라이트` / `다크`, 저장소 값을 따른다). "잠금화면"은 Live Update 설정(`당일 자동 시작` 기본 꺼짐, 시스템 설정 열기)을 연다(`service/liveupdate/.spec/live-update.md`).
 3. 계정 그룹: `profile != null || hasSession`일 때만. "계정"(값 = 닉네임). 그 외에는 계정 줄 입력을 무시한다.
 4. 정보 그룹: "공지사항" · "정보 출처" · "이용약관" · "개인정보 처리방침" · "위치기반서비스 이용약관". 문서 4종은 `LegalDocumentUrls.url(sources | terms | privacy | location)`을 앱 안 `WebScreen`으로 연다(M11, 제목 = 줄 이름). 주소가 없으면(기준 주소가 https · host가 아님) 화면을 열지 않고 `FCDialog("문서를 열 수 없어요", "잠시 후 다시 시도해 주세요.")`, 이미 떠 있으면 다시 띄우지 않는다. 연 뒤 이동은 `WebScreen` 정책.
 5. 버전: "FESTICORE v{versionName}"(`baseCaption1Regular` · `labelAssistive`, 가운데). `PackageManager.getPackageInfo(packageName).versionName`, 읽지 못하면 숨긴다.

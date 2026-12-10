@@ -22,6 +22,7 @@ service/{pack,device,auth}/interface  계약 · 공개 타입 (iOS `Service/*/In
 service/{pack,device,auth}/sources    구현 · di/ (iOS `Service/*/Sources`)
 service/serviceassembly           service Koin 목록 (iOS `Service/ServiceAssembly`)
 service/analytics/{interface,sources}  event/ · usecase/(AnalyticsUseCase) 계약 / configuration/ · usecase/ · di/ Mixpanel 구현 (iOS `Service/FestiCoreAnalytics`, Sentry 초기화 포함)
+service/liveupdate/{interface,sources}  `LiveUpdateController` · `LiveUpdateHost` 계약 / 잠금화면 Live Update 알림 · WorkManager 보정 · di/ (iOS `UI/FestiCoreLiveActivity`)
 service/config                    Firebase 초기화 `FirebaseConfiguration` (iOS `Service/FestiCoreConfig`, Koin 등록 없음)
 core/{이름}                       network · storage · logger · utility
 core/network/{interface,sources}  요청 함수 · 오류 · JSON · WebSocket 계약 / HttpClient · WebSocket 구현 · di/
@@ -47,6 +48,8 @@ service/festivalcatalog → domain/festival/sources (서비스 계약 · 응답 
 app → core/coreassembly · service/serviceassembly · feature/featureassembly  (Koin 목록만, 정의 없음)
 app → service/auth/interface · core/storage/interface · core/*  (루트 Coordinator가 세션 · 저장소를 직접 쓴다)
 app → feature/onboarding  (interface 없는 단일 feature, iOS처럼 app이 직접 의존)
+app → service/liveupdate/interface  (`FestiCoreApplication`이 `LiveUpdateHost`를 구현하고 `LiveUpdateController.start`를 부른다)
+service/liveupdate/sources → domain/festival/interface(`presentWidget` · `FestivalWidgetUseCase`) · core/storage/interface · core/utility · androidx.work
 app → service/config  (`FestiCoreApplication.onCreate`가 `FirebaseConfiguration.configure`를 부른다)
 app → service/analytics/{interface,sources}  (`FestiCoreAnalyticsConfiguration.configure` · 계정 reset)
 service/analytics/sources → service/analytics/interface · core/logger · mixpanel-android · sentry-android
@@ -54,7 +57,7 @@ service/analytics/sources → service/analytics/interface · core/logger · mixp
 service/auth/sources · service/pack/sources → core/network/sources (createFestiCoreHttpClient · createFestiCoreWebSocketClient)
 ```
 
-- `service/{pack,device,auth,analytics}` · `core/{network,storage}`의 `sources`는 main(`implementation`/`api`)으로 `*assembly` · app · `service/auth/sources` · `service/pack/sources`만 의존한다. 테스트는 `testImplementation(...:sources)` 허용(`check-boundaries`). 패키지는 interface · sources가 같은 `io.festicore.service.pack` 등을 같이 쓴다. `core/storage`는 iOS 폴더처럼 `io.festiCore.core.storage.{secure,shared,onboarding}`로 나누고, 구현 파일 이름은 `DataStore<X>.kt`다.
+- `service/{pack,device,auth,analytics,liveupdate}` · `core/{network,storage}`의 `sources`는 main(`implementation`/`api`)으로 `*assembly` · app · `service/auth/sources` · `service/pack/sources`만 의존한다. 테스트는 `testImplementation(...:sources)` 허용(`check-boundaries`). 패키지는 interface · sources가 같은 `io.festicore.service.pack` 등을 같이 쓴다. `core/storage`는 iOS 폴더처럼 `io.festiCore.core.storage.{secure,shared,onboarding}`로 나누고, 구현 파일 이름은 `DataStore<X>.kt`다.
 - feature는 service · core 중 `:service:analytics:interface` · `:core:location:interface` · `:core:storage:interface`만 의존한다(iOS feature가 `FestiCoreAnalyticsInterface` · `FestiCoreLocationInterface` · `FestiCoreStorageInterface`를 직접 import하는 것과 같다, 설계 R6 쟁점 F2, `check-boundaries`). 위치 API(`android.location` · `androidx.core.location`)는 `core/location/sources`에서만 쓴다.
 - interface 없는 단일 feature 모듈(`feature/onboarding`)은 app · `feature/featureassembly`만 의존한다(`check-boundaries`).
 
@@ -100,7 +103,8 @@ service/auth/sources · service/pack/sources → core/network/sources (createFes
 | `UI/FestiCoreDesignKit` · `UI/FestiCoreDesignSystem` | `ui/designkit` | 토큰은 FestiCore-DesignSystem에서 생성 |
 | `UI/FestiCoreSharedUI` | `ui/sharedui` | `FCRemoteImage`(원격 이미지, Coil 3 `coil-compose` + `coil-network-okhttp`, Apache-2.0) · `FCSetSheet`(공연 상세 시트 내용) · 토스트 프리셋 `FCToastItems.scheduleAdded` · 신고 시트 `FCReportSheet`를 옮겼다. 외부 링크 열기 `openExternalUrl`(Custom Tabs, `androidx.browser`, Apache-2.0, iOS `openURL`)는 feature가 함께 쓴다. 로더는 Koin이 아닌 Coil 싱글톤이고 `app`이 `installFestiCoreImageLoader`로 설정한다. 동작은 `ui/sharedui/.spec/remote-image.md`. SVG 처리기 · 나머지 토스트 프리셋은 아직 옮기지 않았다 |
 | `UI/FestiCoreAnimation` | `ui/animation` | `lottie/`(iOS `Sources/Lottie`) `FestiCoreLottieView` · `FestiCoreAnimationAsset`(`lottie-compose`, Apache-2.0). JSON은 iOS `Resources`와 같은 파일을 `res/raw`에 둔다. 원격 · `.lottie` 소스와 GIF(`FestiCoreAnimationView`)는 아직 옮기지 않았다 |
-| `UI/FestiCoreLiveActivity` · `Widget/` · `Extension/` | 없음 | Android 대응은 별도 결정 |
+| `UI/FestiCoreLiveActivity` | `service/liveupdate/{interface,sources}` | 잠금화면 Live Update(1단계, 앱 단독). interface `LiveUpdateController`(start · refresh · onDismissed) · `LiveUpdateHost`(Application이 구현, 수신기 · Worker가 사용). sources `content/`(`decideLiveUpdate`: 위젯과 같은 `presentWidget`으로 문구 · 종료 사유 · 다음 경계 계산) · `notification/`(채널 `festicore_live_update`, API 36 이상 `setRequestPromotedOngoing`, 카운트다운 크로노미터, 지움 수신기) · `work/`(WorkManager 경계 1회 + 1시간 주기 보정, 정확 알람 · 포그라운드 서비스 없음) · `di/serviceLiveUpdateModule`. 설정 값은 `core/storage` `LiveUpdateSettingsStore`(자동 시작 기본 꺼짐 · 지운 날짜 키), 화면은 `feature/profile` 잠금화면. 서버 FCM 갱신 · 원격 시작은 2단계. 규칙 `service/liveupdate/.spec/live-update.md` |
+| `Widget/` · `Extension/` | `feature/festival` 홈 위젯(위젯) · 없음(알림 서비스 확장) | 홈 위젯 상태 계산 `presentWidget`은 `domain/festival/interface` `widget/`에 두어 Live Update와 함께 쓴다 |
 
 ## 모듈 추가
 

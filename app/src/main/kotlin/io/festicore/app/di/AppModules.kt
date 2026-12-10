@@ -3,6 +3,7 @@ package io.festicore.app.di
 import io.festicore.app.BuildConfig
 import io.festicore.app.application.MainActivityProvider
 import io.festicore.app.application.StoredAppearanceModeSettings
+import io.festicore.app.application.StoredLiveUpdateSettings
 import io.festicore.app.application.networkReconnects
 import io.festicore.app.deeplink.AppDeeplinkBridge
 import io.festicore.app.navigation.account.AccountCoordinator
@@ -26,6 +27,7 @@ import io.festicore.domain.timetable.sources.di.domainTimetableModule
 import io.festicore.domain.usernotification.sources.di.domainUserNotificationModule
 import io.festicore.feature.featureassembly.featureModules
 import io.festicore.feature.profile.appearance.AppearanceModeSettings
+import io.festicore.feature.profile.lockscreen.LiveUpdateSettings
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.auth.AuthSession
 import io.festicore.service.auth.expiry.SessionExpiryEvents
@@ -44,6 +46,7 @@ import org.koin.dsl.module
 private val appModule = module {
     single { MainActivityProvider() } binds arrayOf(ActivityProvider::class, LocationActivityProvider::class)
     single<AppearanceModeSettings> { StoredAppearanceModeSettings(get()) }
+    single<LiveUpdateSettings> { StoredLiveUpdateSettings(get()) }
     single { AppDeeplinkBridge(store = get(), scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     viewModel {
         val session = get<AuthSession>()

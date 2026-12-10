@@ -16,12 +16,14 @@ import io.festicore.core.storage.shared.DataStoreAppearanceModeStore
 import io.festicore.core.storage.shared.DataStoreBookedFestivalStore
 import io.festicore.core.storage.shared.DataStoreFestivalPackLocalStore
 import io.festicore.core.storage.shared.DataStoreLiveBoardPreferenceStore
+import io.festicore.core.storage.shared.DataStoreLiveUpdateSettingsStore
 import io.festicore.core.storage.shared.DataStoreLocationPermissionStore
 import io.festicore.core.storage.shared.DataStorePendingDeeplinkStore
 import io.festicore.core.storage.shared.DataStoreRecentSearchStore
 import io.festicore.core.storage.shared.DataStoreWidgetSnapshotStore
 import io.festicore.core.storage.shared.FestivalPackLocalStore
 import io.festicore.core.storage.shared.LiveBoardPreferenceStore
+import io.festicore.core.storage.shared.LiveUpdateSettingsStore
 import io.festicore.core.storage.shared.LocationPermissionStore
 import io.festicore.core.storage.shared.PendingDeeplinkStore
 import io.festicore.core.storage.shared.RecentSearchStore
@@ -40,6 +42,8 @@ private val Context.festivalPackDataStore: DataStore<Preferences> by preferences
 private val Context.appearanceDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_appearance")
 private val Context.locationPermissionDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_location_permission")
 
+private val Context.liveUpdateDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_live_update")
+
 private val Context.widgetDataStore: DataStore<Preferences> by preferencesDataStore(name = "festicore_widget")
 
 val coreStorageModule = module {
@@ -54,4 +58,5 @@ val coreStorageModule = module {
     single<FestivalPackLocalStore> { DataStoreFestivalPackLocalStore(androidContext().festivalPackDataStore) }
     single<AppearanceModeStore> { DataStoreAppearanceModeStore(androidContext().appearanceDataStore) }
     single<LocationPermissionStore> { DataStoreLocationPermissionStore(androidContext().locationPermissionDataStore) }
+    single<LiveUpdateSettingsStore> { DataStoreLiveUpdateSettingsStore(androidContext().liveUpdateDataStore) }
 }
