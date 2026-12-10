@@ -35,6 +35,9 @@ sealed interface CrewToast {
 
     data object AlreadyReported : CrewToast
 
+    /** 크루장 신고 접수(차단 안내 없이 토스트만). */
+    data object ReportReceived : CrewToast
+
     data class Blocked(val nickname: String) : CrewToast
 }
 

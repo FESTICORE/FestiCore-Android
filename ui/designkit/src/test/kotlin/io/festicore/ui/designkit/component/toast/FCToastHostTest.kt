@@ -33,6 +33,31 @@ class FCToastHostTest {
     @Test
     fun `키보드와 내비게이션 높이 중 큰 값만 적용한다`() = assertBottomGap(navigation = 48, ime = 180)
 
+    @Test
+    fun `위쪽 토스트는 상태 표시줄 아래 30만큼 떨어진다`() {
+        lateinit var view: View
+        composeRule.setContent {
+            view = LocalView.current
+            FCToastHost(
+                item = FCToastItem(R.drawable.ic_check, "저장했어요"),
+                onItemChange = {},
+                duration = 1.hours,
+                edge = FCToastEdge.Top,
+                modifier = Modifier.fillMaxSize().testTag("host"),
+            ) {}
+        }
+        composeRule.runOnIdle {
+            view.dispatchApplyWindowInsets(
+                WindowInsets.Builder()
+                    .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, 24, 0, 0))
+                    .build(),
+            )
+        }
+        val host = composeRule.onNodeWithTag("host").getUnclippedBoundsInRoot()
+        val toast = composeRule.onNodeWithText("저장했어요").getUnclippedBoundsInRoot()
+        assertEquals(54f, (toast.top - host.top).value, 1f)
+    }
+
     private fun assertBottomGap(navigation: Int, ime: Int) {
         lateinit var view: View
         composeRule.setContent {

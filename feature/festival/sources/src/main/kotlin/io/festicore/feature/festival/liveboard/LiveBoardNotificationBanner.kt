@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,6 +32,8 @@ import java.time.Instant
 
 private val IconBoxSize = 40.dp
 private val IconSize = 16.dp
+private val ShadowRadius = 12.dp
+private const val SHADOW_OPACITY = 0.12f
 
 /**
  * 보드 상단 새 알림 배너(iOS `FestivalLiveBoardScreen.notificationBanner`). 누르면 종 아이콘과 같다(알림함).
@@ -43,11 +46,17 @@ internal fun LiveBoardNotificationBanner(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val shadowColor = FestiCoreSemanticColor.staticBlack.color.copy(alpha = SHADOW_OPACITY)
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(FestiCoreRadius.r20))
+                .shadow(
+                    elevation = ShadowRadius,
+                    shape = RoundedCornerShape(FestiCoreRadius.r20),
+                    ambientColor = shadowColor,
+                    spotColor = shadowColor,
+                ).clip(RoundedCornerShape(FestiCoreRadius.r20))
                 .background(FestiCoreSemanticColor.backgroundElevated.color)
                 .clickable(onClickLabel = "알림함으로 이동합니다", onClick = onClick)
                 .padding(FestiCoreSpacing.paddingP16),
@@ -58,7 +67,7 @@ internal fun LiveBoardNotificationBanner(
             modifier =
                 Modifier
                     .size(IconBoxSize)
-                    .background(FestiCoreSemanticColor.staticLime.color, RoundedCornerShape(FestiCoreRadius.r12)),
+                    .background(FestiCoreSemanticColor.accentPointLime.color, RoundedCornerShape(FestiCoreRadius.r12)),
             contentAlignment = Alignment.Center,
         ) {
             Image(

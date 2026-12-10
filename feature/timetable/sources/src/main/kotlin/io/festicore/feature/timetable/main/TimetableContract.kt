@@ -100,6 +100,12 @@ data class TimetableState(
     val canPickSchedule: Boolean
         get() = festivalId != null && isPublished && scheduleSync == TimetableScheduleSync.Ready && !isSaving
 
+    /** 서버 일정을 다시 읽어도 저장 중인 선택에 영향을 주지 않는지(iOS `canRetrySchedule`). */
+    val canRetrySchedule: Boolean
+        get() =
+            festivalId != null && isPublished && scheduleSync == TimetableScheduleSync.LocalOnly &&
+                !isSaving && !isPickOpen && uncertainSave == null
+
     /** 고른 날의 내 공연 수. */
     val mySetCount: Int get() = selectedDay?.sets?.count { it.id in mySetIds } ?: 0
 

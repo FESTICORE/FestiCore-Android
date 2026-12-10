@@ -60,6 +60,7 @@ private fun Preview(state: TimetableState) {
         onNotifyClicked = {},
         onMineOnlyToggled = {},
         onSchedulePickClicked = {},
+        onScheduleRetryClicked = {},
         onChangeBannerClicked = {},
         onSetClicked = {},
         onZoomChanged = {},

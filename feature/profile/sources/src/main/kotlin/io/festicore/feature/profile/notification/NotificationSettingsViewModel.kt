@@ -60,7 +60,8 @@ class NotificationSettingsViewModel(
                     state.copy(
                         loading = false,
                         terminal = isTerminal(error),
-                        error = message(error),
+                        // iOS처럼 이미 보이는 설정이 있으면 다시 읽기 실패는 조용히 넘긴다.
+                        error = if (state.values.isNotEmpty() && !isTerminal(error)) null else message(error),
                         errorRevision =
                             state.errorRevision + 1,
                     )
@@ -134,6 +135,6 @@ class NotificationSettingsViewModel(
     private fun message(error: Exception) = when (error) {
         is NotificationInvalidRegistration -> "기기 정보를 등록할 수 없어요. 앱 업데이트 후 다시 확인해 주세요."
         is NotificationRegistrationUnavailable -> "기기 설정을 확인할 수 없어요. 고객 지원에 문의해 주세요."
-        else -> "알림 설정을 저장하거나 불러오지 못했어요. 다시 시도해 주세요."
+        else -> "알림 설정을 저장하지 못했어요. 다시 시도해 주세요."
     }
 }

@@ -1,6 +1,9 @@
 package io.festicore.app.designparity
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
@@ -41,15 +44,16 @@ class NotificationSettingsDesignParityTest {
         true
     }
 
-    @Test fun systemOffKeepsServerPreferencesEditableAndLastGroupReachable() {
+    @Test fun systemOffDisablesTogglesAndEnabledStateKeepsLastGroupReachable() {
         val changes = mutableListOf<Pair<NotificationSetting, Boolean>>()
+        var systemOn by mutableStateOf(false)
         composeRule.setContent {
             FestiCoreTheme {
                 NotificationSettingsContent(
                     NotificationSettingsState(
                         values = values + (NotificationSetting.OfficialNews to true),
                     ),
-                    false,
+                    systemOn,
                     onToggle = {
                             key,
                             value,
@@ -61,6 +65,10 @@ class NotificationSettingsDesignParityTest {
             }
         }
         composeRule.onNodeWithText("기기 설정에서 알림이 꺼져 있어요 · 설정 열기").assertIsDisplayed()
+        // iOS처럼 기기 알림이 꺼져 있으면 토글은 비활성이고 눌러도 값이 바뀌지 않는다.
+        composeRule.onNodeWithContentDescription("팔로우한 깃발 이동").performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(emptyList<Pair<NotificationSetting, Boolean>>(), changes) }
+        composeRule.runOnIdle { systemOn = true }
         composeRule.onNodeWithContentDescription("팔로우한 깃발 이동").performScrollTo().performClick()
         composeRule.onNodeWithContentDescription("공식 인스타그램 새 게시물").performScrollTo().performClick()
         composeRule.runOnIdle {

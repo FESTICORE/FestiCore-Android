@@ -108,11 +108,7 @@ fun SchedulePickContent(
                 .background(FestiCoreSemanticColor.backgroundElevated.color)
                 .windowInsetsPadding(WindowInsets.statusBars),
     ) {
-        FCStepHeader(
-            step = 1,
-            laterTitle = if (state.isSaving) "저장하는 중" else "나중에 할게요",
-            onLater = { if (!state.isSaving) onLaterTapped() },
-        )
+        FCStepHeader(step = 1, onLater = onLaterTapped)
         Column(
             modifier =
                 Modifier
@@ -222,7 +218,7 @@ private fun BottomBar(
                 ),
             horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
         ) {
-            FCButton(title = "건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !state.isSaving, onClick = onSkipTapped)
+            FCButton(title = "건너뛰기", style = FCButtonStyle.Ghost, onClick = onSkipTapped)
             FCButton(
                 title = if (state.isSaving) "저장하는 중" else "다음 · ${state.selectedSetIds.size}개 선택",
                 modifier = Modifier.weight(1f),

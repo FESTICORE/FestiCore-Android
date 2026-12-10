@@ -25,6 +25,7 @@ val bearerFeatureModule = module {
             isNewBearer = params.get<Boolean>(3),
             isEditMode = params.get<Boolean>(4),
             bearerUseCase = get(),
+            catalogUseCase = get(),
             analyticsUseCase = get(),
         )
     }

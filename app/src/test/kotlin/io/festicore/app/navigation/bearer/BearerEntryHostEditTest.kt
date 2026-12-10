@@ -26,6 +26,9 @@ import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
+import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
+import io.festicore.domain.festival.entity.FestivalCatalogItem
+import io.festicore.domain.festival.entity.FestivalCatalogPage
 import io.festicore.feature.bearer.BearerRoute
 import io.festicore.feature.bearer.di.bearerFeatureModule
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
@@ -84,6 +87,17 @@ class BearerEntryHostEditTest {
                 module {
                     single<BearerUseCase> { fake }
                     single<AnalyticsUseCase> { PreviewAnalyticsUseCase }
+                    single<FestivalCatalogUseCase> {
+                        object : FestivalCatalogUseCase {
+                            override suspend fun cachedFestivals(): List<FestivalCatalogItem> = emptyList()
+
+                            override suspend fun refreshFestivals(): List<FestivalCatalogItem> = emptyList()
+
+                            override suspend fun festivalPage(after: String?, limit: Int): FestivalCatalogPage = error("예상하지 않은 목록 조회")
+
+                            override fun imageUrl(value: String?): String? = value
+                        }
+                    }
                 },
             )
         }

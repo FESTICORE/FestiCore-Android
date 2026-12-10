@@ -212,7 +212,6 @@ class FlagDetailViewModel(
                 toast = null,
                 reportSheet = null,
                 canTransferFestival = false,
-                isMenuPresented = false,
                 content = FlagDetailContent.Loading,
                 isOffline = false,
                 loadGeneration = state.loadGeneration + 1,
@@ -221,29 +220,10 @@ class FlagDetailViewModel(
         load(state.loadGeneration)
     }
 
-    /** 깃발 관리 메뉴. 옮길 수 있는 내 깃발이 아니면 열지 않는다. */
-    fun onMenuTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenMenu, AnalyticsScreen.FlagDetail)
-        if (!state.canTransferFestival) return@intent
-        reduce { state.copy(isMenuPresented = true) }
-    }
-
-    fun onMenuDismissed() = intent {
-        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.FlagDetail)
-        reduce { state.copy(isMenuPresented = false) }
-    }
-
-    fun onMenuShareTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.Share, AnalyticsScreen.FlagDetail)
-        if (!state.isMenuPresented) return@intent
-        reduce { state.copy(isMenuPresented = false) }
-        onShareTapped()
-    }
-
-    fun onMenuTransferTapped() = intent {
+    /** 본문 아래 '다른 페스티벌로 옮기기'. 옮길 수 있는 내 깃발이 아니거나 오프라인이면 열지 않는다(iOS `showsTransferMenu`). */
+    fun onTransferTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.OpenTransfer, AnalyticsScreen.FlagDetail)
-        if (!state.isMenuPresented) return@intent
-        reduce { state.copy(isMenuPresented = false) }
+        if (!state.canTransferFestival || state.isOffline) return@intent
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
     }
 
@@ -483,13 +463,17 @@ class FlagDetailViewModel(
 
     private suspend fun onReported() = subIntent {
         if (!state.isReportPending) return@subIntent
+        // 차단 안내를 줄 수 있을 때만 팝업, 아니면 토스트(iOS `reported`).
+        val showsDialog = state.canBlock && !state.isOffline && state.context.hasSession &&
+            !state.isBlockPending && state.moderationDialog == null
         reduce {
             state.copy(
                 isReportPending = false,
                 hasReported = true,
-                moderationDialog = FlagModerationDialog.ReportReceived,
+                moderationDialog = if (showsDialog) FlagModerationDialog.ReportReceived else state.moderationDialog,
             )
         }
+        if (!showsDialog) showToast(FlagDetailToast.Reported)
     }
 
     internal fun onReportFailed(error: FestivalFlagReportError) = intent {

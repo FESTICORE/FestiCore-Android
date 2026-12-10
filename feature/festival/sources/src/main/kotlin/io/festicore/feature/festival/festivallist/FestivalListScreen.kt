@@ -80,6 +80,7 @@ import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
 import io.festicore.ui.designkit.component.overlay.FCSearchEmpty
 import io.festicore.ui.designkit.component.selection.FCFlowLayout
 import io.festicore.ui.designkit.component.selection.FCRecentKeyword
+import io.festicore.ui.designkit.component.toast.FCToastEdge
 import io.festicore.ui.designkit.component.toast.FCToastHost
 import io.festicore.ui.designkit.component.toast.FCToastItem
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
@@ -222,6 +223,7 @@ fun FestivalListContent(
     FCToastHost(
         item = toastItem,
         onItemChange = { if (it == null) onToastExpired() },
+        edge = FCToastEdge.Top,
         modifier =
             modifier
                 .fillMaxSize()
@@ -334,9 +336,7 @@ private fun ListMode(
                                     onTicketLink = { onTicketLinkTapped(festival.id) },
                                     onDownloadPack = { onDownloadPack(festival.id) },
                                 )
-                                if (state.filter == FestivalListFilter.All && !state.catalogRefreshFailed &&
-                                    state.offlineMessage == null && index == minOf(1, visibleFestivals.lastIndex)
-                                ) {
+                                if (index == minOf(1, visibleFestivals.lastIndex)) {
                                     FestiCoreAdSlot(FestiCoreAdPlacement.FestivalList)
                                 }
                             }

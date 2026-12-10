@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -40,9 +42,12 @@ import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.card.FCEmptyCard
 import io.festicore.ui.designkit.component.navigation.FCStepHeader
 import io.festicore.ui.designkit.component.selection.FCAddItemRow
 import io.festicore.ui.designkit.component.selection.FCChecklistRow
+import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
+import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
@@ -105,11 +110,24 @@ fun PrepChecklistContent(
                     style = FestiCoreTextStyle.baseTitle2Bold.textStyle,
                     color = FestiCoreSemanticColor.labelNormal.color,
                 )
+                Text(
+                    "D-1 저녁에 한 번 더 알려 드려요.",
+                    style = FestiCoreTextStyle.baseSubheadlineRegular.textStyle,
+                    color = FestiCoreSemanticColor.labelNeutral.color,
+                )
             }
             when (state.load) {
-                PackDetailLoad.Idle, PackDetailLoad.Loading -> Text("준비물을 불러오는 중")
+                PackDetailLoad.Idle, PackDetailLoad.Loading -> FCSkeletonView(
+                    shape = FCSkeletonShape.Round(cornerRadius = FestiCoreRadius.r16),
+                    modifier = Modifier.fillMaxWidth().height(SkeletonHeight)
+                        .clearAndSetSemantics { contentDescription = "준비물을 불러오는 중" },
+                )
 
-                PackDetailLoad.Missing, PackDetailLoad.Failed -> Text("준비물을 불러오지 못했어요. 건너뛰고 나중에 마이 > 받은 팩에서 챙길 수 있어요.")
+                PackDetailLoad.Missing, PackDetailLoad.Failed -> FCEmptyCard(
+                    title = "준비물을 불러오지 못했어요",
+                    message = "건너뛰고 나중에 마이 > 받은 팩에서 챙길 수 있어요.",
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(FestiCoreRadius.r16)),
+                )
 
                 PackDetailLoad.Loaded -> Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
                     Text(
@@ -159,20 +177,30 @@ fun PrepChecklistContent(
                 }
             }
         }
-        Row(
-            Modifier.fillMaxWidth().background(
-                FestiCoreSemanticColor.materialGlass.color,
-            ).navigationBarsPadding().padding(FestiCoreSpacing.paddingP16),
-            horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
-        ) {
-            FCButton("건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !pending, onClick = onDone)
-            FCButton(
-                if (pending) "저장 중…" else "준비 완료",
-                modifier = Modifier.weight(1f),
-                isEnabled = !pending,
-                isFullWidth = true,
-                onClick = onDone,
-            )
+        // iOS bottomBar: 위 12 · 좌우 16 · 아래 8, 맨 위 1 구분선, 시안 Material/Glass 바탕.
+        Column(Modifier.fillMaxWidth().background(FestiCoreSemanticColor.materialGlass.color).navigationBarsPadding()) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(FestiCoreSemanticColor.lineNormal.color))
+            Row(
+                Modifier.fillMaxWidth().padding(
+                    start = FestiCoreSpacing.paddingP16,
+                    top = FestiCoreSpacing.paddingP12,
+                    end = FestiCoreSpacing.paddingP16,
+                    bottom = FestiCoreSpacing.paddingP8,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+            ) {
+                FCButton("건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !pending, onClick = onDone)
+                FCButton(
+                    if (pending) "저장 중…" else "준비 완료",
+                    modifier = Modifier.weight(1f),
+                    isEnabled = !pending,
+                    isFullWidth = true,
+                    onClick = onDone,
+                )
+            }
         }
     }
 }
+
+// iOS PrepChecklistView.Metric.skeletonHeight(리터럴).
+private val SkeletonHeight = 320.dp

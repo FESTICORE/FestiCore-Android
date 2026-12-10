@@ -207,6 +207,32 @@ class ProfileViewModelTest {
         }
     }
 
+    /** iOS `bearerModeToggled`: 내 깃발을 읽지 못했으면 켜기 전에 다시 읽고, 읽으면 이어서 켠다. */
+    @Test
+    fun bearerModeOnAfterFailedLoadRefetchesFlagsThenTurnsOn() = runTest {
+        val account = AccountState(
+            profile = AuthProfile(
+                user = AuthUser("user-a", "google", null, "테스트", true, "2026-10-01", "2026-10", false, null),
+                currentTermsVersion = "2026-10",
+                bearerMode = false,
+            ),
+            hasSession = true,
+        )
+        val ownerFlag = BearerOwnedFlag("festival", true, null, BearerFlagProfile(id = "flag", name = "테스트"), null, false)
+        val initialState = ProfileState(account = account, bearerFlagsLoaded = true, bearerFlagsLoadFailed = true)
+        viewModel(
+            account = account,
+            bearerUseCase = FakeBearerUseCase(onFetchBearerFlags = {
+                listOf(ownerFlag)
+            }),
+        ).test(this, initialState) {
+            containerHost.onBearerModeToggled(true)
+            expectState { copy(bearerFlagsLoading = true, bearerFlagsLoadFailed = false) }
+            expectState { copy(bearerFlags = listOf(ownerFlag), bearerFlagsLoading = false) }
+            expectSideEffect(ProfileSideEffect.BearerModeRequested(enabled = true))
+        }
+    }
+
     @Test
     fun loginPromptShowsOnlyForGuest() {
         assertTrue(ProfileState().showsLoginPrompt)

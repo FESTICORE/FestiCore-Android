@@ -270,6 +270,25 @@ class FlagDetailViewModelTest {
         }
     }
 
+    /** 차단 안내를 줄 수 없는 내 깃발은 신고 접수를 팝업이 아니라 토스트로 알린다(iOS `reported`). */
+    @Test
+    fun reportOnOwnFlagShowsToast() = runTest {
+        val sleeper = TestSleeper()
+        val bearer = FlagDetailFixtures.detail().copy(isBearer = true)
+        viewModel(FakeFlagDetailUseCase(detail = { bearer }), sleep = sleeper::sleep)
+            .test(
+                this,
+                initialState = FlagDetailFixtures.loaded(bearer).copy(reportSheet = FlagReportSheetState(FestivalFlagReportReason.Fake)),
+            ) {
+                containerHost.onReportSubmitTapped()
+                expectState { copy(reportSheet = null, isReportPending = true) }
+                expectState { copy(isReportPending = false, hasReported = true) }
+                expectState { copy(toast = FlagDetailToast.Reported) }
+                sleeper.release(2.seconds)
+                expectState { copy(toast = null) }
+            }
+    }
+
     @Test
     fun reportFailuresAreRouted() = runTest {
         val sheet = FlagReportSheetState(selectedReason = FestivalFlagReportReason.Fake)

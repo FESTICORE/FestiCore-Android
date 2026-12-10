@@ -342,7 +342,7 @@ private fun DirectionSection(
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     Card {
-        Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12)) {
+        Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
                 CardTitle(title)
                 PackDetailPresentation.sectionBody(section)?.let { CardBody(it) }

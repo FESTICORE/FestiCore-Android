@@ -1,14 +1,11 @@
 package io.festicore.feature.bearer.transfer
 
-import io.festicore.domain.bearer.entity.BearerBoard
-import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestivalOption
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
-import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalCatalogItem
 import io.festicore.feature.bearer.claim.FakeBearerUseCase
@@ -63,13 +60,6 @@ class BearerFestivalTransferViewModelTest {
             isHidden = false,
         )
 
-        fun board(bearers: Int) = BearerBoard(
-            profile = profile,
-            status = BearerFlagStatus("flg_1", BearerFlagLifecycle.Scheduled, null, null, now),
-            followerCount = 12,
-            coBearers = List(bearers) { BearerCoBearer("usr_$it", "기수$it") },
-        )
-
         val request = BearerFestivalTransferRequest("flg_1", "fst_wonder", "fst_busan", "transfer-1")
 
         val transferred = BearerFestivalTransfer("flg_1", "fst_wonder", "fst_busan", profile)
@@ -78,7 +68,6 @@ class BearerFestivalTransferViewModelTest {
             BearerFestivalTransferState(
                 flagId = "flg_1",
                 fromFestivalId = "fst_wonder",
-                eligibility = BearerTransferEligibility.Eligible,
                 festivals = BearerFestivalList(load = BearerFestivalLoad.Loaded, upcoming = listOf(busan)),
                 selectedFestivalId = "fst_busan",
             )
@@ -92,16 +81,15 @@ class BearerFestivalTransferViewModelTest {
         clock = Clock.fixed(now, ZoneId.of("Asia/Seoul")),
     )
 
-    /** 원래 기수 · 공동 기수 없음이면 옮길 수 있고, 지금 페스티벌은 고를 목록에서 뺀다. 처음에는 아무것도 고르지 않는다. */
+    /** 지금 페스티벌은 고를 목록에서 뺀다. 처음에는 아무것도 고르지 않는다. 자격은 서버가 판단한다(iOS와 같다). */
     @Test
-    fun loadsEligibilityAndExcludesCurrentFestival() = runTest {
-        val useCase = FakeBearerUseCase(onFetchBearerFlags = { listOf(owned()) }, onFetchBoard = { board(bearers = 1) })
+    fun loadsFestivalsAndExcludesCurrentFestival() = runTest {
+        val useCase = FakeBearerUseCase(onFetchBearerFlags = { listOf(owned()) })
         viewModel(useCase).test(this) {
             containerHost.onAppear()
             expectState {
                 copy(
                     fromFestivalId = "fst_wonder",
-                    eligibility = BearerTransferEligibility.Eligible,
                     festivals = BearerFestivalList(load = BearerFestivalLoad.Loaded, upcoming = listOf(busan)),
                 )
             }
@@ -110,21 +98,17 @@ class BearerFestivalTransferViewModelTest {
         }
     }
 
+    /** 깃발이 지금 속한 페스티벌을 읽지 못하면 옮길 수 없고 다시 시도를 보인다. */
     @Test
-    fun notOwnerOrCoBearersCannotTransfer() = runTest {
+    fun unknownOriginFestivalCannotTransfer() = runTest {
         listOf(
-            FakeBearerUseCase(onFetchBearerFlags = { listOf(owned(isOwner = false)) }, onFetchBoard = { board(1) }) to
-                BearerTransferEligibility.NotOwner,
-            FakeBearerUseCase(onFetchBearerFlags = { emptyList() }, onFetchBoard = { board(1) }) to BearerTransferEligibility.NotOwner,
-            FakeBearerUseCase(onFetchBearerFlags = { listOf(owned()) }, onFetchBoard = { board(2) }) to
-                BearerTransferEligibility.HasCoBearers,
-            FakeBearerUseCase(onFetchBearerFlags = { throw BearerError.Offline() }, onFetchBoard = { board(1) }) to
-                BearerTransferEligibility.Failed(offline = true),
-        ).forEach { (useCase, expected) ->
+            FakeBearerUseCase(onFetchBearerFlags = { emptyList() }) to false,
+            FakeBearerUseCase(onFetchBearerFlags = { throw BearerError.Offline() }) to true,
+        ).forEach { (useCase, offline) ->
             viewModel(useCase).test(this) {
                 containerHost.onAppear()
                 val loaded = awaitState()
-                assertEquals(expected, loaded.eligibility)
+                assertEquals(BearerFestivalLoad.Failed(offline), loaded.festivals.load)
                 assertFalse(loaded.copy(selectedFestivalId = "fst_busan").canTransfer)
             }
         }
@@ -172,11 +156,9 @@ class BearerFestivalTransferViewModelTest {
         viewModel(useCase).test(this, initialState = eligible) {
             containerHost.onConfirmTapped()
             expectState { copy(isTransferring = true, pendingRequest = request) }
-            expectState { copy(isTransferring = false, errorMessage = BearerFestivalTransferViewModel.OFFLINE_MESSAGE) }
-            containerHost.onErrorDismissed()
-            expectState { copy(errorMessage = null) }
+            expectState { copy(isTransferring = false, errorMessage = "인터넷에 연결되지 않았어요. 연결 후 다시 눌러 주세요") }
             containerHost.onConfirmTapped()
-            expectState { copy(isTransferring = true) }
+            expectState { copy(isTransferring = true, errorMessage = null) }
             expectState { copy(isTransferring = false, pendingRequest = null) }
             expectSideEffect(BearerFestivalTransferSideEffect.Transferred(flagId = "flg_1", festivalId = "fst_busan"))
         }
@@ -184,7 +166,7 @@ class BearerFestivalTransferViewModelTest {
         assertEquals(listOf("transfer-1", "transfer-1"), sent.map { it.idempotencyKey })
     }
 
-    /** 서버가 거절했으면 다음 시도는 새 키로 보낸다. 공동 기수 · 원래 기수 거절은 버튼도 막는다. */
+    /** 서버가 거절했으면 다음 시도는 새 키로 보낸다. */
     @Test
     fun rejectionClearsKey() = runTest {
         val useCase =
@@ -199,30 +181,30 @@ class BearerFestivalTransferViewModelTest {
                 copy(
                     isTransferring = false,
                     pendingRequest = null,
-                    eligibility = BearerTransferEligibility.HasCoBearers,
                     errorMessage = BearerFestivalTransferViewModel.transferMessage(BearerError.HasCoBearers()),
                 )
             }
         }
     }
 
+    /** iOS `BearerFestivalTransferFeature.transferMessage(for:)` 11종 + 저장 문구를 같이 쓰는 연결 없음 · 기수 아님. */
     @Test
     fun transferMessages() {
         val messages =
             mapOf(
-                BearerError.FestivalMismatch() to "깃발의 페스티벌이 이미 바뀌었어요. 깃발을 다시 열어 확인해 주세요.",
-                BearerError.HasCoBearers() to "공동 기수가 있는 깃발은 옮길 수 없어요.",
-                BearerError.BearerLimit() to "옮길 페스티벌에서 이미 기수예요. 페스티벌마다 깃발은 하나만 맡을 수 있어요.",
-                BearerError.NameTaken() to "옮길 페스티벌에 같은 이름의 깃발이 있어요. 이름을 바꾼 뒤 옮겨 주세요.",
-                BearerError.BearerModeOff() to "기수 모드가 꺼져 있어요. 마이에서 기수 모드를 켠 뒤 옮겨 주세요.",
-                BearerError.Conflict() to "요청이 겹쳤어요. 잠시 후 다시 시도해 주세요.",
-                BearerError.NotOwner() to "처음 깃발을 만든 기수만 옮길 수 있어요.",
-                BearerError.NotBearer() to "이 깃발의 기수가 아니에요.",
-                BearerError.TermsRequired() to "새 약관에 동의한 뒤에 옮겨 주세요.",
-                BearerError.NotFound() to "깃발이나 옮길 페스티벌을 찾을 수 없어요.",
-                BearerError.NotAuthenticated() to "로그인한 뒤에 옮겨 주세요.",
-                BearerError.Offline() to BearerFestivalTransferViewModel.OFFLINE_MESSAGE,
-                BearerError.Unavailable() to "옮기지 못했어요. 잠시 후 다시 시도해 주세요.",
+                BearerError.FestivalMismatch() to "이미 다른 페스티벌로 옮겨진 깃발이에요. 깃발 상세를 다시 열어 확인해 주세요",
+                BearerError.HasCoBearers() to "공동 기수가 있는 깃발은 옮길 수 없어요",
+                BearerError.BearerLimit() to "옮길 페스티벌에 이미 내 깃발이 있어요. 페스티벌마다 깃발은 하나만 맡을 수 있어요",
+                BearerError.NameTaken() to "옮길 페스티벌에 같은 이름의 깃발이 있어요. 이름을 바꾼 뒤 다시 옮겨 주세요",
+                BearerError.BearerModeOff() to "기수 모드가 꺼져 있어요. 마이에서 기수 모드를 켠 뒤 다시 옮겨 주세요",
+                BearerError.NotOwner() to "처음 깃발을 만든 기수만 옮길 수 있어요",
+                BearerError.TermsRequired() to "새 약관에 동의한 뒤에 옮겨 주세요",
+                BearerError.NotFound() to "깃발이나 페스티벌을 찾지 못했어요",
+                BearerError.Conflict() to "이미 처리 중인 요청이에요. 잠시 후 다시 시도해 주세요",
+                BearerError.NotAuthenticated() to "로그인한 뒤에 옮겨 주세요",
+                BearerError.Offline() to "인터넷에 연결되지 않았어요. 연결 후 다시 눌러 주세요",
+                BearerError.NotBearer() to "이 깃발의 기수가 아니에요",
+                BearerError.Unavailable() to "깃발을 옮기지 못했어요. 잠시 후 다시 시도해 주세요",
             )
         messages.forEach { (error, message) ->
             assertEquals(error.toString(), message, BearerFestivalTransferViewModel.transferMessage(error))

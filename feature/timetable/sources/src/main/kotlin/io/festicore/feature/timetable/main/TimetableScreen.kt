@@ -113,6 +113,7 @@ fun TimetableScreen(
         onNotifyClicked = viewModel::onNotifyClicked,
         onMineOnlyToggled = viewModel::onMineOnlyToggled,
         onSchedulePickClicked = viewModel::onSchedulePickClicked,
+        onScheduleRetryClicked = viewModel::onScheduleRetryClicked,
         onChangeBannerClicked = viewModel::onChangeBannerClicked,
         onSetClicked = viewModel::onSetClicked,
         onZoomChanged = viewModel::onZoomChanged,
@@ -131,6 +132,7 @@ fun TimetableContent(
     onNotifyClicked: () -> Unit,
     onMineOnlyToggled: () -> Unit,
     onSchedulePickClicked: () -> Unit,
+    onScheduleRetryClicked: () -> Unit,
     onChangeBannerClicked: () -> Unit,
     onSetClicked: (String) -> Unit,
     onZoomChanged: (Double) -> Unit,
@@ -184,6 +186,7 @@ fun TimetableContent(
                             state,
                             onMineOnlyToggled,
                             onSchedulePickClicked,
+                            onScheduleRetryClicked,
                             onChangeBannerClicked,
                             onSetClicked,
                             onZoomChanged,
@@ -215,6 +218,7 @@ private fun Published(
     state: TimetableState,
     onMineOnlyToggled: () -> Unit,
     onSchedulePickClicked: () -> Unit,
+    onScheduleRetryClicked: () -> Unit,
     onChangeBannerClicked: () -> Unit,
     onSetClicked: (String) -> Unit,
     onZoomChanged: (Double) -> Unit,
@@ -231,7 +235,7 @@ private fun Published(
         return
     }
     Column(modifier = Modifier.fillMaxSize()) {
-        FilterRow(state, onMineOnlyToggled, onSchedulePickClicked)
+        FilterRow(state, onMineOnlyToggled, onSchedulePickClicked, onScheduleRetryClicked)
         if (day.changedCount > 0) {
             FCBanner(
                 text = "시간표가 바뀌었어요 · ${day.changedCount}개 변경",
@@ -259,40 +263,71 @@ private fun FilterRow(
     state: TimetableState,
     onMineOnlyToggled: () -> Unit,
     onSchedulePickClicked: () -> Unit,
+    onScheduleRetryClicked: () -> Unit,
 ) {
-    Row(
+    val sync = state.scheduleSync
+    val isRetry = sync == TimetableScheduleSync.LocalOnly
+    val overlaps = state.visibleOverlaps
+    val isEnabled = if (isRetry) state.canRetrySchedule else state.canPickSchedule
+    val title =
+        when (sync) {
+            TimetableScheduleSync.LocalOnly -> SCHEDULE_RETRY_TITLE
+            TimetableScheduleSync.Loading -> SCHEDULE_LOADING_TITLE
+            else -> if (overlaps.isEmpty()) "내 일정 ${state.mySetCount}개" else "겹치는 일정 ${overlaps.size}개"
+        }
+    val titleColor =
+        when (sync) {
+            TimetableScheduleSync.LocalOnly ->
+                if (state.canRetrySchedule) FestiCoreSemanticColor.accentPointOrange else FestiCoreSemanticColor.labelAssistive
+
+            TimetableScheduleSync.Loading -> FestiCoreSemanticColor.labelAssistive
+
+            else -> if (overlaps.isEmpty()) FestiCoreSemanticColor.labelAssistive else FestiCoreSemanticColor.accentPointOrange
+        }
+    val onClick = if (isRetry) onScheduleRetryClicked else onSchedulePickClicked
+    val description = if (isRetry || sync == TimetableScheduleSync.Loading) title else "내 일정 고르기"
+    Column(
         modifier = Modifier.fillMaxWidth().padding(FestiCoreSpacing.paddingP16),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
     ) {
-        FCChip(label = "내 일정만", isSelected = state.showsMineOnly, onClick = onMineOnlyToggled)
-        Spacer(modifier = Modifier.weight(1f))
-        val overlaps = state.visibleOverlaps
-        val isEnabled = state.canPickSchedule
-        val labelColor = FestiCoreSemanticColor.labelAssistive
-        BasicText(
-            text = if (overlaps.isEmpty()) "내 일정 ${state.mySetCount}개" else "겹치는 일정 ${overlaps.size}개",
-            modifier =
-                Modifier
-                    .clickable(enabled = isEnabled, onClick = onSchedulePickClicked)
-                    .clearAndSetSemantics {
-                        contentDescription = "내 일정 고르기"
-                        role = Role.Button
-                        if (isEnabled) {
-                            onClick {
-                                onSchedulePickClicked()
-                                true
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FCChip(label = "내 일정만", isSelected = state.showsMineOnly, onClick = onMineOnlyToggled)
+            Spacer(modifier = Modifier.weight(1f))
+            BasicText(
+                text = title,
+                modifier =
+                    Modifier
+                        .clickable(enabled = isEnabled, onClick = onClick)
+                        .clearAndSetSemantics {
+                            contentDescription = description
+                            role = Role.Button
+                            if (isEnabled) {
+                                onClick {
+                                    onClick()
+                                    true
+                                }
+                            } else {
+                                disabled()
                             }
-                        } else {
-                            disabled()
-                        }
-                    },
-            style =
-                FestiCoreTextStyle.baseFootnoteRegular.textStyle.copy(
-                    color = if (overlaps.isEmpty()) labelColor.color else FestiCoreSemanticColor.accentPointOrange.color,
-                ),
-        )
+                        },
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyle.copy(color = titleColor.color),
+            )
+        }
+        if (isRetry) {
+            BasicText(
+                text = SCHEDULE_RETRY_HINT,
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyle.copy(color = FestiCoreSemanticColor.labelAssistive.color),
+            )
+        }
     }
 }
+
+private const val SCHEDULE_RETRY_TITLE = "내 일정 다시 불러오기"
+private const val SCHEDULE_LOADING_TITLE = "내 일정 불러오는 중"
+private const val SCHEDULE_RETRY_HINT = "로그인과 연결을 확인해 주세요. 기기에만 반영한 일정은 서버 일정으로 바뀌어요."
 
 /** 3일 이하는 세그먼트, 4일 이상은 가로 칩 줄. 칩 줄은 처음과 바뀔 때 고른 칩을 가운데로 옮긴다(iOS `daySelector`). */
 @Composable

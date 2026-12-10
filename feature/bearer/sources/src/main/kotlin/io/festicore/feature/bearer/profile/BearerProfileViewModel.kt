@@ -9,6 +9,8 @@ import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerProfileChange
+import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
+import io.festicore.feature.bearer.register.BearerRegisterViewModel
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
@@ -34,6 +36,7 @@ class BearerProfileViewModel(
     profile: BearerFlagProfile?,
     isNewBearer: Boolean,
     private val bearerUseCase: BearerUseCase,
+    private val catalogUseCase: FestivalCatalogUseCase,
     isEditMode: Boolean = false,
     private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
@@ -159,10 +162,12 @@ class BearerProfileViewModel(
         val festivalId = state.festivalId
         val flagId = state.flagId
         val needsProfile = state.isLoading
+        val isEditMode = state.isEditMode
         val job =
             intent {
                 coroutineScope {
                     val festival = async { fetchFestivalOrNull(festivalId) }
+                    val dateText = if (isEditMode) fetchDateText(festivalId) else null
                     val board =
                         try {
                             bearerUseCase.fetchBoard(flagId = flagId)
@@ -177,10 +182,19 @@ class BearerProfileViewModel(
                             }
                             null
                         }
-                    loaded(board, festival.await())
+                    loaded(board, festival.await(), dateText)
                 }
             }
         loadJob.getAndSet(job)?.cancel()
+    }
+
+    /** 수정 모드의 참여 페스티벌 날짜(iOS `cachedFestivals` → `dateText`). 기기에 저장된 목록에 없거나 읽지 못하면 null이다. */
+    private suspend fun fetchDateText(festivalId: String): String? = try {
+        catalogUseCase.cachedFestivals().firstOrNull { it.id == festivalId }?.let(BearerRegisterViewModel::dateText)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        null
     }
 
     private suspend fun fetchFestivalOrNull(festivalId: String): BearerFestival? = try {
@@ -261,11 +275,15 @@ class BearerProfileViewModel(
 
     // MARK: - Inner
 
-    private suspend fun loaded(board: BearerBoard?, festival: BearerFestival?) = subIntent {
+    private suspend fun loaded(
+        board: BearerBoard?,
+        festival: BearerFestival?,
+        dateText: String?,
+    ) = subIntent {
         reduce {
             var next = state
             if (festival != null) {
-                next = next.copy(festivalName = festival.name, zones = festival.zones, sets = festival.sets)
+                next = next.copy(festivalName = festival.name, festivalDateText = dateText, zones = festival.zones, sets = festival.sets)
             }
             if (board != null) {
                 if (next.isLoading) next = next.applying(board.profile)

@@ -13,8 +13,10 @@ import io.festicore.domain.bearer.entity.BearerInvite
 import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.bearer.entity.BearerZone
+import io.festicore.domain.festival.entity.FestivalCatalogItem
 import io.festicore.feature.bearer.claim.FakeBearerUseCase
 import io.festicore.feature.bearer.claim.SampleProfile
+import io.festicore.feature.bearer.register.FakeCatalogUseCase
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
@@ -37,12 +39,16 @@ class BearerProfileViewModelTest {
         useCase: FakeBearerUseCase = FakeBearerUseCase(),
         profile: BearerFlagProfile? = SampleProfile,
         isNewBearer: Boolean = true,
+        isEditMode: Boolean = false,
+        catalog: FakeCatalogUseCase = FakeCatalogUseCase(),
     ) = BearerProfileViewModel(
         festivalId = "fst_1",
         flagId = "flg_1",
         profile = profile,
         isNewBearer = isNewBearer,
         bearerUseCase = useCase,
+        catalogUseCase = catalog,
+        isEditMode = isEditMode,
     )
 
     @Test
@@ -193,6 +199,46 @@ class BearerProfileViewModelTest {
             containerHost.onAppear()
             expectState { copy(festivalName = "원더리벳 2026", zones = festival.zones, bearerCount = 2) }
         }
+    }
+
+    // 수정 모드의 참여 페스티벌 칸은 이름 뒤에 날짜를 붙이고 "-"를 "–"로 바꾼다(iOS `festivalDisplayTitle`)
+    @Test
+    fun editModeShowsFestivalDateInDisplayTitle() = runTest {
+        val festival = BearerFestival(id = "fst_1", name = "원더리벳 2026", zones = emptyList())
+        val catalog =
+            FakeCatalogUseCase(
+                cached = {
+                    listOf(
+                        FestivalCatalogItem(
+                            id = "fst_1",
+                            name = "원더리벳 2026",
+                            firstDate = "2026-11-20",
+                            lastDate = "2026-11-22",
+                            packVersion = 1,
+                        ),
+                    )
+                },
+            )
+        viewModel(
+            FakeBearerUseCase(onFetchFestival = {
+                festival
+            }, onFetchBoard = { throw BearerError.Unavailable() }),
+            isEditMode = true,
+            catalog = catalog,
+        )
+            .test(this, initialState = newState().copy(isEditMode = true, isLoading = false)) {
+                containerHost.onAppear()
+                expectState { copy(festivalName = "원더리벳 2026", festivalDateText = "11/20-22") }
+                assertEquals("원더리벳 2026 · 11/20–22", containerHost.container.stateFlow.value.festivalDisplayTitle)
+            }
+    }
+
+    // 수정 모드가 아니면 날짜 없이 이름만 보인다
+    @Test
+    fun displayTitleOmitsDateOutsideEditMode() {
+        val state = newState().copy(festivalName = "원더리벳 2026", festivalDateText = "11/20-22")
+        assertEquals("원더리벳 2026", state.festivalDisplayTitle)
+        assertEquals("참여 페스티벌", newState().festivalDisplayTitle)
     }
 
     // 소개는 서버처럼 코드포인트 60개까지 받는다

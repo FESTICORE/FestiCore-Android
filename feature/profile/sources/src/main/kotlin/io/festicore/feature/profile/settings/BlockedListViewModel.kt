@@ -57,7 +57,8 @@ class BlockedListViewModel(
         analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BlockedList)
         val entry = state.confirmation ?: return@intent
         if (state.unblocking) return@intent
-        reduce { state.copy(unblocking = true, unblockFailed = false) }
+        // iOS처럼 확인 팝업은 닫고, 실패하면 목록 아래에 인라인 문구를 보인다.
+        reduce { state.copy(confirmation = null, unblocking = true, unblockFailed = false) }
         try {
             moderation.unblock(entry)
             reduce {
@@ -68,7 +69,6 @@ class BlockedListViewModel(
                         crewMembers = list.crewMembers.filterNot { entry is FestivalBlockedEntry.CrewMember && it.id == entry.id },
                     ),
                     unblocking = false,
-                    confirmation = null,
                 )
             }
         } catch (error: CancellationException) {

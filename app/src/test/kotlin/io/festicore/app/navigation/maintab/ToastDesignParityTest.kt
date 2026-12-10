@@ -71,21 +71,36 @@ class ToastDesignParityTest {
     fun `키보드가 열리면 예약된 탭 바 높이를 중복 적용하지 않는다`() = assertTabToastGap(hides = true, reserves = true, ime = 300)
 
     @Test
-    fun `크루 토스트는 상태 버튼 바로 위 하단에 있고 버튼을 가리지 않는다`() {
-        var selectedState: FestivalCrewState? = null
+    fun `크루 일반 토스트는 위에서 내려오고 상태 버튼을 가리지 않는다`() {
         composeRule.setContent {
             CrewContent(
                 state = CrewState(festivalId = "festival", crewId = "crew", load = CrewLoad.Loaded, toast = CrewToast.Renamed),
+                modifier = Modifier.testTag("crew"),
+            )
+        }
+        val root = composeRule.onNodeWithTag("crew").getUnclippedBoundsInRoot()
+        val toast = composeRule.onNodeWithText("크루 이름을 바꿨어요").getUnclippedBoundsInRoot()
+        assertTrue("토스트는 화면 위 절반에 있어야 한다", toast.top < (root.top + root.bottom) / 2)
+        assertEquals("iOS toastTop 30", 30f, (toast.top - root.top).value, 1f)
+        composeRule.onNodeWithText("나 여기").assertIsDisplayed()
+    }
+
+    @Test
+    fun `크루 신고 · 차단 토스트는 상태 버튼 바로 위 하단에 있고 버튼을 가리지 않는다`() {
+        var selectedState: FestivalCrewState? = null
+        composeRule.setContent {
+            CrewContent(
+                state = CrewState(festivalId = "festival", crewId = "crew", load = CrewLoad.Loaded, toast = CrewToast.AlreadyReported),
                 modifier = Modifier.testTag("crew"),
                 onStateTapped = { selectedState = it },
             )
         }
         val capture = composeRule.onNodeWithTag("crew").captureToImage().asAndroidBitmap()
-        val output = File("build/reports/design-parity/crew-bottom-toast.png")
+        val output = File("build/reports/design-parity/crew-moderation-toast.png")
         output.parentFile?.mkdirs()
         output.outputStream().use { capture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         val root = composeRule.onNodeWithTag("crew").getUnclippedBoundsInRoot()
-        val toast = composeRule.onNodeWithText("크루 이름을 바꿨어요").getUnclippedBoundsInRoot()
+        val toast = composeRule.onNodeWithText("이미 신고한 크루원이에요").getUnclippedBoundsInRoot()
         val status = composeRule.onNodeWithText("내 상태 · 탭 한 번이면 크루원에게 공유돼요").getUnclippedBoundsInRoot()
         assertTrue("토스트는 화면 아래 절반에 있어야 한다", toast.top > (root.top + root.bottom) / 2)
         assertEquals("상태 패널 위 여백 16 + 패널 내부 위 여백 12", 28f, (status.top - toast.bottom).value, 1f)
@@ -95,12 +110,12 @@ class ToastDesignParityTest {
     }
 
     @Test
-    fun `크루는 키보드 위 토스트에 상태 패널 높이를 중복 적용하지 않는다`() {
+    fun `크루는 키보드 위 신고 · 차단 토스트에 상태 패널 높이를 중복 적용하지 않는다`() {
         lateinit var view: View
         composeRule.setContent {
             view = LocalView.current
             CrewContent(
-                state = CrewState(festivalId = "festival", crewId = "crew", load = CrewLoad.Loaded, toast = CrewToast.Renamed),
+                state = CrewState(festivalId = "festival", crewId = "crew", load = CrewLoad.Loaded, toast = CrewToast.AlreadyReported),
                 modifier = Modifier.testTag("crew"),
             )
         }
@@ -113,7 +128,7 @@ class ToastDesignParityTest {
             )
         }
         val root = composeRule.onNodeWithTag("crew").getUnclippedBoundsInRoot()
-        val toast = composeRule.onNodeWithText("크루 이름을 바꿨어요").getUnclippedBoundsInRoot()
+        val toast = composeRule.onNodeWithText("이미 신고한 크루원이에요").getUnclippedBoundsInRoot()
         assertEquals("창 기준 키보드 위 P16", 316f, (root.bottom - toast.bottom).value, 1f)
     }
 
