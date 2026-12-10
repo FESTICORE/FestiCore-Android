@@ -196,7 +196,7 @@ class PrepGuideScreenTest {
     }
 
     @Test
-    fun missingChecklistCanFinishWithoutPromisingReminder() {
+    fun missingChecklistCanFinishAndShowsEmptyCard() {
         var finished = 0
         composeRule.setContent {
             FestiCoreTheme {
@@ -212,6 +212,8 @@ class PrepGuideScreenTest {
         }
         composeRule.onNodeWithText("준비 완료").performClick()
         assertEquals(1, finished)
-        composeRule.onNodeWithText("D-1", substring = true).assertDoesNotExist()
+        // iOS 헤더는 불러오기 결과와 상관없이 D-1 안내 부제를 보인다.
+        composeRule.onNodeWithText("D-1 저녁에 한 번 더 알려 드려요.").assertExists()
+        composeRule.onNodeWithText("준비물을 불러오지 못했어요").assertExists()
     }
 }
