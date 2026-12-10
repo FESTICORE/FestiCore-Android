@@ -312,7 +312,7 @@ private fun FestivalSection(state: BearerProfileState) {
     Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
         SectionLabel(title = "참여 페스티벌", count = null)
         BearerZoneButton(
-            name = state.festivalName ?: "참여 페스티벌",
+            name = state.festivalDisplayTitle,
             isSelected = true,
             isEnabled = false,
             modifier = Modifier.semantics { stateDescription = "참여 페스티벌은 바꿀 수 없어요" },

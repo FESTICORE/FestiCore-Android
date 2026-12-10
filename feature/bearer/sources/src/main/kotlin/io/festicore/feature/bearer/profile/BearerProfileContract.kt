@@ -1,5 +1,6 @@
 package io.festicore.feature.bearer.profile
 
+import io.festicore.domain.bearer.entity.BearerFestivalOption
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerProfileChange
@@ -22,6 +23,7 @@ data class BearerProfileState(
     val isNewBearer: Boolean = false,
     val isEditMode: Boolean = false,
     val festivalName: String? = null,
+    val festivalDateText: String? = null,
     val zones: List<BearerZone> = emptyList(),
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
@@ -44,6 +46,14 @@ data class BearerProfileState(
     val savedProfile: BearerFlagProfile? = null,
     val alert: BearerProfileAlert? = null,
 ) {
+    /** 참여 페스티벌 칸 문구. 수정 모드에서는 날짜를 붙인다(iOS `festivalDisplayTitle`). */
+    val festivalDisplayTitle: String
+        get() {
+            val name = festivalName ?: return "참여 페스티벌"
+            val dateText = if (isEditMode) festivalDateText?.replace("-", "–") else null
+            return BearerFestivalOption(id = festivalId, name = name, dateText = dateText, hasPack = true).title
+        }
+
     /** Figma S10 "공동 기수 초대 0 / 3명": 나(원래 기수)를 뺀 공동 기수 수 */
     val coBearerText: String get() = "${maxOf(0, bearerCount - 1)} / ${CO_BEARER_LIMIT}명"
 
