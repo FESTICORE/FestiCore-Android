@@ -9,13 +9,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.festicore.app.ads.NativeAdHost
 import io.festicore.app.application.AppearanceModeProvider
 import io.festicore.app.application.MainActivityProvider
 import io.festicore.app.application.applySystemBarStyle
 import io.festicore.app.deeplink.AppDeeplinkBridge
 import io.festicore.app.navigation.main.AppFlow
 import io.festicore.core.storage.shared.AppearanceModeStore
+import io.festicore.service.ads.NativeAdEnvironment
+import io.festicore.service.ads.NativeAdHost
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.view.LocalAnalyticsUseCase
 import io.festicore.ui.designkit.theme.FestiCoreTheme
@@ -45,7 +46,7 @@ class MainActivity : ComponentActivity() {
                 AppearanceModeProvider(current) {
                     CompositionLocalProvider(LocalAnalyticsUseCase provides analyticsUseCase) {
                         FestiCoreTheme {
-                            NativeAdHost(this@MainActivity) {
+                            NativeAdHost(this@MainActivity, nativeAdEnvironment) {
                                 AppFlow(onLaunchContentReady = { isLaunchContentReady = true })
                             }
                         }
@@ -79,3 +80,14 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 }
+
+/** flavor 빌드 설정의 AdMob 값(iOS `FestiCoreAds` xcconfig). */
+private val nativeAdEnvironment =
+    NativeAdEnvironment(
+        appId = BuildConfig.ADMOB_APP_ID,
+        nativeUnit = BuildConfig.ADMOB_NATIVE_UNIT,
+        enabled = BuildConfig.ADMOB_ENABLED,
+        stage = BuildConfig.IS_STAGE,
+        debug = BuildConfig.DEBUG,
+        baseUrl = BuildConfig.BASE_URL,
+    )

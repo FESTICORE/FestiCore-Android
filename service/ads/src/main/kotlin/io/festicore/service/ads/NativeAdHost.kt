@@ -1,4 +1,4 @@
-package io.festicore.app.ads
+package io.festicore.service.ads
 
 import android.app.Activity
 import androidx.compose.runtime.Composable
@@ -20,7 +20,6 @@ import com.google.android.gms.ads.nativead.NativeAdOptions
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
-import io.festicore.app.BuildConfig
 import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
 import io.festicore.ui.designkit.component.ad.LocalFestiCoreAdPrivacyAction
 import io.festicore.ui.designkit.component.ad.LocalFestiCoreAdSlot
@@ -29,15 +28,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
+/**
+ * 광고 환경 값. app이 flavor 빌드 설정(`BuildConfig`)에서 채워 넘긴다(iOS `FestiCoreAds` xcconfig 값).
+ * [stage]는 모든 배치를 켜고 Google 샘플 단위만 쓴다. 운영은 [baseUrl] `api/v1/config/ads`가 켠 배치만 그린다.
+ */
+data class NativeAdEnvironment(
+    val appId: String,
+    val nativeUnit: String,
+    val enabled: Boolean,
+    val stage: Boolean,
+    val debug: Boolean,
+    val baseUrl: String,
+)
+
+/**
+ * 앱 화면 전체를 감싸 UMP 동의 뒤 네이티브 광고 자리를 채운다(iOS `FestiCoreAdsRoot`).
+ * 광고를 쓸 수 없거나 받지 못한 배치는 영역을 그리지 않는다.
+ */
 @Composable
-internal fun NativeAdHost(activity: Activity, content: @Composable () -> Unit) {
-    val unit = remember {
+fun NativeAdHost(
+    activity: Activity,
+    environment: NativeAdEnvironment,
+    content: @Composable () -> Unit,
+) {
+    val unit = remember(environment) {
         nativeAdUnit(
-            BuildConfig.ADMOB_APP_ID,
-            BuildConfig.ADMOB_NATIVE_UNIT,
-            BuildConfig.ADMOB_ENABLED,
-            BuildConfig.IS_STAGE,
-            BuildConfig.DEBUG,
+            environment.appId,
+            environment.nativeUnit,
+            environment.enabled,
+            environment.stage,
+            environment.debug,
         )
     }
     if (unit == null) {
@@ -64,7 +84,7 @@ internal fun NativeAdHost(activity: Activity, content: @Composable () -> Unit) {
     }
     LaunchedEffect(foregroundVisit) {
         if (foregroundVisit > 0) {
-            val enabled = if (BuildConfig.IS_STAGE) FestiCoreAdPlacement.entries.toSet() else fetchNativeAdPlacements(BuildConfig.BASE_URL)
+            val enabled = if (environment.stage) FestiCoreAdPlacement.entries.toSet() else fetchNativeAdPlacements(environment.baseUrl)
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) placements = enabled
         }
     }

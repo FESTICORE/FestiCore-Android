@@ -51,10 +51,14 @@ android {
                 dimension = "environment"
                 resValue("string", "app_name", config.getProperty("APP_NAME"))
                 buildConfigField("Boolean", "IS_STAGE", (name == "stage").toString())
+                // AdMob ID는 공개 값이라 config/{flavor}.properties(ADMOB_APP_ID · ADMOB_NATIVE_UNIT · ADMOB_ENABLED)에 둔다(iOS xcconfig).
+                // 같은 이름의 비밀(FESTICORE_ADMOB_ANDROID_*)이 있으면 그 값을 쓴다. stage는 항상 Google 샘플 앱 ID다.
+                fun admobValue(secretKey: String, configKey: String): String =
+                    secretValue(secretKey).trim().ifEmpty { config.getProperty(configKey).orEmpty().trim() }
                 val admobAppId = if (name == "stage") {
                     "ca-app-pub-3940256099942544~3347511713"
                 } else {
-                    secretValue("FESTICORE_ADMOB_ANDROID_APP_ID").trim()
+                    admobValue("FESTICORE_ADMOB_ANDROID_APP_ID", "ADMOB_APP_ID")
                 }
                 val validAdMobAppId = Regex("ca-app-pub-[0-9]{16}~[0-9]{10}").matches(admobAppId)
                 val admobOptInKey = if (name == "stage") "FESTICORE_ADMOB_ANDROID_STAGE_TEST" else "FESTICORE_ADMOB_ANDROID_ENABLED"
@@ -63,9 +67,9 @@ android {
                 buildConfigField(
                     "String",
                     "ADMOB_NATIVE_UNIT",
-                    buildConfigString(secretValue("FESTICORE_ADMOB_ANDROID_NATIVE_UNIT").trim()),
+                    buildConfigString(admobValue("FESTICORE_ADMOB_ANDROID_NATIVE_UNIT", "ADMOB_NATIVE_UNIT")),
                 )
-                buildConfigField("Boolean", "ADMOB_ENABLED", (secretValue(admobOptInKey) == "true").toString())
+                buildConfigField("Boolean", "ADMOB_ENABLED", (admobValue(admobOptInKey, "ADMOB_ENABLED") == "true").toString())
                 buildConfigField("String", "BASE_URL", "\"${config.getProperty("BASE_URL").orEmpty()}\"")
                 // 공개 값(웹 OAuth 클라이언트 ID · 약관 주소). 비밀 값은 여기에 두지 않는다.
                 buildConfigField("String", "GOOGLE_SERVER_CLIENT_ID", "\"${config.getProperty("GOOGLE_SERVER_CLIENT_ID").orEmpty()}\"")

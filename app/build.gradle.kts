@@ -41,9 +41,8 @@ dependencies {
     implementation(project(":feature:profile:sources"))
     implementation(project(":feature:timetable:sources"))
     implementation(project(":feature:featureassembly"))
+    implementation(project(":service:ads"))
     implementation(libs.lib("core-splashscreen"))
-    implementation(libs.lib("google-mobile-ads"))
-    implementation(libs.lib("google-ump"))
     implementation(libs.lib("lifecycle-runtime-compose"))
 
     testImplementation(libs.lib("robolectric"))
