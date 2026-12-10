@@ -29,7 +29,7 @@ android {
     compileSdk = AndroidConfig.COMPILE_SDK
 
     defaultConfig {
-        // 정식 Android 앱의 패키지 이름
+        // Play Console 앱(io.festiCore.co)의 패키지 이름. 대소문자까지 같아야 업로드된다. stage는 config의 접미사(.stage)를 붙인다
         applicationId = AndroidConfig.APPLICATION_ID
         minSdk = AndroidConfig.MIN_SDK
         targetSdk = AndroidConfig.TARGET_SDK
@@ -51,6 +51,7 @@ android {
                 dimension = "environment"
                 resValue("string", "app_name", config.getProperty("APP_NAME"))
                 buildConfigField("Boolean", "IS_STAGE", (name == "stage").toString())
+                applicationIdSuffix = config.getProperty("APPLICATION_ID_SUFFIX").orEmpty().ifEmpty { null }
                 // AdMob ID는 공개 값이라 config/{flavor}.properties(ADMOB_APP_ID · ADMOB_NATIVE_UNIT · ADMOB_ENABLED)에 둔다(iOS xcconfig).
                 // 같은 이름의 비밀(FESTICORE_ADMOB_ANDROID_*)이 있으면 그 값을 쓴다. stage는 항상 Google 샘플 앱 ID다.
                 fun admobValue(secretKey: String, configKey: String): String =
