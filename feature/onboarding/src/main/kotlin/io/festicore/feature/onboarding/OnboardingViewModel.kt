@@ -6,6 +6,7 @@ import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -18,7 +19,10 @@ class OnboardingViewModel(private val analyticsUseCase: AnalyticsUseCase = Previ
     override val container = orbitContainer<OnboardingState, OnboardingSideEffect>(OnboardingState())
 
     /** 마지막 페이지 도착 뒤 예약한 자동 완료(iOS `CancelID.autoComplete`). */
-    private var autoComplete: Job? = null
+    @Volatile private var autoComplete: Job? = null
+
+    /** 완료는 한 번만 알린다(자동 완료와 버튼이 겹쳐도 로그인으로 두 번 넘어가지 않게). */
+    private val hasCompleted = AtomicBoolean(false)
 
     fun onPageChanged(page: Int) = intent {
         // 다음 버튼이 바꾼 페이지를 따라가는 호출은 이미 상태와 같아 스와이프로 세지 않는다.
@@ -36,14 +40,14 @@ class OnboardingViewModel(private val analyticsUseCase: AnalyticsUseCase = Previ
             pageEffect(previous, state.page)
         } else {
             cancelAutoComplete()
-            postSideEffect(OnboardingSideEffect.Completed)
+            if (hasCompleted.compareAndSet(false, true)) postSideEffect(OnboardingSideEffect.Completed)
         }
     }
 
     fun onSkipTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Skip, AnalyticsScreen.Onboarding)
         cancelAutoComplete()
-        postSideEffect(OnboardingSideEffect.Completed)
+        if (hasCompleted.compareAndSet(false, true)) postSideEffect(OnboardingSideEffect.Completed)
     }
 
     /** 마지막 페이지에 새로 도착하면 잠시 뒤 완료하고, 마지막 페이지를 떠나면 예약을 취소한다(iOS `pageEffect`). */
@@ -57,7 +61,7 @@ class OnboardingViewModel(private val analyticsUseCase: AnalyticsUseCase = Previ
         cancelAutoComplete()
         autoComplete = intent {
             delay(AUTO_COMPLETE_DELAY_MS)
-            postSideEffect(OnboardingSideEffect.Completed)
+            if (hasCompleted.compareAndSet(false, true)) postSideEffect(OnboardingSideEffect.Completed)
         }
     }
 

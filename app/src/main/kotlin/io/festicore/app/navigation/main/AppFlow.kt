@@ -158,12 +158,12 @@ private fun AppUpdateDialog(update: AppUpdateInfo, coordinator: AppCoordinator) 
                 confirmTitle = "지금 업데이트",
                 cancelTitle = "나중에 할게요",
                 onConfirm = {
-                    coordinator.onAppUpdateConfirmed()
-                    runCatching { uriHandler.openUri(update.storeUrl) }
+                    // 스토어를 열 수 없으면 사용자가 갇히지 않게 시작 흐름을 잇는다.
+                    runCatching { uriHandler.openUri(update.storeUrl) }.onFailure { coordinator.onAppUpdateDismissed() }
                 },
             )
         }
-    // 확인 뒤에는 onDismiss를 부르지 않아 "나중에"로 넘어가지 않는다. 팝업은 상태가 비면서 닫힌다.
+    // 확인 뒤에는 onDismiss를 부르지 않아 "나중에"로 넘어가지 않고 안내가 남는다.
     FCDialog(
         item = item,
         onDismiss = coordinator::onAppUpdateDismissed,

@@ -123,6 +123,7 @@ class AppCoordinator(
         }
 
     private val hasSplashStarted = AtomicBoolean(false)
+    private val hasHandledAppUpdate = AtomicBoolean(false)
     private val profileRequest = AtomicReference(ProfileRequest.Idle)
 
     private val accountState = MutableStateFlow(AccountState())
@@ -160,16 +161,12 @@ class AppCoordinator(
     }
 
     /**
-     * "지금 업데이트": 안내만 닫고 다음 화면으로 넘기지 않는다(iOS · Attendance와 같다). 스토어는 화면이 [AppUpdateInfo.storeUrl]로 연다.
-     * 부수 효과 채널은 메인 탭이 받으므로 스플래시에서는 쓰지 않는다.
+     * "나중에 할게요" · 뒤로 가기 · 스토어를 열 수 없음: 안내를 닫고 원래 시작 흐름을 잇는다. 한 번만 통과한다.
+     * "지금 업데이트"는 화면이 [AppUpdateInfo.storeUrl]로 스토어만 열고 안내를 남긴다(iOS처럼 다음 화면으로 넘기지 않되,
+     * Play에서 업데이트하지 않고 돌아오면 다시 고를 수 있게 한다).
      */
-    fun onAppUpdateConfirmed() = intent {
-        reduce { state.copy(appUpdate = null) }
-    }
-
-    /** "나중에 할게요" · 뒤로 가기: 안내를 닫고 원래 시작 흐름을 잇는다. 이미 닫혔으면(지금 업데이트 뒤) 무시한다. */
     fun onAppUpdateDismissed() = intent {
-        if (state.appUpdate == null) return@intent
+        if (state.appUpdate == null || !hasHandledAppUpdate.compareAndSet(false, true)) return@intent
         reduce { state.copy(appUpdate = null) }
         presentHome()
     }

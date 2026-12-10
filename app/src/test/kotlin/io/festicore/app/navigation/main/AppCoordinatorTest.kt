@@ -255,21 +255,19 @@ class AppCoordinatorTest {
     }
 
     @Test
-    fun `지금 업데이트는 안내만 닫고 다음 화면으로 넘기지 않는다`() = runTest {
-        val scope = this
+    fun `안내 닫기가 겹쳐 들어와도 다음 화면은 한 번만 연다`() = runTest {
         val update = AppUpdateInfo(displayVersion = null, storeUrl = "https://play.google.com/store/apps/details?id=io.festicore.co")
         val store = FakeOnboardingStore(completed = false)
         coordinator(store, loggedIn = true, appUpdate = { update }).test(this) {
             runOnCreate()
             containerHost.onSplashAppeared()
             expectState { copy(appUpdate = update) }
-            containerHost.onAppUpdateConfirmed()
-            expectState { copy(appUpdate = null) }
             containerHost.onAppUpdateDismissed()
-            scope.testScheduler.advanceTimeBy(5_000)
-            scope.testScheduler.runCurrent()
+            containerHost.onAppUpdateDismissed()
+            expectState { copy(appUpdate = null) }
+            expectState { copy(routes = listOf(OnboardingRoute)) }
         }
-        assertEquals(0, store.readCount)
+        assertEquals(1, store.readCount)
     }
 
     @Test
