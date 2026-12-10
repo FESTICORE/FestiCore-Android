@@ -69,22 +69,23 @@ internal suspend fun loadBearerFestivalOptions(
 /**
  * 페스티벌 고르기(Figma S14 D '어느 페스티벌의 깃발인가요?'). 깃발 등록과 축제 이동이 같은 모양을 쓴다.
  *
+ * @param title 섹션 제목. null이면 그리지 않는다(축제 이동은 제목 없이 목록만 둔다).
  * @param failedMessage 목록을 받지 못했을 때(오프라인이 아닐 때) 안내
- * @param helper 목록 아래 안내. 받은 팩이 있으면 true를 받는다.
+ * @param helper 목록 아래 안내. 받은 팩이 있으면 true를 받는다. null이면 그리지 않는다.
  */
 @Composable
 internal fun BearerFestivalPicker(
-    title: String,
+    title: String?,
     festivals: BearerFestivalList,
     selectedFestivalId: String?,
     failedMessage: String,
-    helper: (hasReceived: Boolean) -> String,
+    helper: ((hasReceived: Boolean) -> String)?,
     onFestivalTapped: (String) -> Unit,
     onRetryTapped: () -> Unit,
     onShowMoreTapped: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
-        SectionLabel(title = title, count = null)
+        if (title != null) SectionLabel(title = title, count = null)
         when (val load = festivals.load) {
             BearerFestivalLoad.Loading ->
                 repeat(BearerRegisterState.UPCOMING_PREVIEW_COUNT) {
@@ -111,7 +112,7 @@ internal fun BearerFestivalPicker(
 private fun ColumnScope.FestivalRows(
     festivals: BearerFestivalList,
     selectedFestivalId: String?,
-    helper: (hasReceived: Boolean) -> String,
+    helper: ((hasReceived: Boolean) -> String)?,
     onFestivalTapped: (String) -> Unit,
     onShowMoreTapped: () -> Unit,
 ) {
@@ -136,5 +137,5 @@ private fun ColumnScope.FestivalRows(
             onClick = onShowMoreTapped,
         )
     }
-    Helper(helper(hasReceived))
+    if (helper != null) Helper(helper(hasReceived))
 }

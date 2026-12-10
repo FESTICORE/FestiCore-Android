@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,7 +20,6 @@ import io.festicore.feature.bearer.register.BearerFestivalLoad
 import io.festicore.feature.bearer.transfer.BearerFestivalTransferCallbacks
 import io.festicore.feature.bearer.transfer.BearerFestivalTransferContent
 import io.festicore.feature.bearer.transfer.BearerFestivalTransferState
-import io.festicore.feature.bearer.transfer.BearerTransferEligibility
 import io.festicore.feature.festival.flagdetail.FlagDetailContent
 import io.festicore.feature.festival.flagdetail.FlagDetailContext
 import io.festicore.feature.festival.flagdetail.FlagDetailState
@@ -83,15 +81,14 @@ class FlagFestivalTransferCaptureTest {
     private val busan = BearerFestivalOption(id = "fst_busan", name = "부산국제록페스티벌 2026", dateText = "11/30-12/1", hasPack = true)
     private val seoul = BearerFestivalOption(id = "fst_seoul", name = "서울 파크 뮤직 페스티벌", dateText = "12/19-20", hasPack = false)
 
-    private fun transferState(eligibility: BearerTransferEligibility = BearerTransferEligibility.Eligible, isConfirming: Boolean = false) =
-        BearerFestivalTransferState(
-            flagId = "flg_1",
-            fromFestivalId = "fst_wonder",
-            eligibility = eligibility,
-            festivals = BearerFestivalList(load = BearerFestivalLoad.Loaded, received = listOf(busan), upcoming = listOf(seoul)),
-            selectedFestivalId = "fst_busan",
-            isConfirming = isConfirming,
-        )
+    private fun transferState(isConfirming: Boolean = false, errorMessage: String? = null) = BearerFestivalTransferState(
+        flagId = "flg_1",
+        fromFestivalId = "fst_wonder",
+        festivals = BearerFestivalList(load = BearerFestivalLoad.Loaded, received = listOf(busan), upcoming = listOf(seoul)),
+        selectedFestivalId = "fst_busan",
+        isConfirming = isConfirming,
+        errorMessage = errorMessage,
+    )
 
     /** 기수 상세는 상단 바 공유 그대로이고, 본문 아래에 '다른 페스티벌로 옮기기' 버튼이 있다. */
     @Test
@@ -133,11 +130,12 @@ class FlagFestivalTransferCaptureTest {
                 )
             }
         }
-        composeRule.onNodeWithText("어느 페스티벌로 옮길까요?").assertExists()
+        composeRule.onNodeWithText("고른 페스티벌로 깃발을 옮겨요. 이름·사진·팔로워는 그대로이고 계획·주로 있는 존·현장 상태는 초기화돼요.").assertExists()
+        composeRule.onNodeWithText("옮길 페스티벌").assertDoesNotExist()
         composeRule.onNodeWithText("내가 받은 팩").assertExists()
-        composeRule.onNodeWithText("옮기기").assertIsEnabled()
+        composeRule.onNodeWithText("이 페스티벌로 옮기기").assertIsEnabled()
         capture("festival-transfer-$theme")
-        composeRule.onNodeWithText("옮기기").performClick()
+        composeRule.onNodeWithText("이 페스티벌로 옮기기").performClick()
         assertEquals(1, transferTaps)
     }
 
@@ -159,8 +157,8 @@ class FlagFestivalTransferCaptureTest {
                 )
             }
         }
-        composeRule.onNodeWithText("이 페스티벌로 옮길까요?").assertExists()
-        composeRule.onNodeWithText("부산국제록페스티벌 2026 · 11/30-12/1\n계획·주로 있는 존·현장 상태가 초기화돼요.").assertExists()
+        composeRule.onNodeWithText("다른 페스티벌로 옮길까요?").assertExists()
+        composeRule.onNodeWithText("부산국제록페스티벌 2026\n계획·주로 있는 존·현장 상태가 초기화돼요. 이름·사진·팔로워는 그대로예요.").assertExists()
         capture("festival-transfer-confirm-$theme")
         // 팝업의 '옮기기'(화면 아래 버튼과 같은 글자)는 나중에 그린 팝업 창에 있다.
         val buttons = composeRule.onAllNodesWithText("옮기기")
@@ -168,16 +166,18 @@ class FlagFestivalTransferCaptureTest {
         assertEquals(1, confirms)
     }
 
-    /** 공동 기수가 있으면 버튼을 끄고 이유를 보인다. */
+    /** 서버가 거절하면 본문에 실패 안내 한 줄을 보인다(iOS와 같다). */
     @Test
     @Config(qualifiers = "w393dp-h852dp-notnight-xxhdpi")
-    fun coBearersBlock() {
+    fun failureShowsInlineMessage() {
         composeRule.setContent {
-            FestiCoreTheme { BearerFestivalTransferContent(state = transferState(BearerTransferEligibility.HasCoBearers)) }
+            FestiCoreTheme {
+                BearerFestivalTransferContent(state = transferState(errorMessage = "공동 기수가 있는 깃발은 옮길 수 없어요"))
+            }
         }
-        composeRule.onNodeWithText("공동 기수가 있는 깃발은 옮길 수 없어요. 기수 보드에서 공동 기수를 먼저 해제해 주세요.").assertExists()
-        composeRule.onNodeWithText("옮기기").assertIsNotEnabled()
-        capture("festival-transfer-cobearers-light")
+        composeRule.onNodeWithText("공동 기수가 있는 깃발은 옮길 수 없어요").assertExists()
+        composeRule.onNodeWithText("옮기지 못했어요").assertDoesNotExist()
+        capture("festival-transfer-failure-light")
     }
 
     /** 화면과 떠 있는 시트 · 팝업을 한 장의 PNG로 남긴다. */
