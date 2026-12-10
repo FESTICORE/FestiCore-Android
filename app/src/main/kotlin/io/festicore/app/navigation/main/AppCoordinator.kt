@@ -9,6 +9,7 @@ import io.festicore.core.logger.FestiCoreLogCategory
 import io.festicore.core.logger.FestiCoreLogger
 import io.festicore.core.storage.onboarding.FirstInstallOnboardingStore
 import io.festicore.core.utility.deeplink.FestiCoreDeeplink
+import io.festicore.domain.appupdate.entity.AppUpdateInfo
 import io.festicore.domain.auth.auth.AuthRepository
 import io.festicore.domain.auth.entity.AuthDomainError
 import io.festicore.domain.auth.entity.AuthProfile
@@ -25,6 +26,8 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +60,8 @@ data class AppCoordinatorState(
     val loginSheet: LoginContext? = null,
     val loginSheetId: Int = 0,
     val directLogin: Boolean = false,
+    /** 스플래시 위 선택 업데이트 안내(iOS `SplashFeature.customAlert = .appUpdate`). 떠 있는 동안 다음 화면으로 넘기지 않는다. */
+    val appUpdate: AppUpdateInfo? = null,
 ) {
     /** Home 위 덮개의 시작 화면. 없으면 덮개를 그리지 않는다. */
     val authCover: AuthRoute?
@@ -107,6 +112,8 @@ class AppCoordinator(
     private val accountCoordinator: AccountCoordinator = AccountCoordinator(authRepository),
     /** 계정 분리 시 credential 제거 여부와 독립적으로 위젯 개인 스냅샷 삭제를 기다린다. */
     private val invalidateWidgetPersonal: suspend () -> Unit = {},
+    /** 스토어 새 버전 확인(iOS `appUpdateUseCase.checkForUpdate`). 실패는 `null`로 받는다. */
+    private val checkAppUpdate: suspend () -> AppUpdateInfo? = { null },
 ) : ViewModel(),
     OrbitContainerHost<AppCoordinatorState, AppCoordinatorState, AppCoordinatorSideEffect> {
     override val container: Container<AppCoordinatorState, AppCoordinatorSideEffect> =
@@ -116,6 +123,7 @@ class AppCoordinator(
         }
 
     private val hasSplashStarted = AtomicBoolean(false)
+    private val hasHandledAppUpdate = AtomicBoolean(false)
     private val profileRequest = AtomicReference(ProfileRequest.Idle)
 
     private val accountState = MutableStateFlow(AccountState())
@@ -133,9 +141,33 @@ class AppCoordinator(
 
     private var accountOperationJob: Job? = null
 
-    /** 스플래시가 처음 보였다(iOS `SplashFeature` `onAppear`). 그때부터 2초를 잰다. 두 번째 호출은 무시한다(iOS `hasStarted`). */
+    /**
+     * 스플래시가 처음 보였다(iOS `SplashFeature` `onAppear`). 그때부터 2초를 재며 새 버전 확인을 함께 시작하고, 둘 다 끝나야 다음 화면으로 넘긴다.
+     * 새 버전이 있으면 안내를 띄우고 사용자가 고를 때까지 기다린다. 두 번째 호출은 무시한다(iOS `hasStarted`).
+     */
     fun onSplashAppeared() = intent {
         if (state.routes.lastOrNull() != AppRoute.Splash || !hasSplashStarted.compareAndSet(false, true)) return@intent
+        val update =
+            coroutineScope {
+                val check = async { checkAppUpdate() }
+                delay(SplashDuration)
+                check.await()
+            }
+        if (update != null) {
+            reduce { state.copy(appUpdate = update) }
+        } else {
+            presentHome()
+        }
+    }
+
+    /**
+     * "나중에 할게요" · 뒤로 가기 · 스토어를 열 수 없음: 안내를 닫고 원래 시작 흐름을 잇는다. 한 번만 통과한다.
+     * "지금 업데이트"는 화면이 [AppUpdateInfo.storeUrl]로 스토어만 열고 안내를 남긴다(iOS처럼 다음 화면으로 넘기지 않되,
+     * Play에서 업데이트하지 않고 돌아오면 다시 고를 수 있게 한다).
+     */
+    fun onAppUpdateDismissed() = intent {
+        if (state.appUpdate == null || !hasHandledAppUpdate.compareAndSet(false, true)) return@intent
+        reduce { state.copy(appUpdate = null) }
         presentHome()
     }
 
@@ -516,7 +548,6 @@ class AppCoordinator(
     }
 
     private suspend fun presentHome() = subIntent {
-        delay(SplashDuration)
         val hasCompleted =
             try {
                 onboardingStore.hasCompleted()

@@ -6,8 +6,9 @@ import org.junit.Test
 
 class EnvironmentConfigTest {
     @Test
-    fun `Stage와 Prod의 앱 ID는 동일하다`() {
-        assertEquals("io.festicore.co", BuildConfig.APPLICATION_ID)
+    fun `앱 ID는 Play Console 패키지 이름이고 Stage는 접미사를 붙인다`() {
+        val expected = if (BuildConfig.IS_STAGE) "io.festiCore.co.stage" else "io.festiCore.co"
+        assertEquals(expected, BuildConfig.APPLICATION_ID)
     }
 
     @Test

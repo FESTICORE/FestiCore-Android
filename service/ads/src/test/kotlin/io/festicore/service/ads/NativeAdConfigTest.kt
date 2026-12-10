@@ -1,4 +1,4 @@
-package io.festicore.app.ads
+package io.festicore.service.ads
 
 import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
 import org.junit.Assert.assertEquals

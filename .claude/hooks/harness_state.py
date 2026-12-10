@@ -13,7 +13,7 @@ import time
 
 # 검증이 필요한 코드 경로. 문서(*.md)만 바뀌면 검증하지 않는다. 하네스 훅 · 스크립트 · 워크플로도 코드로 본다.
 CODE_DIRS = ("app", "feature", "domain", "service", "core", "ui", "build-logic", "gradle",
-             ".claude/hooks", ".claude/scripts", ".githooks", ".github/workflows")
+             ".claude/hooks", ".claude/scripts", ".githooks", ".github/workflows", "fastlane")
 CODE_FILES = ("settings.gradle.kts", "build.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
               ".mise.toml", ".editorconfig", ".claude/settings.json")
 STATE_DIR = os.path.join(".claude", "state")

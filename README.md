@@ -41,9 +41,9 @@ FESTICORE_GOOGLE_ROUTES_API_KEY=
 
 ### Firebase · Sentry 설정
 
-Stage와 Prod는 앱 ID `io.festicore.co`를 공유한다. Firebase는 환경별 프로젝트에 `io.festicore.co`를 등록하고 해당 프로젝트의 설정을 주입한다. Stage 등록과 실동작은 별도로 확인해야 한다. Google OAuth의 Android 클라이언트는 패키지와 서명 SHA-1 조합이 전역에서 고유하므로 환경마다 다른 클라이언트를 만들려면 서명도 달라야 한다. Routes 키의 패키지와 서명 제한도 확인한다.
+앱 ID는 Prod `io.festiCore.co`(Play Console 패키지 이름, 대소문자 포함), Stage `io.festiCore.co.stage`다. Firebase는 환경별 프로젝트에 해당 패키지 이름을 Android 앱으로 등록하고 그 설정을 주입한다. Google OAuth Android 클라이언트와 Routes 키 제한에도 패키지 이름과 서명 SHA-1을 등록한다.
 
-두 빌드는 같은 기기에 별도 앱으로 설치할 수 없다. 같은 서명으로 덮어 설치하면 로그인과 저장 데이터가 이어질 수 있으므로 환경별로 별도 기기나 에뮬레이터를 사용한다. 같은 기기에서 환경을 전환할 때는 필요한 데이터를 보존한 뒤 기존 앱을 제거하고 새 환경을 설치한다.
+Stage는 `.stage` 접미사로 앱 ID가 달라 같은 기기에 Prod와 함께 설치된다.
 
 `FESTICORE_SENTRY_DSN`은 환경 변수 또는 추적하지 않는 `local.properties`에 완전한 `https://public-key@host/project-id` 형식으로 넣는다. Android 전용 `festicore-android` 프로젝트를 사용하며 디버그 이벤트는 `stage`로 구분한다. iOS 프로젝트의 DSN과 혼용하지 않는다. 크래시 로그 · 기기 진단 · 성능 추적을 Sentry로 전송하므로 Play Console 데이터 보안 신고에도 반영해야 한다. 개인정보 자동수집은 끄며 SDK 설정만으로 오류 메시지 속 개인정보까지 제거되지는 않는다.
 
@@ -57,12 +57,14 @@ release 빌드는 업로드 키 값 네 개(`FESTICORE_UPLOAD_STORE_FILE` · `_S
 
 사람이 할 일(순서대로):
 
-1. Play Console에서 앱을 만들고 패키지 이름 `io.festicore.co`로 정한다.
+1. Play Console 앱 `io.festiCore.co`(이미 있음)를 쓴다. 패키지 이름은 대소문자까지 applicationId와 같아야 한다.
 2. Play App Signing을 사용하고, 첫 AAB를 내부 테스트 트랙에 직접 올린다. 이때 올린 키가 업로드 키로 등록된다.
-3. 앱 콘텐츠: 개인정보처리방침 URL, 데이터 보안(위 "계정 · 콘솔 작업"의 위치 · 분석 · 진단 항목), 광고 포함 여부(AdMob), 콘텐츠 등급, 대상 연령을 입력한다.
-4. 스토어 등록정보: 앱 이름, 짧은 설명 · 자세한 설명, 아이콘 512px, 그래픽 이미지 1024×500, 휴대전화 스크린샷 2장 이상을 넣는다.
+3. 앱 콘텐츠: 개인정보처리방침 URL(`https://festicore.up.railway.app/api/v1/legal/privacy`), 데이터 보안(위 "계정 · 콘솔 작업"의 위치 · 분석 · 진단 항목, 그리고 기기 ID · 광고 데이터를 광고 · 추적 목적으로 수집 · 공유), 광고 ID 선언(사용함 · 광고), 광고 포함 여부(AdMob), 콘텐츠 등급, 대상 연령을 입력한다.
+4. 스토어 등록정보: 앱 이름 · 짧은 설명 · 자세한 설명은 `fastlane/metadata/android/ko-KR`의 문구(iOS App Store 문구와 같음)를 넣고, 아이콘 512px, 그래픽 이미지 1024×500, 휴대전화 스크린샷 2장 이상을 넣는다.
 5. Play 앱 서명 키의 SHA-1을 Google OAuth Android 클라이언트와 Routes API 키 제한에 추가한다(업로드 키 SHA-1과 다르다).
 6. Google Cloud 서비스 계정을 만들어 Play Console 사용자로 초대하고 JSON 키를 CI 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다.
 7. CI 비밀 `FESTICORE_UPLOAD_KEYSTORE_BASE64`(`base64 -i ~/.festicore/festicore-upload.jks`) · `FESTICORE_UPLOAD_STORE_PASSWORD` · `FESTICORE_UPLOAD_KEY_ALIAS` · `FESTICORE_UPLOAD_KEY_PASSWORD`와 prod 설정 값을 등록한다.
 
-이후 배포는 Actions의 `Play 릴리스` 워크플로를 수동 실행한다(빌드 번호 · 트랙 입력). 업로드는 초안(draft)으로 올라가고 출시는 Play Console에서 사람이 승인한다.
+이후 배포는 Actions의 `Play 릴리스` 워크플로를 수동 실행한다(빌드 번호 · 트랙 입력, `alpha`가 비공개 테스트). 업로드는 iOS처럼 fastlane(`bundle exec fastlane android deploy track:<트랙> version_code:<N>`)이 한다. 출시 노트는 `fastlane/release_notes.py`가 앱 버전으로 `fastlane/release_notes.yml`에서 골라 `changelogs/<빌드 번호>.txt`로 붙인다(iOS와 같은 문구 · 규칙). 업로드는 초안(draft)으로 올라가고 검토 제출 · 출시는 Play Console에서 사람이 승인한다. 스토어 등록정보 문구는 `bundle exec fastlane android metadata`로 올린다.
+
+서비스 계정(`PLAY_SERVICE_ACCOUNT_JSON`) 준비: Google Cloud에서 서비스 계정과 JSON 키를 만들고 Google Play Android Developer API를 켠다 → Play Console 사용자 및 권한에서 서비스 계정 이메일을 초대하고 이 앱에 "출시 관리"(테스트 트랙 출시 · 앱 정보 수정) 권한을 준다 → JSON 본문을 GitHub 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다. 키 파일은 저장소에 두지 않는다.

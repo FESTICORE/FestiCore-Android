@@ -1,4 +1,4 @@
-package io.festicore.app.ads
+package io.festicore.service.ads
 
 import io.festicore.core.network.client.createFestiCoreHttpClient
 import io.festicore.core.network.endpoint.festiCoreRequest

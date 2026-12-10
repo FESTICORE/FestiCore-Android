@@ -32,7 +32,7 @@ build-logic/               convention plugin
 | `festicore.android.compose` | `ui/**` | 위 라이브러리 + Compose 컴파일러 · `buildFeatures.compose` |
 | `festicore.android.feature` | feature `sources` | 위 + Compose · Orbit · Koin · Navigation 3 · kotlinx.serialization, 테스트(JUnit · orbit-test · coroutines-test) |
 | `festicore.kotlin.serialization` | 라이브러리 중 `@Serializable`을 쓰는 모듈(`core/network/{interface,sources}` 등) | kotlinx.serialization 컴파일러 플러그인. `festicore.android.library`와 함께 적용 |
-| `festicore.android.application` | `app` | 앱(applicationId `io.festicore.co`), flavor `stage` · `prod`, Compose · Koin · Navigation 3 |
+| `festicore.android.application` | `app` | 앱(applicationId `io.festiCore.co`, stage는 `.stage` 접미사), flavor `stage` · `prod`, Compose · Koin · Navigation 3 |
 
 - 모듈 `build.gradle.kts`에는 `plugins { id("festicore.android.library") }`와 의존성만 쓴다. 공통 설정을 복사하지 않는다.
 - SDK · JDK · 앱 ID · 버전 이름은 `build-logic/src/main/kotlin/io/festicore/buildlogic/Catalog.kt`의 `AndroidConfig` 한 곳에 둔다(compileSdk 37 · targetSdk 36 · minSdk 26 · JDK 21).

@@ -34,3 +34,10 @@ google-services.json
 *.jks
 *.keystore
 keystore.properties
+
+# fastlane 생성물(출시 노트는 배포 때 release_notes.py가 만든다)
+fastlane/metadata/android/*/changelogs/
+fastlane/report.xml
+fastlane/README.md
+vendor/bundle/
+.bundle/

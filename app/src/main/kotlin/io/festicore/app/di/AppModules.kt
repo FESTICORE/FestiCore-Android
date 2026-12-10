@@ -10,6 +10,8 @@ import io.festicore.app.navigation.main.AppCoordinator
 import io.festicore.app.navigation.maintab.MainTabCoordinator
 import io.festicore.core.coreassembly.coreModules
 import io.festicore.core.location.client.LocationActivityProvider
+import io.festicore.domain.appupdate.appupdate.AppUpdateUseCase
+import io.festicore.domain.appupdate.sources.di.domainAppUpdateModule
 import io.festicore.domain.auth.auth.CurrentUserProvider
 import io.festicore.domain.auth.sources.auth.CurrentUserStore
 import io.festicore.domain.auth.sources.di.domainAuthModule
@@ -63,6 +65,7 @@ private val appModule = module {
                     currentUserId = { get<CurrentUserProvider>().currentUserId.value },
                     removeWithdrawnUserData = get<BearerStatusOutbox>()::removeAll,
                 ),
+            checkAppUpdate = get<AppUpdateUseCase>()::checkForUpdate,
         )
     }
     viewModelOf(::MainTabCoordinator)
@@ -77,6 +80,7 @@ val appModules: List<Module> =
             domainFestivalModule,
             domainUserNotificationModule,
             domainNoticeModule,
+            domainAppUpdateModule,
             domainBearerModule(
                 baseUrl = BuildConfig.BASE_URL,
                 filesDir = { androidContext().filesDir },

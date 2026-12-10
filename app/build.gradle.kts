@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":domain:bearer:sources"))
     implementation(project(":domain:festival:sources"))
     implementation(project(":domain:notice:sources"))
+    implementation(project(":domain:appupdate:sources"))
     implementation(project(":domain:timetable:sources"))
     implementation(project(":domain:usernotification:sources"))
     implementation(project(":ui:designkit"))
@@ -40,9 +41,8 @@ dependencies {
     implementation(project(":feature:profile:sources"))
     implementation(project(":feature:timetable:sources"))
     implementation(project(":feature:featureassembly"))
+    implementation(project(":service:ads"))
     implementation(libs.lib("core-splashscreen"))
-    implementation(libs.lib("google-mobile-ads"))
-    implementation(libs.lib("google-ump"))
     implementation(libs.lib("lifecycle-runtime-compose"))
 
     testImplementation(libs.lib("robolectric"))

@@ -163,6 +163,7 @@ class ProfileCoordinatorTest {
                 ProfileRoute.NoticeList,
                 ProfileRoute.LegalDocument(terms),
                 ProfileRoute.LegalDocument(privacy),
+                ProfileRoute.BlockedList,
             )
         children.forEach { child ->
             val state = onSettings.copy(routes = onSettings.routes + child)

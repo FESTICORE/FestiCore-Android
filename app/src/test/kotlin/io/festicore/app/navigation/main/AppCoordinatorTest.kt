@@ -2,6 +2,7 @@ package io.festicore.app.navigation.main
 
 import io.festicore.core.storage.onboarding.FirstInstallOnboardingStore
 import io.festicore.core.utility.deeplink.FestiCoreDeeplink
+import io.festicore.domain.appupdate.entity.AppUpdateInfo
 import io.festicore.domain.auth.auth.AuthRepository
 import io.festicore.domain.auth.entity.AuthDomainError
 import io.festicore.domain.auth.entity.AuthLoginResult
@@ -112,6 +113,7 @@ class AppCoordinatorTest {
         users: CurrentUserStore = CurrentUserStore(),
         deeplinks: FakeDeeplinks? = null,
         invalidateWidget: suspend () -> Unit = { widgetInvalidationCount++ },
+        appUpdate: suspend () -> AppUpdateInfo? = { null },
     ) = AppCoordinator(
         store,
         { loggedIn },
@@ -124,6 +126,7 @@ class AppCoordinatorTest {
         { packCleanupCount++ },
         { analyticsResetCount++ },
         invalidateWidgetPersonal = invalidateWidget,
+        checkAppUpdate = appUpdate,
     )
 
     @Test
@@ -228,6 +231,70 @@ class AppCoordinatorTest {
             expectState { copy(routes = listOf(OnboardingRoute)) }
             assertEquals(7_000L, scope.testScheduler.currentTime)
         }
+    }
+
+    /** iOS `SplashFeatureTests` 업데이트 안내. */
+    @Test
+    fun `새 버전이 있으면 스플래시 2초 뒤 안내를 띄우고 고를 때까지 넘어가지 않는다`() = runTest {
+        val scope = this
+        val update = AppUpdateInfo(displayVersion = null, storeUrl = "https://play.google.com/store/apps/details?id=io.festicore.co")
+        val store = FakeOnboardingStore(completed = false)
+        coordinator(store, loggedIn = true, appUpdate = { update }).test(this) {
+            runOnCreate()
+            containerHost.onSplashAppeared()
+            expectState { copy(appUpdate = update) }
+            scope.assertSplashLasted2Seconds()
+            scope.testScheduler.advanceTimeBy(5_000)
+            scope.testScheduler.runCurrent()
+            assertEquals(0, store.readCount)
+
+            containerHost.onAppUpdateDismissed()
+            expectState { copy(appUpdate = null) }
+            expectState { copy(routes = listOf(OnboardingRoute)) }
+        }
+    }
+
+    @Test
+    fun `안내 닫기가 겹쳐 들어와도 다음 화면은 한 번만 연다`() = runTest {
+        val update = AppUpdateInfo(displayVersion = null, storeUrl = "https://play.google.com/store/apps/details?id=io.festicore.co")
+        val store = FakeOnboardingStore(completed = false)
+        coordinator(store, loggedIn = true, appUpdate = { update }).test(this) {
+            runOnCreate()
+            containerHost.onSplashAppeared()
+            expectState { copy(appUpdate = update) }
+            containerHost.onAppUpdateDismissed()
+            containerHost.onAppUpdateDismissed()
+            expectState { copy(appUpdate = null) }
+            expectState { copy(routes = listOf(OnboardingRoute)) }
+        }
+        assertEquals(1, store.readCount)
+    }
+
+    @Test
+    fun `업데이트 확인이 2초보다 늦으면 확인이 끝난 뒤 넘어간다`() = runTest {
+        val scope = this
+        coordinator(
+            FakeOnboardingStore(completed = false),
+            loggedIn = true,
+            appUpdate = {
+                delay(3_000)
+                null
+            },
+        ).test(this) {
+            runOnCreate()
+            containerHost.onSplashAppeared()
+            expectState { copy(routes = listOf(OnboardingRoute)) }
+            assertEquals(3_000L, scope.testScheduler.currentTime)
+        }
+    }
+
+    @Test
+    fun `업데이트 안내 문구는 iOS와 같고 버전 이름이 없으면 숫자만 뺀다`() {
+        assertEquals(
+            "새로운 버전 1.0.2이 출시되었습니다!\n\n더 나은 경험을 위해 지금 업데이트하세요!",
+            appUpdateMessage("1.0.2"),
+        )
+        assertEquals("새로운 버전이 출시되었습니다!\n\n더 나은 경험을 위해 지금 업데이트하세요!", appUpdateMessage(null))
     }
 
     @Test
