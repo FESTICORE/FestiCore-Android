@@ -73,16 +73,17 @@ data class MainTabCoordinatorState(
     )
 }
 
-/**
- * 메인 탭 선택과 딥링크 탭 분기(iOS `MainTabCoordinator` `select` · `handleDeeplink`, 설계 P7).
- * 축제 목록 · 축제 · 크루 초대 경로는 라이브 탭에서, 깃발 경로는 깃발 탭에서 연다(iOS `MTC:379-394`).
- * 공연(`Set`, 공연 10분 전 푸시)은 푸시 · 기기 등록(P0)에서 붙인다. 그때까지는 꺼낸 뒤 디버그 로그만 남긴다.
- */
+/** 메인 탭이 흐름 밖으로 알리는 일. */
 sealed interface MainTabCoordinatorSideEffect {
     /** 고른 탭을 다시 눌렀다. 그 탭 흐름을 첫 화면으로 되돌린다. */
     data class BackToRoot(val tab: FCTabBarTab) : MainTabCoordinatorSideEffect
 }
 
+/**
+ * 메인 탭 선택과 딥링크 탭 분기(iOS `MainTabCoordinator` `select` · `handleDeeplink`, 설계 P7).
+ * 축제 목록 · 축제 · 크루 초대 경로는 라이브 탭에서, 깃발 경로는 깃발 탭에서 연다(iOS `MTC:379-394`).
+ * 공연(`Set`, 공연 10분 전 푸시)은 푸시 · 기기 등록(P0)에서 붙인다. 그때까지는 꺼낸 뒤 디버그 로그만 남긴다.
+ */
 class MainTabCoordinator(private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase) :
     ViewModel(),
     OrbitContainerHost<MainTabCoordinatorState, MainTabCoordinatorState, MainTabCoordinatorSideEffect> {

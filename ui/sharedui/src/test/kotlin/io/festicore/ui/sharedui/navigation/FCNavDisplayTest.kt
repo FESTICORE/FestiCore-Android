@@ -25,6 +25,7 @@ class FCNavDisplayTest {
 
     private val stack = mutableStateListOf("A", "B")
     private var backCount = 0
+    private var blocksBack = false
     private val settledChanges = mutableListOf<Boolean>()
 
     private fun setContent() {
@@ -39,7 +40,7 @@ class FCNavDisplayTest {
                 entries = entries,
                 onBack = {
                     backCount++
-                    stack.removeAt(stack.lastIndex)
+                    if (!blocksBack) stack.removeAt(stack.lastIndex)
                 },
                 onSettledChange = { settledChanges += it },
             )
@@ -91,5 +92,25 @@ class FCNavDisplayTest {
         assertEquals(2, backCount)
         assertEquals(listOf("A"), stack.toList())
         assertEquals(true, settledChanges.last())
+    }
+
+    /** 이동 차단처럼 onBack이 스택을 바꾸지 않아도 뒤로 가기가 영영 막히지 않는다(리뷰 지적). */
+    @Test
+    fun `onBack이 스택을 바꾸지 않으면 잠시 뒤 다음 뒤로 가기를 다시 받는다`() {
+        blocksBack = true
+        setContent()
+        composeRule.mainClock.autoAdvance = false
+
+        repeat(2) { pressBack() }
+        assertEquals(1, backCount)
+        assertEquals(listOf("A", "B"), stack.toList())
+
+        composeRule.mainClock.advanceTimeBy(REOPEN_DELAY_MILLIS + 50L)
+        blocksBack = false
+        pressBack()
+        assertEquals(2, backCount)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        assertEquals(listOf("A"), stack.toList())
     }
 }

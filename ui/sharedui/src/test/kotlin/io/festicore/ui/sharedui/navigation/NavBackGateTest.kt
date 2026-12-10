@@ -29,4 +29,21 @@ class NavBackGateTest {
         repeat(3) { gate.request { count++ } }
         assertEquals(1, count)
     }
+
+    @Test
+    fun `다시 열면 다음 요청을 한 번 더 처리한다`() {
+        var dispatched = 0
+        val gate = NavBackGate(onDispatched = { dispatched++ })
+        var count = 0
+        gate.settle { count++ }
+        gate.request { count++ }
+        gate.request { count++ }
+        assertEquals(1, count)
+
+        gate.reopen()
+        gate.request { count++ }
+        gate.request { count++ }
+        assertEquals(2, count)
+        assertEquals(2, dispatched)
+    }
 }

@@ -108,7 +108,7 @@ fun AuthFlow(coordinator: AuthCoordinator = koinViewModel(), onFinished: () -> U
 탭 흐름(라이브 · 깃발 · 마이 · 타임테이블)은 `NavDisplay` 대신 `ui/sharedui` `io.festicore.ui.sharedui.navigation.FCNavDisplay(entries, onBack, modifier, onSettledChange)`로 그린다. 기능 sources와 app이 모두 쓰는 공용 UI라 `ui/sharedui`에 둔다.
 
 - 스택 항목은 지금처럼 탭 밖에서 `remember{기능}FlowEntries`(`rememberDecoratedNavEntries`)로 만들어 넘긴다. 래퍼는 항목을 감싸 각 화면의 lifecycle만 기록하므로 탭 상태 보존(#200)은 그대로다.
-- 뒤로 가기 게이트(`NavBackGate`): 전환 중 연속 뒤로 가기는 하나로 모아 맨 위 화면이 `RESUMED`(Navigation 3에서 전환 끝)가 된 뒤 `onBack`을 한 번만 부른다. 한 스택에서 한 번만 부르고 스택이 바뀌면 새 게이트를 만든다. 그래서 `onBack`은 스택을 바꿔야 한다. 상황에 따라 뒤로 가기를 무시하는 흐름은 게이트 앞에서 `BackHandler`로 받는다(라이브 `prepNavigationBlocked`).
+- 뒤로 가기 게이트(`NavBackGate`): 전환 중 연속 뒤로 가기는 하나로 모아 맨 위 화면이 `RESUMED`(Navigation 3에서 전환 끝)가 된 뒤 `onBack`을 한 번만 부른다. 스택이 바뀌면 새 게이트를 만든다. 보낸 `onBack`이 스택을 바꾸지 않으면(이동 차단 등) 전환 시간(350ms)에 여유를 더한 `REOPEN_DELAY_MILLIS` 뒤 게이트를 다시 열어 뒤로 가기가 영영 막히지 않게 한다. 상황에 따라 뒤로 가기를 무시하는 흐름은 게이트 앞에서 `BackHandler`로 받는다(라이브 `prepNavigationBlocked`). 한계: 전환 중에 예측 뒤로 가기를 끝까지 당기면 스택은 전환이 끝난 뒤 줄어 화면이 한 번 튈 수 있다(Navigation 3 `onBack`이 제스처 완료 뒤 불림).
 - 전환: `FCNavTransitions` push · pop · predictivePop. 스택이 줄었는데 Navigation 3가 일반 전환으로 분류하면(앞부분이 바뀐 축소) 뒤로 가는 방향을 쓴다.
 - `onSettledChange`: 스택이 바뀌면 `false`, 맨 위 화면이 도착하면 `true`. 메인 탭의 탭 첫 화면 뒤로 가기가 쓴다.
 - 루트 `AppFlow`(메타데이터로 출발 · 도착 화면을 고르는 `LaunchTransitions.root`)와 로그인 · 가입(`AuthTransitions`), 기수(`BearerEntryHost`, 화면마다 자기 `BackHandler`)는 쓰지 않는다.
