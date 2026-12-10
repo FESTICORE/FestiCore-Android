@@ -40,7 +40,6 @@ import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.feature.profile.AccountState
 import io.festicore.ui.designkit.R
-import io.festicore.ui.designkit.component.action.FCBearerPrompt
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -97,7 +96,6 @@ fun ProfileScreen(
     onPackDetailRequested: (festivalId: String, title: String) -> Unit,
     onSessionLost: () -> Unit,
     onBearerEntryRequested: () -> Unit,
-    onBearerFlagsRetryTapped: () -> Unit,
     onBearerFlagsLoadFailed: () -> Unit,
     onBearerFlagRequested: (flag: BearerOwnedFlag, opensBoard: Boolean) -> Unit,
     onBearerModeRequested: (Boolean) -> Unit,
@@ -129,7 +127,6 @@ fun ProfileScreen(
         onBrowseFestivalsTapped = viewModel::onBrowseFestivalsTapped,
         onPackTapped = viewModel::onPackTapped,
         onBearerEntryTapped = viewModel::onBearerEntryTapped,
-        onBearerFlagsRetryTapped = onBearerFlagsRetryTapped,
         onBearerFlagTapped = viewModel::onBearerFlagTapped,
         onBearerModeToggled = viewModel::onBearerModeToggled,
         onBearerModeOffConfirmed = viewModel::onBearerModeOffConfirmed,
@@ -148,7 +145,6 @@ fun ProfileContent(
     onBrowseFestivalsTapped: () -> Unit = {},
     onPackTapped: (String) -> Unit = {},
     onBearerEntryTapped: () -> Unit = {},
-    onBearerFlagsRetryTapped: () -> Unit = {},
     onBearerFlagTapped: (String, Boolean) -> Unit = { _, _ -> },
     onBearerModeToggled: (Boolean) -> Unit = {},
     onBearerModeOffConfirmed: () -> Unit = {},
@@ -182,15 +178,15 @@ fun ProfileContent(
             if (state.account.hasSession && state.account.profile?.bearerMode != null) {
                 BearerRoleSection(state = state, onModeToggled = onBearerModeToggled)
             }
-            if ((state.account.hasSession || state.account.profile != null) && state.bearerFlagsLoaded &&
-                (state.account.profile?.bearerMode != false || state.bearerFlagsLoadFailed || state.visibleBearerFlag != null)
-            ) {
-                BearerSection(
-                    state = state,
-                    onEntryTapped = onBearerEntryTapped,
-                    onFlagTapped = onBearerFlagTapped,
-                    onRetryTapped = onBearerFlagsRetryTapped,
-                )
+            if ((state.account.hasSession || state.account.profile != null) && state.bearerFlagsLoaded) {
+                state.visibleBearerFlag?.let { flag ->
+                    BearerSection(
+                        state = state,
+                        flag = flag,
+                        onEntryTapped = onBearerEntryTapped,
+                        onFlagTapped = onBearerFlagTapped,
+                    )
+                }
             }
             ReceivedPacks(
                 state = state,
@@ -253,52 +249,42 @@ private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> U
 @Composable
 private fun BearerSection(
     state: ProfileState,
+    flag: BearerOwnedFlag,
     onEntryTapped: () -> Unit,
     onFlagTapped: (String, Boolean) -> Unit,
-    onRetryTapped: () -> Unit,
 ) {
-    if (state.bearerFlagsLoadFailed) {
-        Text(
-            text = "기수 정보를 불러오지 못했어요. 다시 시도해 주세요.",
-            style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
-            color = FestiCoreSemanticColor.statusNegative.color,
-            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onRetryTapped),
-        )
-    }
-    val flag = state.visibleBearerFlag
-    if (flag == null) {
-        if (!state.bearerFlagsLoadFailed) FCBearerPrompt(sub = "깃발 프로필을 만들면 바로 기수로 시작해요", onClick = onEntryTapped)
-        return
-    }
     val festivalName = state.packs.firstOrNull { it.id == flag.festivalId }?.name
     val lifecycle = flag.lifecycle?.profileTitle
     val meta = listOfNotNull(festivalName, "팔로워 ${flag.profile.followerCount}", lifecycle).joinToString(" · ")
-    Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(FestiCoreRadius.r16))
-            .background(FestiCoreSemanticColor.backgroundElevated.color),
-    ) {
+    val thumbnailUrl = flag.profile.thumbnailUrl ?: flag.profile.photoUrl
+    Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = FestiCoreSpacing.paddingP16, vertical = FestiCoreSpacing.paddingP12),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = FestiCoreSpacing.paddingP4),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SectionTitle("내 깃발")
             Spacer(modifier = Modifier.weight(1f))
             Text("기수", style = FestiCoreTextStyle.baseFootnoteRegular.textStyle, color = FestiCoreSemanticColor.labelAssistive.color)
         }
-        Box {
-            FCPackRow(name = flag.profile.name, meta = meta, onClick = { onFlagTapped(flag.id, false) })
-            flag.profile.thumbnailUrl?.let { url ->
-                FCRemoteImage(
-                    url = url,
-                    modifier = Modifier.align(Alignment.CenterStart).padding(start = FestiCoreSpacing.paddingP16)
-                        .size(PackThumbnailSize).clip(RoundedCornerShape(PackThumbnailRadius)).clearAndSetSemantics {},
-                )
+        Column(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(FestiCoreRadius.r16))
+                .background(FestiCoreSemanticColor.backgroundElevated.color),
+        ) {
+            Box {
+                FCPackRow(name = flag.profile.name, meta = meta, onClick = { onFlagTapped(flag.id, false) })
+                thumbnailUrl?.let { url ->
+                    FCRemoteImage(
+                        url = url,
+                        modifier = Modifier.align(Alignment.CenterStart).padding(start = FestiCoreSpacing.paddingP16)
+                            .size(PackThumbnailSize).clip(RoundedCornerShape(PackThumbnailRadius)).clearAndSetSemantics {},
+                    )
+                }
             }
+            RowDivider()
+            FCListRow(label = "기수 보드 열기", onClick = { onFlagTapped(flag.id, true) })
+            RowDivider()
+            FCListRow(label = "다른 페스티벌 깃발 만들기", onClick = onEntryTapped)
         }
-        RowDivider()
-        FCListRow(label = "기수 보드 열기", onClick = { onFlagTapped(flag.id, true) })
-        RowDivider()
-        FCListRow(label = "다른 페스티벌 깃발 만들기", onClick = onEntryTapped)
     }
 }
 

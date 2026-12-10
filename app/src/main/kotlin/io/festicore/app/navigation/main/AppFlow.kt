@@ -340,7 +340,6 @@ private fun HomeWithCovers(
                 profileBearerRoute = BearerRoute.Register()
                 profileCoordinator.onBearerEntryRequested()
             },
-            onBearerFlagsRetryTapped = profileViewModel::onBearerFlagsRetryTapped,
             onBearerFlagsLoadFailed = {
                 FestiCoreLogger.error("기수 목록 조회 실패", FestiCoreLogCategory.NETWORK)
             },
