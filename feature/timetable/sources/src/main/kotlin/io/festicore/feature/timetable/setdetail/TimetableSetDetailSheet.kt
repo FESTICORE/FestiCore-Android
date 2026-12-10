@@ -1,9 +1,16 @@
 package io.festicore.feature.timetable.setdetail
 
+import androidx.compose.animation.core.EaseOut
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.festicore.domain.timetable.entity.TimetableSetDetail
 import io.festicore.feature.timetable.TimetablePushGate
 import io.festicore.feature.timetable.main.TimetableState
@@ -31,6 +38,7 @@ internal fun TimetableSetDetailSheet(
     FCSheet(
         item = state,
         onDismissRequest = onDismissRequest,
+        accessory = { sheet -> ScheduleToast(isVisible = sheet.isScheduleToastVisible) },
     ) { sheet ->
         val detail = now?.let(sheet::detail) ?: sheet.content.detail
         FCSetSheet(
@@ -48,13 +56,37 @@ internal fun TimetableSetDetailSheet(
             scheduleTitle = SCHEDULE_TITLE,
             scheduleHelper = scheduleHelper(sheet.content),
             isScheduleDisabled = sheet.content.isScheduleLoading,
-            bottomStatus = { FCToast(FCToastItems.scheduleAdded()) },
-            isBottomStatusVisible = sheet.isScheduleToastVisible,
         )
     }
 }
 
 private const val SCHEDULE_TITLE = "내 일정에 넣기"
+
+/**
+ * 내 일정에 넣은 직후 시트 윗가장자리 위에 뜨는 토스트(iOS `TimetableScheduleToast`). 아래에서 올라오며 나타난다.
+ * 숨겨도 자리를 유지해 시트가 나타날 때 움직이지 않는다(iOS는 시트 높이에 영향이 없다).
+ */
+@Composable
+private fun ScheduleToast(isVisible: Boolean) {
+    val progress by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = tween(TOAST_ANIMATION_MILLIS, easing = EaseOut),
+        label = "setDetailToast",
+    )
+    Box(
+        modifier =
+            Modifier
+                .graphicsLayer {
+                    alpha = progress
+                    translationY = (1f - progress) * size.height
+                }
+                .then(if (isVisible) Modifier else Modifier.clearAndSetSemantics {}),
+    ) {
+        FCToast(FCToastItems.scheduleAdded())
+    }
+}
+
+private const val TOAST_ANIMATION_MILLIS = 250
 
 /** 끝남 → 겹침 → 변경 → 기본(iOS `sheetState`). */
 internal fun sheetState(detail: TimetableSetDetail): FCSetSheetState {

@@ -1,9 +1,6 @@
 package io.festicore.app.designparity
 
 import android.app.Application
-import android.graphics.Insets
-import android.view.WindowInsets
-import android.view.inspector.WindowInspector
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
@@ -11,7 +8,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -72,7 +68,7 @@ class TimetableSheetDesignParityTest {
     }
 
     @Test
-    fun `토스트는 일정 스위치 아래에 있고 표시와 시간 만료에도 스위치 위치가 같다`() {
+    fun `토스트는 시트 윗가장자리 위에 뜨고 표시와 시간 만료에도 스위치 위치가 같다`() {
         val state = mutableStateOf(sheet())
         composeRule.setContent {
             Screen(state.value, onToggle = {
@@ -88,7 +84,7 @@ class TimetableSheetDesignParityTest {
         switch.performClick()
         val toast = composeRule.onNodeWithText("내 일정에 추가됐어요")
         toast.assertIsDisplayed()
-        assertTrue("토스트는 일정 동작 아래에 있어야 한다", toast.fetchSemanticsNode().boundsInRoot.top >= before.bottom)
+        assertTrue("토스트는 시트 안이 아니라 일정 동작 위에 있어야 한다", toast.fetchSemanticsNode().boundsInRoot.bottom <= before.top)
         assertEquals(before, switch.fetchSemanticsNode().boundsInRoot)
         switch.performClick()
         toast.assertDoesNotExist()
@@ -155,28 +151,19 @@ class TimetableSheetDesignParityTest {
 
     @Test
     @Config(qualifiers = "w360dp-h480dp-mdpi")
-    fun `작은 화면에서 일정 추가 토스트 전체가 내비게이션 안전 영역 안에 보인다`() {
+    fun `작은 화면에서 일정 추가 토스트 전체가 창 안에서 시트 위에 보인다`() {
         val state = mutableStateOf(sheet(rich = true))
         composeRule.setContent {
             Screen(state.value, onToggle = { state.value = state.value.copy(isScheduleToastVisible = true) })
         }
-        composeRule.runOnIdle {
-            val windows = WindowInspector.getGlobalWindowViews()
-            assertTrue("시트 창이 있어야 한다", windows.size >= 2)
-            windows.forEach { view ->
-                view.dispatchApplyWindowInsets(
-                    WindowInsets.Builder().setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, 48)).build(),
-                )
-            }
-        }
-        composeRule.onNodeWithContentDescription("내 일정에 넣기", useUnmergedTree = true).performScrollTo().performClick()
+        val switch = composeRule.onNodeWithContentDescription("내 일정에 넣기", useUnmergedTree = true).performScrollTo()
+        switch.performClick()
         val toast = composeRule.onNodeWithText("내 일정에 추가됐어요")
         toast.assertIsDisplayed()
-        val toastBounds = toast.getUnclippedBoundsInRoot()
+        val toastBounds = toast.fetchSemanticsNode().boundsInRoot
         val root = generateSequence(toast.fetchSemanticsNode()) { it.parent }.last().boundsInRoot
-        assertTrue("토스트 전체가 창 안에 있어야 한다", toastBounds.top.value >= root.top && toastBounds.bottom.value <= root.bottom)
-        // 기존 FCSheet는 배경 바깥과 안쪽에 각각 navigationBars 여백을 둔다.
-        assertEquals(16f, root.bottom - 48f * 2 - toastBounds.bottom.value, 1f)
+        assertTrue("토스트 전체가 창 안에 있어야 한다", toastBounds.top >= root.top && toastBounds.bottom <= root.bottom)
+        assertTrue("토스트는 일정 동작 위에 있어야 한다", toastBounds.bottom <= switch.fetchSemanticsNode().boundsInRoot.top)
     }
 
     @Composable
