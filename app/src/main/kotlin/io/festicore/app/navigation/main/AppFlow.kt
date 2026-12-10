@@ -80,7 +80,6 @@ import io.festicore.feature.web.WebScreen
 import io.festicore.ui.designkit.component.navigation.FCTabBarTab
 import io.festicore.ui.designkit.component.popup.FCDialog
 import io.festicore.ui.designkit.component.popup.FCDialogItem
-import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -167,7 +166,6 @@ private fun AppUpdateDialog(update: AppUpdateInfo, coordinator: AppCoordinator) 
     FCDialog(
         item = item,
         onDismiss = coordinator::onAppUpdateDismissed,
-        textAlign = FCDialogTextAlign.Center,
         dismissOnConfirm = false,
     )
 }
