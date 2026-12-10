@@ -222,7 +222,7 @@ private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> U
         FCListRow(
             label = "기수 모드",
             isOn = state.isBearerMode,
-            enabled = !state.account.isLoading && state.bearerFlagsLoaded && !state.bearerFlagsLoading && !state.bearerFlagsLoadFailed,
+            enabled = !state.account.isLoading && state.bearerFlagsLoaded && !state.bearerFlagsLoading,
             modifier =
                 Modifier
                     .clip(RoundedCornerShape(FestiCoreRadius.r16))

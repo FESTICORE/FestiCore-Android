@@ -7,6 +7,7 @@ import android.os.Build
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -85,7 +86,7 @@ private class NativeAdCardView(context: Context) : FrameLayout(context) {
         setPaddingRelative(px(FestiCoreSpacing.marginM6), 0, px(FestiCoreSpacing.marginM6), 0)
     }
     private val callToAction = adText(FestiCoreTextStyle.baseSubheadlineBold, 1).apply {
-        text = "자세히 보기"
+        text = DEFAULT_CALL_TO_ACTION
         gravity = Gravity.CENTER
         setPaddingRelative(px(FestiCoreSpacing.paddingP16), 0, px(FestiCoreSpacing.paddingP16), 0)
     }
@@ -180,6 +181,9 @@ private class NativeAdCardView(context: Context) : FrameLayout(context) {
         advertiser.bindOptional(ad.advertiser)
         body.bindOptional(ad.body)
         icon.setImageDrawable(ad.icon?.drawable)
+        icon.visibility = if (ad.icon == null) View.GONE else View.VISIBLE
+        // AdMob 네이티브 정책상 광고가 준 행동 문구를 그대로 쓴다. 없을 때만 iOS 기본 문구 "자세히 보기"를 쓴다.
+        callToAction.text = ad.callToAction?.takeIf { it.isNotBlank() } ?: DEFAULT_CALL_TO_ACTION
         media.mediaContent = ad.mediaContent
         adView.setNativeAd(ad)
         boundAd = ad
@@ -218,3 +222,5 @@ private class NativeAdCardView(context: Context) : FrameLayout(context) {
 
     private fun px(value: Dp) = (value.value * resources.displayMetrics.density).roundToInt()
 }
+
+private const val DEFAULT_CALL_TO_ACTION = "자세히 보기"

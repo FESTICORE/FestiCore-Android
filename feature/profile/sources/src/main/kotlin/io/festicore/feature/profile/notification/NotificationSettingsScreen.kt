@@ -61,10 +61,24 @@ fun NotificationSettingsScreen(viewModel: NotificationSettingsViewModel, onBack:
     var enabled by remember { mutableStateOf(true) }
     var settingsError by remember { mutableStateOf<String?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // 매니페스트 권한은 실행 중 바뀌지 않으므로 한 번만 읽는다.
+    val systemSettingsAvailable =
+        remember(context) {
+            android.os.Build.VERSION.SDK_INT < 33 || run {
+                @Suppress("DEPRECATION")
+                val permissions = context.packageManager.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.GET_PERMISSIONS,
+                ).requestedPermissions
+                permissions?.contains(android.Manifest.permission.POST_NOTIFICATIONS) == true
+            }
+        }
     DisposableEffect(viewModel, lifecycle, context) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 enabled = context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+                // 설정에서 돌아오면 지난 '열지 못했어요' 문구는 지운다.
+                if (enabled) settingsError = null
                 viewModel.onResume()
             }
         }
@@ -74,14 +88,7 @@ fun NotificationSettingsScreen(viewModel: NotificationSettingsViewModel, onBack:
     NotificationSettingsContent(
         state = state.copy(error = settingsError ?: state.error),
         notificationsEnabled = enabled,
-        systemSettingsAvailable = android.os.Build.VERSION.SDK_INT < 33 || run {
-            @Suppress("DEPRECATION")
-            val permissions = context.packageManager.getPackageInfo(
-                context.packageName,
-                android.content.pm.PackageManager.GET_PERMISSIONS,
-            ).requestedPermissions
-            permissions?.contains(android.Manifest.permission.POST_NOTIFICATIONS) == true
-        },
+        systemSettingsAvailable = systemSettingsAvailable,
         onBack = onBack,
         onRetry = { viewModel.onResume() },
         onToggle = { key, value -> viewModel.onToggle(key, value) },

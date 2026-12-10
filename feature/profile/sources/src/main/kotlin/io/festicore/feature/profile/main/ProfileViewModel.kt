@@ -96,9 +96,14 @@ class ProfileViewModel(
     fun onBearerModeToggled(enabled: Boolean) = intent {
         analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.Profile)
         if (!state.account.hasSession || state.account.profile?.bearerMode == null || state.account.isLoading ||
-            !state.bearerFlagsLoaded || state.bearerFlagsLoading || state.bearerFlagsLoadFailed || enabled == state.isBearerMode
+            !state.bearerFlagsLoaded || state.bearerFlagsLoading || enabled == state.isBearerMode
         ) {
             return@intent
+        }
+        // 내 깃발을 읽지 못했으면 켜기 전에 다시 읽는다. 또 실패하면 실패 알림만 남기고 멈춘다(iOS `bearerModeToggled`).
+        if (enabled && state.bearerFlagsLoadFailed) {
+            fetchBearerFlags()
+            if (state.bearerFlagsLoadFailed) return@intent
         }
         if (!enabled) {
             reduce { state.copy(confirmingBearerModeOff = true) }
@@ -124,11 +129,6 @@ class ProfileViewModel(
     /** 기수 흐름을 닫으면 새로 등록 · 인증한 깃발을 다시 읽는다(iOS `bearerEntryClosed`). */
     fun onBearerEntryClosed() = intent {
         analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.Profile)
-        fetchBearerFlags()
-    }
-
-    fun onBearerFlagsRetryTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.Profile)
         fetchBearerFlags()
     }
 
