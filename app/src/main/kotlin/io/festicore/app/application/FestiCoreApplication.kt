@@ -16,6 +16,8 @@ import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.config.FirebaseConfiguration
 import io.festicore.service.config.FirebaseValues
 import io.festicore.service.device.DevicePushService
+import io.festicore.service.liveupdate.LiveUpdateController
+import io.festicore.service.liveupdate.LiveUpdateHost
 import io.festicore.ui.sharedui.remoteimage.installFestiCoreImageLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,8 +29,10 @@ import org.koin.core.context.startKoin
 
 class FestiCoreApplication :
     Application(),
-    FestivalWidgetHost {
+    FestivalWidgetHost,
+    LiveUpdateHost {
     override val festivalWidgetUpdater: FestivalWidgetUpdater by lazy { get() }
+    override val liveUpdateController: LiveUpdateController by lazy { get() }
     override fun widgetOpenIntent(festivalId: String?): PendingIntent {
         val destination = festivalId?.let { FestiCoreDeeplink.Festival(it) } ?: FestiCoreDeeplink.FestivalList
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(destination.encoded))
@@ -71,6 +75,8 @@ class FestiCoreApplication :
         // iOS는 분석 설정 직후 부른다. Android는 AnalyticsUseCase가 Koin에 있어 Koin 시작 뒤에 부른다. 토큰이 없으면 아무것도 하지 않는다.
         get<AnalyticsUseCase>().registerBaseProperties()
         festivalWidgetUpdater.start()
+        // 잠금화면 Live Update: 설정이 켜져 있을 때만 위젯과 같은 변경 흐름으로 올리고 내린다.
+        liveUpdateController.start()
         // iOS AppDelegate+Push: 시작할 때 푸시 토큰으로 기기를 등록한다. Firebase가 꺼져 있거나 실패해도 앱 시작은 막지 않는다.
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching { get<DevicePushService>().registerCurrentToken() }

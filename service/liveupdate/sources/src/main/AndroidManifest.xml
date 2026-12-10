@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 알림 표시(Android 13+ 런타임 권한). 요청은 앱이 홈에 들어갈 때 한다(service/device와 같음). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 Live Update 승격 요청. 런타임 권한이 아니며 사용자는 시스템 설정에서 끌 수 있다. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <application>
+        <receiver
+            android:name="io.festicore.service.liveupdate.notification.LiveUpdateDismissReceiver"
+            android:exported="false" />
+    </application>
+</manifest>
