@@ -336,9 +336,7 @@ private fun ListMode(
                                     onTicketLink = { onTicketLinkTapped(festival.id) },
                                     onDownloadPack = { onDownloadPack(festival.id) },
                                 )
-                                if (state.filter == FestivalListFilter.All && !state.catalogRefreshFailed &&
-                                    state.offlineMessage == null && index == minOf(1, visibleFestivals.lastIndex)
-                                ) {
+                                if (index == minOf(1, visibleFestivals.lastIndex)) {
                                     FestiCoreAdSlot(FestiCoreAdPlacement.FestivalList)
                                 }
                             }
