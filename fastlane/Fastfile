@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+# Google Play 배포(iOS fastlane과 같은 흐름). 서비스 계정 키는 PLAY_SERVICE_ACCOUNT_JSON 환경 변수로만 받는다.
+# 사용: bundle exec fastlane android deploy track:internal version_code:N
+#       bundle exec fastlane android metadata
+default_platform(:android)
+
+ROOT = File.expand_path("..", __dir__)
+METADATA = File.join(ROOT, "fastlane", "metadata", "android")
+LOCALE = "ko-KR"
+AAB = File.join(ROOT, "app", "build", "outputs", "bundle", "prodRelease", "app-prod-release.aab")
+MAPPING = File.join(ROOT, "app", "build", "outputs", "mapping", "prodRelease", "mapping.txt")
+TRACKS = %w[internal alpha beta production].freeze
+
+platform :android do
+  # 서명된 prod AAB를 만든다. 업로드 키 · prod 설정 값은 환경 변수(CI 비밀)로 받는다.
+  lane :build do |options|
+    version_code = options.fetch(:version_code).to_s
+    UI.user_error!("version_code는 양의 정수여야 한다") unless version_code.match?(/\A[1-9][0-9]{0,9}\z/)
+    sh("cd #{ROOT.shellescape} && ./gradlew --console=plain :app:bundleProdRelease -Pfesticore.versionCode=#{version_code}")
+    UI.user_error!("AAB가 없다: #{AAB}") unless File.exist?(AAB)
+  end
+
+  # 앱 버전으로 출시 노트를 골라 changelogs/<versionCode>.txt에 쓴다(fastlane/release_notes.py, iOS release_notes.rb와 같은 규칙).
+  lane :release_notes do |options|
+    version_code = options.fetch(:version_code).to_s
+    out = File.join(ROOT, "build", "whatsnew")
+    sh("python3", File.join(ROOT, "fastlane", "release_notes.py"), out)
+    changelogs = File.join(METADATA, LOCALE, "changelogs")
+    FileUtils.mkdir_p(changelogs)
+    FileUtils.cp(File.join(out, "whatsnew-#{LOCALE}"), File.join(changelogs, "#{version_code}.txt"))
+  end
+
+  # AAB를 트랙에 초안으로 올리고 출시 노트를 붙인다. 출시(검토 제출)는 Play Console에서 사람이 승인한다.
+  lane :deploy do |options|
+    track = options.fetch(:track, "internal").to_s
+    UI.user_error!("트랙은 #{TRACKS.join(', ')} 중 하나다") unless TRACKS.include?(track)
+    version_code = options.fetch(:version_code).to_s
+    build(version_code: version_code) unless options[:skip_build]
+    release_notes(version_code: version_code)
+    upload_to_play_store(
+      track: track,
+      release_status: "draft",
+      aab: AAB,
+      mapping: File.exist?(MAPPING) ? MAPPING : nil,
+      metadata_path: METADATA,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: false,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # 스토어 등록정보(제목 · 짧은 설명 · 자세한 설명)만 올린다. 이미지 · 스크린샷은 Play Console에서 넣는다.
+  lane :metadata do
+    upload_to_play_store(
+      metadata_path: METADATA,
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end

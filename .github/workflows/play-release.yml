@@ -1,6 +1,6 @@
 name: Play 릴리스
 
-# 수동 실행: 서명된 prod AAB를 만들고, 서비스 계정 비밀이 있으면 Play Console 트랙에 올린다.
+# 수동 실행: 서명된 prod AAB를 만들고, 서비스 계정 비밀이 있으면 fastlane으로 Play Console 트랙에 올린다(alpha = 비공개 테스트).
 # 첫 AAB는 Play Console에서 직접 올려야 API 업로드가 가능하다. 절차: README.md "Play Console 배포"
 on:
   workflow_dispatch:
@@ -73,18 +73,18 @@ jobs:
             app/build/outputs/bundle/prodRelease/app-prod-release.aab
             app/build/outputs/mapping/prodRelease/mapping.txt
 
-      # iOS release_notes.rb처럼 앱 버전으로 출시 노트 문구를 고른다(fastlane/release_notes.yml)
-      - name: 출시 노트 생성
-        run: python3 fastlane/release_notes.py "$RUNNER_TEMP/whatsnew"
-
-      - name: Play Console 업로드
+      - uses: ruby/setup-ruby@v1
         if: ${{ env.PLAY_UPLOAD_ENABLED == 'true' }}
-        uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: io.festiCore.co
-          releaseFiles: app/build/outputs/bundle/prodRelease/app-prod-release.aab
-          mappingFile: app/build/outputs/mapping/prodRelease/mapping.txt
-          track: ${{ inputs.track }}
-          status: draft
-          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+          ruby-version: "4.0"
+          bundler-cache: true
+
+      # iOS처럼 fastlane으로 올린다. 출시 노트는 앱 버전으로 fastlane/release_notes.yml에서 고른다(release_notes.py).
+      # 트랙에 초안으로 올리고, 검토 제출 · 출시는 Play Console에서 사람이 승인한다.
+      - name: Play Console 업로드(fastlane supply)
+        if: ${{ env.PLAY_UPLOAD_ENABLED == 'true' }}
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.track }}
+          VERSION_CODE: ${{ inputs.version_code }}
+        run: bundle exec fastlane android deploy "track:$TRACK" "version_code:$VERSION_CODE" skip_build:true
