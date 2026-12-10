@@ -207,6 +207,23 @@ class FestivalCoordinator(
         reduce { state.copy(routes = state.routes.dropLast(1).ifEmpty { state.routes }, isLiveBoardPresentingModal = false) }
     }
 
+    /**
+     * 라이브 탭을 다시 눌렀다(메인 탭 재선택). 탭 바가 보이는 첫 화면인 라이브 보드까지 되돌린다(보드가 없으면 목록).
+     * 목록은 탭 바를 숨기는 축제 고르기 화면이라 보드 위에서 다시 눌러도 목록으로 가지 않는다. 준비 화면이 이동을 막은 동안에는 받지 않는다.
+     */
+    fun goBackToRoot() = intent {
+        if (state.prepNavigationBlocked) return@intent
+
+        clearPrep()
+        val boardIndex = state.routes.indexOfFirst { it is FestivalRoute.LiveBoard }
+        reduce {
+            state.copy(
+                routes = state.routes.take(if (boardIndex >= 0) boardIndex + 1 else 1),
+                isLiveBoardPresentingModal = false,
+            )
+        }
+    }
+
     /** 목록에서 축제를 고르면 라이브 보드 하나만 열고, 이미 열린 같은 보드는 유지한다. */
     fun onFestivalSelected(festivalId: String) = intent {
         val top = state.routes.lastOrNull()

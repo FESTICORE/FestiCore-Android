@@ -11,7 +11,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import io.festicore.domain.auth.entity.AuthUser
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.feature.profile.account.AccountSettingsScreen
@@ -27,6 +26,7 @@ import io.festicore.feature.profile.settings.HomeWidgetSettingsScreen
 import io.festicore.feature.profile.settings.HomeWidgetStatus
 import io.festicore.feature.profile.settings.SettingsHomeScreen
 import io.festicore.feature.web.WebPage
+import io.festicore.ui.sharedui.navigation.FCNavDisplay
 import kotlinx.coroutines.flow.StateFlow
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -47,6 +47,7 @@ fun ProfileFlow(
     entries: List<NavEntry<NavKey>>,
     onHidesTabBarChanged: (hides: Boolean, reservesSpace: Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    onSettledChange: (Boolean) -> Unit = {},
     coordinator: ProfileCoordinator = koinViewModel(),
 ) {
     val state by coordinator.collectAsState()
@@ -54,13 +55,11 @@ fun ProfileFlow(
         onHidesTabBarChanged(state.hidesTabBar, state.reservesTabBarSpace)
     }
 
-    NavDisplay(
+    FCNavDisplay(
         entries = entries,
-        modifier = modifier,
         onBack = coordinator::goBack,
-        transitionSpec = { ProfileTransitions.push() },
-        popTransitionSpec = { ProfileTransitions.pop() },
-        predictivePopTransitionSpec = { ProfileTransitions.pop() },
+        modifier = modifier,
+        onSettledChange = onSettledChange,
     )
 }
 

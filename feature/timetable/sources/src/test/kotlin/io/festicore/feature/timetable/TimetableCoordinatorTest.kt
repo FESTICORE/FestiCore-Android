@@ -1,6 +1,5 @@
 package io.festicore.feature.timetable
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -149,8 +148,11 @@ class TimetableCoordinatorTest {
     }
 
     @Test
-    fun `push · pop은 다른 탭과 같은 350ms FastOutSlowIn이다`() {
-        assertEquals(350, TimetableTransitions.DURATION_MILLIS)
-        assertEquals(FastOutSlowInEasing, TimetableTransitions.easing)
+    fun `타임테이블 탭을 다시 누르면 타임테이블만 남기고 고르기를 닫으면 건너뛰기를 남긴다`() = runTest {
+        TimetableCoordinator().test(this, initialState = TimetableCoordinatorState(routes = listOf(TimetableRoute.Timetable, pick))) {
+            containerHost.goBackToRoot()
+            expectState { copy(routes = listOf(TimetableRoute.Timetable), pendingPickResult = SchedulePickResult.Skipped) }
+            containerHost.goBackToRoot()
+        }
     }
 }

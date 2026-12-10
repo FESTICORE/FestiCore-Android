@@ -73,6 +73,12 @@ data class MainTabCoordinatorState(
     )
 }
 
+/** 메인 탭이 흐름 밖으로 알리는 일. */
+sealed interface MainTabCoordinatorSideEffect {
+    /** 고른 탭을 다시 눌렀다. 그 탭 흐름을 첫 화면으로 되돌린다. */
+    data class BackToRoot(val tab: FCTabBarTab) : MainTabCoordinatorSideEffect
+}
+
 /**
  * 메인 탭 선택과 딥링크 탭 분기(iOS `MainTabCoordinator` `select` · `handleDeeplink`, 설계 P7).
  * 축제 목록 · 축제 · 크루 초대 경로는 라이브 탭에서, 깃발 경로는 깃발 탭에서 연다(iOS `MTC:379-394`).
@@ -80,10 +86,13 @@ data class MainTabCoordinatorState(
  */
 class MainTabCoordinator(private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase) :
     ViewModel(),
-    OrbitContainerHost<MainTabCoordinatorState, MainTabCoordinatorState, Nothing> {
-    override val container = orbitContainer<MainTabCoordinatorState, Nothing>(MainTabCoordinatorState())
+    OrbitContainerHost<MainTabCoordinatorState, MainTabCoordinatorState, MainTabCoordinatorSideEffect> {
+    override val container = orbitContainer<MainTabCoordinatorState, MainTabCoordinatorSideEffect>(MainTabCoordinatorState())
 
-    /** 사용자가 탭 바를 눌렀다. 다른 흐름이 요청한 탭 바꿈(`onFlagTabRequested`)은 사용자 동작이 아니라 남기지 않는다. */
+    /**
+     * 사용자가 탭 바를 눌렀다. 다른 흐름이 요청한 탭 바꿈(`onFlagTabRequested`)은 사용자 동작이 아니라 남기지 않는다.
+     * 고른 탭을 다시 누르면 그 탭 흐름을 첫 화면으로 되돌린다([MainTabCoordinatorSideEffect.BackToRoot]).
+     */
     fun onTabSelected(tab: FCTabBarTab) = intent {
         val button = when (tab) {
             FCTabBarTab.Live -> AnalyticsButton.TabLive
@@ -92,7 +101,17 @@ class MainTabCoordinator(private val analyticsUseCase: AnalyticsUseCase = Previe
             FCTabBarTab.My -> AnalyticsButton.TabMy
         }
         analyticsUseCase.action(button, AnalyticsScreen.MainTab)
+        if (state.selectedTab == tab) postSideEffect(MainTabCoordinatorSideEffect.BackToRoot(tab))
         reduce { state.copy(selectedTab = tab) }
+    }
+
+    /**
+     * 고른 탭 흐름의 첫 화면에서 시스템 뒤로 가기. 첫 탭이 아니면 첫 탭([FIRST_TAB])으로 간다.
+     * 첫 탭 첫 화면의 뒤로 가기는 여기로 오지 않고 시스템이 앱 밖으로 나간다.
+     */
+    fun onBackAtTabRoot() = intent {
+        if (state.selectedTab == FIRST_TAB) return@intent
+        reduce { state.copy(selectedTab = FIRST_TAB) }
     }
 
     /** 다른 흐름이 탭을 바꿔 달라고 요청했다. 사용자가 탭 바를 누른 것이 아니라 `ui_action`을 남기지 않는다. */
@@ -139,4 +158,8 @@ class MainTabCoordinator(private val analyticsUseCase: AnalyticsUseCase = Previe
 
     /** 라이브 흐름이 [MainTabCoordinatorState.liveRequest]를 받았다. */
     fun onLiveRequestConsumed() = intent { reduce { state.copy(liveRequest = null) } }
+
+    companion object {
+        val FIRST_TAB = FCTabBarTab.Live
+    }
 }

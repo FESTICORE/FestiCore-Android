@@ -138,7 +138,7 @@ iOS 대응: `Projects/App/Sources/Navigation/Profile/{ProfileCoordinator,Profile
 6. 세션을 잃으면(계정 입력에서 `hasSession`이 true → false, 또는 마이 · 설정 홈의 `SessionLost`) 계정 화면이 열려 있을 때만 설정 홈째 닫고 마이로 돌아온다. 처음 받은 계정 값은 기준으로만 둔다. 확인한 계정이 다른 계정(또는 비로그인)으로 바뀌면 마이 위 화면을 모두 닫는다(iOS `reconcileAccountDisplayData`).
 7. 라이브 보드 "가는 길": `FestivalCoordinator`가 `PackDirectionsRequested`를 올리고 `MainTabCoordinator`가 마이 탭을 고른 뒤 마이 흐름이 그 축제 팩 상세를 연다(받은 팩 목록과 상관없이, 열린 설정 스택은 바꾼다).
 8. 탭 바: 마이 루트 · 팩 상세는 보이고, 설정 홈과 그 아래는 숨기고 자리도 비운다. 팩 삭제 확인 팝업이 떠 있으면 숨기되 자리는 남긴다(보이지 않는 탭 바, iOS `shouldReserveTabBarSpace`). 로그인 시트가 떠 있으면 기존처럼 숨긴다.
-9. 전환은 iOS 시스템 push와 같은 오른쪽 슬라이드다(`ProfileTransitions`, 라이브 탭과 같은 350ms). 탭을 바꿔도 스택과 받은 팩 목록이 남고(`ProfileCoordinator` · 마이 ViewModel을 탭 밖 범위에 둔다), 마이 화면이 다시 보일 때마다 팩을 다시 읽는다(iOS `onAppear`).
+9. 전환은 iOS 시스템 push와 같은 오른쪽 슬라이드다(공통 `FCNavDisplay` 전환, 라이브 탭과 같은 350ms). 탭을 바꿔도 스택과 받은 팩 목록이 남고(`ProfileCoordinator` · 마이 ViewModel을 탭 밖 범위에 둔다), 마이 화면이 다시 보일 때마다 팩을 다시 읽는다(iOS `onAppear`).
 
 ## 엣지 케이스
 
@@ -172,7 +172,7 @@ iOS 대응: `Projects/App/Sources/Navigation/Profile/{ProfileCoordinator,Profile
 | `app`                       | app     | `AppearanceModeSettings` 등록(`StoredAppearanceModeSettings`, S2)                         |
 | `app`                       | app     | `AccountCoordinator`, `AppCoordinator` 계정 상태 · 로그아웃 · 탈퇴 · Google 바로 로그인(A1) |
 | `feature/auth`              | feature | `LaunchLoginResult.Completed.profile` · `SignInFailed` 알림 · `LoginSheet(startsSignIn)`(A1) |
-| `feature/profile`           | feature | `ProfileRoute`(interface) · `ProfileCoordinator` · `ProfileFlow` · `ProfileTransitions`, 팩 상세 팝업 알림(T1) |
+| `feature/profile`           | feature | `ProfileRoute`(interface) · `ProfileCoordinator` · `ProfileFlow`, 팩 상세 팝업 알림(T1) |
 | `feature/festival/sources`  | feature | 보드 "가는 길" 경계를 `PackDirectionsRequested`로 올림(T1)                                |
 | `app`                       | app     | `MainTabScreen` 마이 자리 · 탭 바 규칙, `MainTabCoordinator` 가는 길 · 축제 목록 요청, `AppFlow` 마이 흐름 연결(T1) |
 

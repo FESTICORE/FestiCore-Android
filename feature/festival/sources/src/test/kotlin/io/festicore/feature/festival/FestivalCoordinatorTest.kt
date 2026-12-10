@@ -707,4 +707,32 @@ class FestivalCoordinatorTest {
             expectState { copy(routes = listOf(FestivalRoute.List, board, crew)) }
         }
     }
+
+    @Test
+    fun `라이브 탭을 다시 누르면 보드까지 되돌리고 보드가 없으면 목록만 남긴다`() = runTest {
+        val zoneMap = FestivalRoute.ZoneMap("fst_1", zoneId = null)
+        FestivalCoordinator(FakeCurrentUserProvider())
+            .test(this, initialState = FestivalCoordinatorState(routes = listOf(FestivalRoute.List, board, zoneMap))) {
+                containerHost.goBackToRoot()
+                expectState { copy(routes = listOf(FestivalRoute.List, board)) }
+                containerHost.goBackToRoot()
+            }
+        FestivalCoordinator(FakeCurrentUserProvider())
+            .test(this, initialState = FestivalCoordinatorState(routes = listOf(FestivalRoute.List, FestivalRoute.NotificationInbox))) {
+                containerHost.goBackToRoot()
+                expectState { copy(routes = listOf(FestivalRoute.List)) }
+            }
+    }
+
+    @Test
+    fun `준비 화면이 이동을 막은 동안에는 라이브 탭 재선택을 받지 않는다`() = runTest {
+        val prep = FestivalRoute.PrepFlags("fst_1")
+        FestivalCoordinator(FakeCurrentUserProvider())
+            .test(
+                this,
+                initialState = FestivalCoordinatorState(routes = listOf(FestivalRoute.List, board, prep), prepNavigationBlocked = true),
+            ) {
+                containerHost.goBackToRoot()
+            }
+    }
 }

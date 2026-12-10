@@ -41,6 +41,9 @@ class FlagCoordinator :
         reduce { state.copy(routes = state.routes.dropLast(1).ifEmpty { state.routes }) }
     }
 
+    /** 깃발 탭을 다시 눌렀다(메인 탭 재선택). 목록만 남긴다. */
+    fun goBackToRoot() = intent { reduce { state.copy(routes = state.routes.take(1)) } }
+
     /** 목록 카드(iOS `detailRequested`)나 깃발 링크(iOS `showDetail`)로 상세를 연다. 다른 깃발을 열면 쌓지 않고 바꾼다. */
     fun openDetail(flagId: String) = intent {
         if (state.routes.lastOrNull() == FlagRoute.FestivalTransfer(flagId)) return@intent

@@ -100,7 +100,18 @@ fun AuthFlow(coordinator: AuthCoordinator = koinViewModel(), onFinished: () -> U
   - 스택에서 빠진 항목(계정 변경 정리 등)은 탭이 안 보여도 바로 정리된다. 다시 열면 새로 만든다.
   - 상태 동기화 효과(계정 · 세션 · 축제 선택 · 존 이름 · 목록 포그라운드)는 `remember{기능}FlowEntries`에, 딥링크 요청 값(`liveRequest` 등)은 `HomeWithCovers`에 두어 숨은 탭에도 바로 닿게 한다. `{기능}Flow`에는 탭이 보일 때 할 일(탭 바 숨김 알림 · 탭 선택 때 다시 읽기 · 화면 SideEffect 받기)만 둔다.
   - 숨은 탭 화면은 composition에서 빠지므로 `onAppear`/`onDisappear`(폴링 · 시계 멈춤)는 그대로 돈다. 라이브 보드 · 존 지도 포그라운드 관찰(`ForegroundEffect`)은 화면이 빠져도 ViewModel 수명 동안 붙어 있어, 숨은 탭에서 앱이 배경으로 가도 팩 감시 · 폴링이 멈춘다(iOS 숨은 탭도 `scenePhase`를 받음).
+- 탭 규칙(CIRQLE과 같음): 고른 탭을 다시 누르면 `MainTabCoordinator`가 `BackToRoot(tab)` SideEffect를 보내고 `HomeWithCovers`가 그 탭 흐름의 `goBackToRoot`를 부른다(깃발 목록 · 마이 첫 화면 · 타임테이블, 라이브는 탭 바가 보이는 첫 화면인 라이브 보드까지, 보드가 없으면 목록). 첫 탭(`MainTabCoordinator.FIRST_TAB` = 라이브)이 아닌 탭의 첫 화면에서 시스템 뒤로 가기는 `onBackAtTabRoot`로 첫 탭으로 간다. 이 `BackHandler`는 흐름 `FCNavDisplay`의 `onSettledChange`가 전환 완료를 알린 뒤에만 받고 덮개 · 로그인 시트가 떠 있으면 꺼진다. 첫 탭 첫 화면은 처리하지 않아 시스템이 앱 밖으로 나간다(루트 `AppFlow`는 한 화면 스택이고 `onBack = {}`).
 - 한 탭 흐름이 다른 탭 화면을 열 때는 `MainTabCoordinator`가 탭을 고르고 요청 값(`liveRequest` · `flagRequest` · `packDirectionsRequest`)을 두며, 그 흐름이 받아 처리한 뒤 비운다(예: 라이브 보드 "가는 길" → 마이 팩 상세). 라이브 보드 ↔ 타임테이블은 요청 값 대신 domain 공유 상태(`FestivalBoardSelectionUseCase`: 선택 · `requestRetry`)와 저장 이벤트(`FestivalScheduleUseCase.savedSchedules`)로 주고받는다.
+
+## 탭 흐름 FCNavDisplay
+
+탭 흐름(라이브 · 깃발 · 마이 · 타임테이블)은 `NavDisplay` 대신 `ui/sharedui` `io.festicore.ui.sharedui.navigation.FCNavDisplay(entries, onBack, modifier, onSettledChange)`로 그린다. 기능 sources와 app이 모두 쓰는 공용 UI라 `ui/sharedui`에 둔다.
+
+- 스택 항목은 지금처럼 탭 밖에서 `remember{기능}FlowEntries`(`rememberDecoratedNavEntries`)로 만들어 넘긴다. 래퍼는 항목을 감싸 각 화면의 lifecycle만 기록하므로 탭 상태 보존(#200)은 그대로다.
+- 뒤로 가기 게이트(`NavBackGate`): 전환 중 연속 뒤로 가기는 하나로 모아 맨 위 화면이 `RESUMED`(Navigation 3에서 전환 끝)가 된 뒤 `onBack`을 한 번만 부른다. 스택이 바뀌면 새 게이트를 만든다. 보낸 `onBack`이 스택을 바꾸지 않으면(이동 차단 등) 전환 시간(350ms)에 여유를 더한 `REOPEN_DELAY_MILLIS` 뒤 게이트를 다시 열어 뒤로 가기가 영영 막히지 않게 한다. 상황에 따라 뒤로 가기를 무시하는 흐름은 게이트 앞에서 `BackHandler`로 받는다(라이브 `prepNavigationBlocked`). 한계: 전환 중에 예측 뒤로 가기를 끝까지 당기면 스택은 전환이 끝난 뒤 줄어 화면이 한 번 튈 수 있다(Navigation 3 `onBack`이 제스처 완료 뒤 불림).
+- 전환: `FCNavTransitions` push · pop · predictivePop. 스택이 줄었는데 Navigation 3가 일반 전환으로 분류하면(앞부분이 바뀐 축소) 뒤로 가는 방향을 쓴다.
+- `onSettledChange`: 스택이 바뀌면 `false`, 맨 위 화면이 도착하면 `true`. 메인 탭의 탭 첫 화면 뒤로 가기가 쓴다.
+- 루트 `AppFlow`(메타데이터로 출발 · 도착 화면을 고르는 `LaunchTransitions.root`)와 로그인 · 가입(`AuthTransitions`), 기수(`BearerEntryHost`, 화면마다 자기 `BackHandler`)는 쓰지 않는다.
 
 ## 딥링크
 
@@ -113,7 +124,7 @@ iOS 4단 그대로 둔다(규칙: `core/utility/.spec/deeplink.md`).
 
 ## 화면 전환 애니메이션
 
-iOS 전환 값을 그대로 옮긴다. 값은 상수로 두고 단위 테스트한다(`app/.../navigation/splash/LaunchTransitions.kt`, `feature/auth/sources/.../AuthTransitions.kt`, `feature/profile/sources/.../ProfileTransitions.kt`, `feature/timetable/sources/.../TimetableTransitions.kt`). 탭 안 스택(라이브 · 깃발 · 마이 · 타임테이블)은 iOS 시스템 push라 같은 값(350ms `FastOutSlowInEasing`, 오른쪽에서 들어오고 아래 화면 1/3 이동)을 쓴다.
+iOS 전환 값을 그대로 옮긴다. 값은 상수로 두고 단위 테스트한다(`app/.../navigation/splash/LaunchTransitions.kt`, `feature/auth/sources/.../AuthTransitions.kt`, `ui/sharedui/.../navigation/FCNavTransitions.kt`). 탭 안 스택(라이브 · 깃발 · 마이 · 타임테이블)은 iOS 시스템 push라 같은 값(350ms `FastOutSlowInEasing`, 오른쪽에서 들어오고 아래 화면 1/3 이동, 예측 뒤로도 pop과 같은 값)을 `FCNavDisplay`가 함께 쓴다.
 
 - 곡선: SwiftUI `easeInOut` → Compose `EaseInOut`(`CubicBezierEasing(0.42, 0, 0.58, 1)`), `spring(response:dampingFraction:)` → `spring(dampingRatio = dampingFraction, stiffness = (2π / response)²)`(질량 1 근사, `blendDuration`은 대응 없음). `move(edge:)` → `slideIn/OutHorizontally { ±it }`, `opacity` → `fadeIn/fadeOut`.
 - SwiftUI는 들어오는 화면의 등장 전환과 나가는 화면의 퇴장 전환을 따로 쓴다. 루트 `transitionSpec`도 엔트리 `metadata`로 두 화면을 알아 각각 고른다.
@@ -123,6 +134,7 @@ iOS 전환 값을 그대로 옮긴다. 값은 상수로 두고 단위 테스트�
 ## 테스트
 
 - `orbit-test`로 Coordinator 함수 호출 → `routes` State와 `Finished` SideEffect를 검증한다.
+- 게이트 · 전환은 `ui/sharedui` `NavBackGateTest` · `FCNavTransitionsTest` · `FCNavDisplayTest`(Robolectric Compose, 전환 중 연타), 탭 상태 보존은 `app` `TabStateRetentionTest`, 탭 규칙은 `MainTabCoordinatorTest`가 본다.
 - 딥링크 수동 확인: `adb shell am start -W -a android.intent.action.VIEW -d "festicore://festival/<축제 ID>" io.festiCore.co.stage`(stage 빌드 기준, 앱 꺼짐 · 켜짐 각각).
 
 ## 금지

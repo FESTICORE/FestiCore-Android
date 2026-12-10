@@ -151,4 +151,34 @@ class MainTabCoordinatorTest {
         assertEquals(LoginContext.CrewJoin(null), liveTab.liveLoginContext(FestivalLoginContext.CrewJoin(null)))
         assertEquals(LoginContext.Follow, liveTab.liveLoginContext(FestivalLoginContext.Follow))
     }
+
+    /** CIRQLE과 같은 탭 규칙: 고른 탭을 다시 누르면 그 탭 흐름을 첫 화면으로 되돌린다. 다른 탭을 누르면 되돌리지 않는다. */
+    @Test
+    fun `고른 탭을 다시 누르면 그 탭을 첫 화면으로 되돌린다`() = runTest {
+        val analytics = RecordingAnalyticsUseCase()
+        MainTabCoordinator(analytics).test(this, flagTab) {
+            containerHost.onTabSelected(FCTabBarTab.Flag)
+            expectSideEffect(MainTabCoordinatorSideEffect.BackToRoot(FCTabBarTab.Flag))
+
+            containerHost.onTabSelected(FCTabBarTab.My)
+            expectState { copy(selectedTab = FCTabBarTab.My) }
+            containerHost.onTabSelected(FCTabBarTab.My)
+            expectSideEffect(MainTabCoordinatorSideEffect.BackToRoot(FCTabBarTab.My))
+        }
+        assertEquals(
+            listOf(AnalyticsButton.TabFlag, AnalyticsButton.TabMy, AnalyticsButton.TabMy),
+            analytics.actions(AnalyticsScreen.MainTab),
+        )
+    }
+
+    /** 첫 탭이 아닌 탭의 첫 화면에서 시스템 뒤로 가기는 첫 탭(라이브)으로 간다. 첫 탭에서는 아무것도 하지 않는다(시스템이 앱 밖으로 나간다). */
+    @Test
+    fun `탭 첫 화면 뒤로 가기는 첫 탭으로 가고 첫 탭에서는 바꾸지 않는다`() = runTest {
+        MainTabCoordinator().test(this, flagTab) {
+            containerHost.onBackAtTabRoot()
+            expectState { copy(selectedTab = FCTabBarTab.Live) }
+            containerHost.onBackAtTabRoot()
+        }
+        assertEquals(FCTabBarTab.Live, MainTabCoordinator.FIRST_TAB)
+    }
 }
