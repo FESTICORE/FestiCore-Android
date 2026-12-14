@@ -24,6 +24,15 @@ enum class FestivalListToast {
     PackDownloadFailed,
 }
 
+/**
+ * 로그인을 기다리는 북마크(iOS `AuthFlowState.pendingFestivalID` · `pendingShouldBeBooked`).
+ * [shouldBeBooked]는 누를 때 화면에 보인 상태의 반대다.
+ */
+data class FestivalListPendingBookmark(
+    val festivalId: String,
+    val shouldBeBooked: Boolean,
+)
+
 /** S00 목록 State. iOS `FestivalFeature.State`에서 목록에 필요한 것만 옮긴다. */
 data class FestivalListState(
     val viewState: FestivalListViewState = FestivalListViewState.Loading,
@@ -55,6 +64,8 @@ data class FestivalListState(
     val packDownloads: Map<String, PackDownloadProgress?> = emptyMap(),
     /** 사용자가 바뀔 때마다 올려 이전 사용자의 받기 이벤트를 버린다(iOS `accountGeneration`). */
     val accountGeneration: Int = 0,
+    /** 비로그인으로 누른 북마크. 로그인이 끝나면 저장하고, 로그인을 그만두면 버린다. */
+    val pendingBookmark: FestivalListPendingBookmark? = null,
     val isForeground: Boolean = true,
     val hasStarted: Boolean = false,
 ) {
@@ -94,6 +105,6 @@ sealed interface FestivalListSideEffect {
     /** 축제를 골랐다(iOS `selectFestival` → `FestivalCoordinator`). */
     data class FestivalSelected(val festivalId: String) : FestivalListSideEffect
 
-    /** 비로그인 상태에서 북마크를 눌렀다(iOS `bookmarkRequested` → 세션이 로그인 시트를 띄운다). */
+    /** 비로그인 상태에서 북마크를 눌렀다(iOS `bookmarkRequested` → 세션이 로그인 시트를 띄운다). 누른 북마크는 [FestivalListState.pendingBookmark]로 기다린다. */
     data object LoginRequested : FestivalListSideEffect
 }

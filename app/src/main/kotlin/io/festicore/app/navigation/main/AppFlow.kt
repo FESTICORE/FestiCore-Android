@@ -253,6 +253,15 @@ private fun HomeWithCovers(
         profileCoordinator.onOpenPackDirections(packDirectionsRequest.festivalId, packDirectionsRequest.title)
         mainTab.onPackDirectionsRequestConsumed()
     }
+    // 로그인 결과로 라이브 목록의 대기 북마크를 저장하거나 버린다(iOS `MainTabCoordinator` `pendingBookmarkResolved`).
+    LaunchedEffect(coordinator, festivalListViewModel) {
+        coordinator.pendingBookmarkResolutions.collect { resolution ->
+            when (resolution) {
+                is PendingBookmarkResolution.Resolved -> festivalListViewModel.onPendingBookmarkResolved(resolution.userId)
+                PendingBookmarkResolution.Dropped -> festivalListViewModel.onPendingBookmarkDropped()
+            }
+        }
+    }
     coordinator.collectSideEffect { sideEffect ->
         when (sideEffect) {
             AppCoordinatorSideEffect.BearerModeUpdated -> flagViewModel.refresh()

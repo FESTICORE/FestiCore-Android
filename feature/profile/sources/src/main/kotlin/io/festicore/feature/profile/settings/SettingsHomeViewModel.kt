@@ -82,6 +82,12 @@ class SettingsHomeViewModel(
         postSideEffect(SettingsHomeSideEffect.AccountRequested)
     }
 
+    /** 차단 목록(iOS `SettingsHomeView` `trackAction(.openBlockedList)` → `blockedListTapped`). */
+    fun onBlockedListTapped() = intent {
+        analytics.action(AnalyticsButton.OpenBlockedList, AnalyticsScreen.SettingsHome)
+        postSideEffect(SettingsHomeSideEffect.BlockedListRequested)
+    }
+
     fun onNoticeTapped() = intent {
         analytics.action(AnalyticsButton.OpenNotice, AnalyticsScreen.SettingsHome)
         postSideEffect(SettingsHomeSideEffect.NoticeListRequested)

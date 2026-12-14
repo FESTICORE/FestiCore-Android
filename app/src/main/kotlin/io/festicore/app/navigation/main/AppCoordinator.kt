@@ -27,12 +27,14 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import org.orbitmvi.orbit.Container
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -90,6 +92,18 @@ sealed interface AppCoordinatorSideEffect {
 }
 
 /**
+ * 로그인을 기다리는 북마크를 어떻게 끝낼지(iOS `AuthFlowState.PendingBookmarkResolution` · `clearPendingBookmark`).
+ * 대기 북마크는 라이브 목록이 가지고, 루트는 로그인 결과만 알린다.
+ */
+sealed interface PendingBookmarkResolution {
+    /** 가입 조건을 채운 로그인이 끝났다. [userId] 계정에 대기 북마크를 저장한다(iOS `finishEligible` → `pendingBookmarkResolved`). */
+    data class Resolved(val userId: String) : PendingBookmarkResolution
+
+    /** 로그인 시트를 닫았거나 로그인 · 가입을 끝내지 못했다. 대기 북마크를 버린다(iOS `dismissFlow` · `dropUnownedPendingBookmark`). */
+    data object Dropped : PendingBookmarkResolution
+}
+
+/**
  * iOS `AppCoordinator`. 스플래시 → 온보딩 → 홈(비로그인이면 launchLogin 덮개) 전환을 정한다.
  * 로그인 상태로 홈에 들어갈 때와 포그라운드마다 프로필을 다시 확인한다(iOS `SessionCoordinator.foregrounded`).
  * [updateCurrentUserId]로 확인한 현재 사용자(iOS `verifiedUserID`)를 채우고 비운다.
@@ -137,6 +151,18 @@ class AppCoordinator(
      * 루트 화면 상태와 따로 두어 계정 값이 바뀌어도 루트 흐름을 다시 그리지 않는다.
      */
     val account: StateFlow<AccountState> = accountState.asStateFlow()
+
+    private val pendingBookmarkChannel = Channel<PendingBookmarkResolution>(Channel.UNLIMITED)
+
+    /**
+     * 대기 북마크를 끝내는 로그인 결과(iOS `pendingBookmarkResolved`). 로그인마다 알리며, 대기 북마크가 없으면 받는 쪽이 무시한다.
+     * 루트 화면 부수 효과와 따로 두어 로그인 흐름 테스트 · 처리에 섞이지 않게 한다.
+     */
+    val pendingBookmarkResolutions: Flow<PendingBookmarkResolution> = pendingBookmarkChannel.receiveAsFlow()
+
+    private fun resolvePendingBookmark(resolution: PendingBookmarkResolution) {
+        pendingBookmarkChannel.trySend(resolution)
+    }
 
     /** 계정 작업 세대(iOS `accountOperationGeneration`). 세션 만료로 작업을 끊으면 올려 늦은 결과를 버린다. */
     private val accountOperationGeneration = AtomicInteger(0)
@@ -197,6 +223,10 @@ class AppCoordinator(
             is LaunchLoginResult.Completed -> {
                 // 그 사이 세션이 바뀌었거나 없어졌으면 다른 세션의 사용자라 현재 사용자로 두지 않는다.
                 val accepted = onLoginCompleted(result)
+                // 가입을 마친 뒤 기수 여부를 묻더라도 대기 북마크는 먼저 반영한다(iOS `finishEligible`이 기수 설정보다 먼저다).
+                resolvePendingBookmark(
+                    if (accepted) PendingBookmarkResolution.Resolved(result.userId) else PendingBookmarkResolution.Dropped,
+                )
                 if (accepted && result.didCompleteSignUp) {
                     reduce {
                         state.copy(
@@ -211,14 +241,21 @@ class AppCoordinator(
                 }
             }
 
-            LaunchLoginResult.SignUpCancelled -> closeCover()
+            LaunchLoginResult.SignUpCancelled -> {
+                resolvePendingBookmark(PendingBookmarkResolution.Dropped)
+                closeCover()
+            }
 
             LaunchLoginResult.Skipped -> {
+                resolvePendingBookmark(PendingBookmarkResolution.Dropped)
                 closeCover()
                 recheckProfile()
             }
 
-            is LaunchLoginResult.SessionLost -> onLaunchSessionLost(result)
+            is LaunchLoginResult.SessionLost -> {
+                resolvePendingBookmark(PendingBookmarkResolution.Dropped)
+                onLaunchSessionLost(result)
+            }
         }
     }
 
@@ -227,7 +264,11 @@ class AppCoordinator(
      * 이미 떠 있으면 문맥만 바꾸고 진행 중인 로그인 상태는 그대로 둔다.
      */
     fun onLoginRequested(context: LoginContext) = intent {
-        if (state.routes.lastOrNull() != AppRoute.Home || state.hasCover) return@intent
+        if (state.routes.lastOrNull() != AppRoute.Home || state.hasCover) {
+            // 시트를 열 수 없으면 방금 기다리게 둔 북마크가 다음 로그인에 붙지 않도록 버린다.
+            resolvePendingBookmark(PendingBookmarkResolution.Dropped)
+            return@intent
+        }
         // 바로 로그인이 진행 중이면 그 로그인 상태를 시트로 보인다(iOS `loginRequested`가 `directLogin`을 `login`으로 바꾼다).
         val id = if (state.loginSheet == null && !state.directLogin) state.loginSheetId + 1 else state.loginSheetId
         reduce { state.copy(loginSheet = context, loginSheetId = id, directLogin = false) }
@@ -253,7 +294,10 @@ class AppCoordinator(
     }
 
     /** 시트를 "나중에 할게요" · 딤 탭 · 끌기 · 뒤로 닫았다(iOS `dismissFlow`). 세션은 건드리지 않고 재확인도 하지 않는다. */
-    fun onLoginSheetDismissed() = intent { reduce { state.copy(loginSheet = null) } }
+    fun onLoginSheetDismissed() = intent {
+        resolvePendingBookmark(PendingBookmarkResolution.Dropped)
+        reduce { state.copy(loginSheet = null) }
+    }
 
     /**
      * 시트 로그인이 끝났다(iOS `acceptLogin`). 완료면 그 세션이 현재 세션일 때만 현재 사용자로 두고 시트를 닫는다.
@@ -262,7 +306,10 @@ class AppCoordinator(
     fun onLoginSheetFinished(result: LaunchLoginResult) = intent {
         when (result) {
             is LaunchLoginResult.Completed -> {
-                onLoginCompleted(result)
+                val accepted = onLoginCompleted(result)
+                resolvePendingBookmark(
+                    if (accepted) PendingBookmarkResolution.Resolved(result.userId) else PendingBookmarkResolution.Dropped,
+                )
             }
 
             is LaunchLoginResult.SessionLost -> {
@@ -271,11 +318,12 @@ class AppCoordinator(
                     if (state.directLogin) reduce { state.copy(directLogin = false) }
                     return@intent
                 }
+                resolvePendingBookmark(PendingBookmarkResolution.Dropped)
                 forgetCurrentUser()
                 forgetAccount()
             }
 
-            LaunchLoginResult.Skipped, LaunchLoginResult.SignUpCancelled -> Unit
+            LaunchLoginResult.Skipped, LaunchLoginResult.SignUpCancelled -> resolvePendingBookmark(PendingBookmarkResolution.Dropped)
         }
         reduce { state.copy(loginSheet = null, directLogin = false) }
     }
@@ -287,9 +335,11 @@ class AppCoordinator(
      */
     fun onLoginSheetSignUpRequired(route: AuthRoute.SignUp) = intent {
         if (currentSessionId() != route.sessionId || state.hasCover) {
+            resolvePendingBookmark(PendingBookmarkResolution.Dropped)
             reduce { state.copy(loginSheet = null, directLogin = false) }
             return@intent
         }
+        // 가입 정보를 마치면 [onLaunchLoginFinished]가 대기 북마크를 반영하거나 버린다(iOS `presentation = .onboarding`에서 예약 유지).
         updateCurrentUserId(route.userId)
         syncDevice(linkDevice)
         accountState.update { account ->
@@ -646,6 +696,8 @@ class AppCoordinator(
         // 지금 세션이 없거나 만료된 세션이면 현재 사용자를 비운다. 그 사이 저장된 다른 세션의 사용자는 남긴다.
         val current = currentSessionId()
         if (current == null || current == sessionId) {
+            // iOS `handleSessionExpired` `dropUnownedPendingBookmark`: 비로그인으로 누른 북마크는 요청 계정을 모르니 버린다.
+            resolvePendingBookmark(PendingBookmarkResolution.Dropped)
             forgetCurrentUser()
             forgetAccount()
         }
@@ -721,6 +773,7 @@ class AppCoordinator(
     private suspend fun onProfileRechecked(sessionId: String, result: Result<AuthProfile>) = subIntent {
         val current = currentSessionId()
         if (result.exceptionOrNull() is AuthDomainError.NotAuthenticated && (current == null || current == sessionId)) {
+            resolvePendingBookmark(PendingBookmarkResolution.Dropped)
             forgetCurrentUser()
             forgetAccount()
             if (authRepository.hasSessionExpired(sessionId)) return@subIntent

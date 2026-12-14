@@ -10,6 +10,7 @@ import io.festicore.domain.festival.entity.FestivalPackDocument
 import io.festicore.domain.festival.moderation.CrewReportReason
 import io.festicore.domain.festival.moderation.FestivalBlockedEntry
 import io.festicore.domain.festival.moderation.FestivalBlockedList
+import io.festicore.domain.festival.moderation.FestivalModerationError
 import io.festicore.domain.festival.moderation.FestivalModerationUseCase
 import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.festivallist.FakeCurrentUserProvider
@@ -40,28 +41,31 @@ class CrewViewModelTest {
 
     private fun crewEvents() = analytics.events.filterIsInstance<AnalyticsEvent.CrewAction>()
 
-    private fun viewModel(crewUseCase: FakeCrewUseCase = FakeCrewUseCase(), sleep: suspend (Duration) -> Unit = { awaitCancellation() }) =
-        CrewViewModel(
-            festivalId = "fst_a",
-            crewId = "crew_a",
-            crewUseCase = crewUseCase,
-            liveBoardUseCase = FakeLiveBoardUseCase(),
-            boardSelectionUseCase = FakeBoardSelectionUseCase(),
-            currentUserProvider = FakeCurrentUserProvider("user_a"),
-            moderation = object : FestivalModerationUseCase {
-                override suspend fun reportCrewMember(
-                    crewId: String,
-                    userId: String,
-                    reason: CrewReportReason,
-                ) = Unit
-                override suspend fun blockCrewMember(crewId: String, userId: String) = Unit
-                override suspend fun blockedList() = FestivalBlockedList(emptyList(), emptyList())
-                override suspend fun unblock(entry: FestivalBlockedEntry) = Unit
-            },
-            clock = MutableClock(now),
-            sleep = sleep,
-            analyticsUseCase = analytics,
-        )
+    private fun viewModel(
+        crewUseCase: FakeCrewUseCase = FakeCrewUseCase(),
+        sleep: suspend (Duration) -> Unit = { awaitCancellation() },
+        blockCrewMember: suspend () -> Unit = {},
+    ) = CrewViewModel(
+        festivalId = "fst_a",
+        crewId = "crew_a",
+        crewUseCase = crewUseCase,
+        liveBoardUseCase = FakeLiveBoardUseCase(),
+        boardSelectionUseCase = FakeBoardSelectionUseCase(),
+        currentUserProvider = FakeCurrentUserProvider("user_a"),
+        moderation = object : FestivalModerationUseCase {
+            override suspend fun reportCrewMember(
+                crewId: String,
+                userId: String,
+                reason: CrewReportReason,
+            ) = Unit
+            override suspend fun blockCrewMember(crewId: String, userId: String) = blockCrewMember()
+            override suspend fun blockedList() = FestivalBlockedList(emptyList(), emptyList())
+            override suspend fun unblock(entry: FestivalBlockedEntry) = Unit
+        },
+        clock = MutableClock(now),
+        sleep = sleep,
+        analyticsUseCase = analytics,
+    )
 
     @Test
     fun loadsDetailAndReplacesBoardMembers() = runTest {
@@ -102,6 +106,22 @@ class CrewViewModelTest {
             expectState { copy(toast = null) }
         }
         assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.StatusChanged, AnalyticsActionResult.Failure)), crewEvents())
+    }
+
+    @Test
+    fun blockSelfFailureShowsSelfMessage() = runTest {
+        // iOS `FestivalCrewFeature.message(.cannotBlockSelf)`.
+        val member = CrewPresentation.Member("user_b", "준호", null, null, null, isMe = false, isLeader = false, isInactive = false)
+        viewModel(blockCrewMember = { throw FestivalModerationError.CannotBlockSelf() }).test(
+            this,
+            initialState = state(memberState = "here").copy(destination = CrewDestination.Moderation.ConfirmBlock(member)),
+        ) {
+            containerHost.onBlockMemberConfirmed()
+            expectState { copy(isSendingModeration = true) }
+            expectState {
+                copy(isSendingModeration = false, destination = CrewDestination.Alert("요청하지 못했어요", "나 자신은 차단할 수 없어요."))
+            }
+        }
     }
 
     @Test

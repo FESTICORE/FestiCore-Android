@@ -227,6 +227,12 @@ class FlagDetailViewModel(
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
     }
 
+    /** 차단한 깃발 화면의 '차단 목록 보기'(iOS `FestivalFlagDetailView` `trackAction(.openBlockedList)` → `blockedListTapped`). */
+    fun onBlockedListTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenBlockedList, AnalyticsScreen.FlagDetail)
+        postSideEffect(FlagDetailSideEffect.BlockedListRequested)
+    }
+
     /** 이동 화면에서 옮기기를 마쳤다. 계획 · 존 · 현장 상태가 바뀌었으니 다시 불러온다. */
     fun onFestivalTransferred() = intent {
         reduce { state.copy(loadGeneration = state.loadGeneration + 1) }

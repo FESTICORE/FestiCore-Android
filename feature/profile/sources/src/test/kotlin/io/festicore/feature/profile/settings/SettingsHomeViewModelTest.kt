@@ -8,6 +8,7 @@ import io.festicore.feature.web.LegalDocumentUrls
 import io.festicore.feature.web.WebPage
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -134,6 +135,20 @@ class SettingsHomeViewModelTest {
             containerHost.onNoticeTapped()
             expectSideEffect(SettingsHomeSideEffect.NoticeListRequested)
         }
+    }
+
+    @Test
+    fun blockedListRowOpensListWithAction() = runTest {
+        val analytics = RecordingAnalyticsUseCase()
+        SettingsHomeViewModel(AccountState(), validUrls, FakeAppearanceModeSettings(), analytics).test(this) {
+            containerHost.onBlockedListTapped()
+            expectSideEffect(SettingsHomeSideEffect.BlockedListRequested)
+        }
+        // iOS `SettingsHomeView` `trackAction(.openBlockedList)`.
+        assertEquals(
+            listOf(AnalyticsEvent.UiAction(AnalyticsButton.OpenBlockedList, AnalyticsScreen.SettingsHome)),
+            analytics.events.filterIsInstance<AnalyticsEvent.UiAction>(),
+        )
     }
 
     @Test

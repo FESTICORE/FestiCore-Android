@@ -92,6 +92,11 @@ class FestivalModerationUseCaseTest {
         assertTrue(runCatching { useCase.blockCrewMember("crw_a", userId) }.exceptionOrNull() is FestivalModerationError.CannotBlock)
         assertTrue(blocks.knownCrewIds().isEmpty())
 
+        // iOS `FestivalCrewRepositoryImpl.map`: 자기 자신 차단은 크루장 차단과 따로 구분한다.
+        response = HttpStatusCode.BadRequest to """{"code":"CANNOT_BLOCK_SELF","message":"자기 자신은 차단할 수 없습니다"}"""
+        assertTrue(runCatching { useCase.blockCrewMember("crw_a", userId) }.exceptionOrNull() is FestivalModerationError.CannotBlockSelf)
+        assertTrue(blocks.knownCrewIds().isEmpty())
+
         response = success("""{"userId":"$userId"}""")
         useCase.blockCrewMember("crw_a", userId)
         session = "session-2"
@@ -99,7 +104,7 @@ class FestivalModerationUseCaseTest {
 
         session = null
         assertTrue(runCatching { useCase.blockedList() }.exceptionOrNull() is FestivalModerationError.LoginRequired)
-        assertEquals(2, requests.size)
+        assertEquals(3, requests.size)
     }
 
     @Test

@@ -243,14 +243,75 @@ class FestivalListViewModelTest {
     }
 
     @Test
-    fun `비로그인 북마크는 저장하지 않고 로그인을 요청한다`() = runTest {
+    fun `비로그인 북마크는 저장하지 않고 기다리게 둔 뒤 로그인을 요청한다`() = runTest {
         val library = FakeLibraryUseCase()
         viewModel(library = library).test(this, initialState = loaded.copy(catalog = listOf(first))) {
             containerHost.onToggleBookedFestival(first.id)
+            expectState { copy(pendingBookmark = FestivalListPendingBookmark(first.id, shouldBeBooked = true)) }
             expectSideEffect(FestivalListSideEffect.LoginRequested)
 
             // 목록에 없는 축제는 무시한다(iOS `toggleBookedFestival` guard).
             containerHost.onToggleBookedFestival("missing")
+        }
+        assertTrue(library.booked.isEmpty())
+        assertTrue(journeys().isEmpty())
+    }
+
+    @Test
+    fun `로그인을 마치면 기다리던 북마크를 그 계정에 저장하고 토스트를 띄운다`() = runTest {
+        // iOS `SessionCoordinator.requestBookmark` → `resolvePendingBookmark` → `FestivalFeature.bookmarkSaved`.
+        val library = FakeLibraryUseCase()
+        val currentUser = FakeCurrentUserProvider()
+        viewModel(library = library, currentUser = currentUser).test(this, initialState = loaded.copy(catalog = listOf(first))) {
+            containerHost.onToggleBookedFestival(first.id)
+            expectState { copy(pendingBookmark = FestivalListPendingBookmark(first.id, shouldBeBooked = true)) }
+            expectSideEffect(FestivalListSideEffect.LoginRequested)
+
+            // 화면의 사용자 반영보다 로그인 결과가 먼저 와도 현재 사용자로 확인한다.
+            currentUser.currentUserId.value = "u1"
+            containerHost.onPendingBookmarkResolved("u1")
+            expectState { copy(pendingBookmark = null) }
+            expectState { copy(bookedFestivalIds = setOf(first.id), toast = FestivalListToast.Bookmarked, toastRevision = 1) }
+
+            // 기다리는 북마크가 없으면 아무것도 하지 않는다.
+            containerHost.onPendingBookmarkResolved("u1")
+        }
+        assertEquals(setOf(first.id), library.booked["u1"])
+        assertEquals(listOf(AnalyticsFestivalAction.Bookmarked), journeys())
+    }
+
+    @Test
+    fun `로그인을 그만두면 기다리던 북마크를 버린다`() = runTest {
+        // iOS `AuthCoordinator.dismissFlow` → `clearPendingBookmark`.
+        val library = FakeLibraryUseCase()
+        viewModel(library = library, currentUser = FakeCurrentUserProvider("u1")).test(
+            this,
+            initialState = loaded.copy(catalog = listOf(first)),
+        ) {
+            containerHost.onToggleBookedFestival(first.id)
+            expectState { copy(pendingBookmark = FestivalListPendingBookmark(first.id, shouldBeBooked = true)) }
+            expectSideEffect(FestivalListSideEffect.LoginRequested)
+
+            containerHost.onPendingBookmarkDropped()
+            expectState { copy(pendingBookmark = null) }
+            containerHost.onPendingBookmarkResolved("u1")
+        }
+        assertTrue(library.booked.isEmpty())
+        assertTrue(journeys().isEmpty())
+    }
+
+    @Test
+    fun `로그인 결과가 현재 사용자의 것이 아니면 기다리던 북마크를 저장하지 않는다`() = runTest {
+        val library = FakeLibraryUseCase()
+        viewModel(library = library, currentUser = FakeCurrentUserProvider("u2")).test(
+            this,
+            initialState = loaded.copy(
+                catalog = listOf(first),
+                pendingBookmark = FestivalListPendingBookmark(first.id, shouldBeBooked = true),
+            ),
+        ) {
+            containerHost.onPendingBookmarkResolved("u1")
+            expectState { copy(pendingBookmark = null) }
         }
         assertTrue(library.booked.isEmpty())
         assertTrue(journeys().isEmpty())

@@ -231,6 +231,7 @@ class CrewViewModel(
 
     private fun moderationMessage(error: Exception): String = when (error) {
         is FestivalModerationError.CannotBlock -> "크루장은 차단할 수 없어요."
+        is FestivalModerationError.CannotBlockSelf -> "나 자신은 차단할 수 없어요."
         is FestivalModerationError.LoginRequired -> "로그인 상태를 확인해 주세요."
         else -> "연결을 확인한 뒤 다시 시도해 주세요."
     }

@@ -76,6 +76,8 @@ fun SettingsHomeScreen(
 
             SettingsHomeSideEffect.NoticeListRequested -> onNoticeListRequested()
 
+            SettingsHomeSideEffect.BlockedListRequested -> onBlockedListRequested()
+
             is SettingsHomeSideEffect.ContactRequested -> {
                 try {
                     context.startActivity(Intent(Intent.ACTION_SENDTO, sideEffect.mailto.toUri()))
@@ -109,7 +111,7 @@ fun SettingsHomeScreen(
         onLockScreenTapped = viewModel::onLockScreenTapped,
         onNotificationsTapped = viewModel::onNotificationsTapped,
         onAccountTapped = viewModel::onAccountTapped,
-        onBlockedListTapped = onBlockedListRequested,
+        onBlockedListTapped = viewModel::onBlockedListTapped,
         onNoticeTapped = viewModel::onNoticeTapped,
         onContactTapped = viewModel::onContactTapped,
         onLegalDocumentTapped = viewModel::onLegalDocumentTapped,

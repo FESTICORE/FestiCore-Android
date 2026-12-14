@@ -121,6 +121,9 @@ sealed interface FlagDetailSideEffect {
     /** 메뉴에서 '다른 페스티벌로 옮기기'를 눌렀다. 부모가 이동 화면을 연다. */
     data class FestivalTransferRequested(val flagId: String) : FlagDetailSideEffect
 
+    /** '차단 목록 보기'를 눌렀다. 부모가 마이 탭의 차단 목록을 연다(iOS `blockedListTapped`). */
+    data object BlockedListRequested : FlagDetailSideEffect
+
     /** 깃발 링크 공유(iOS `ShareLink`). Screen이 시스템 공유 시트를 연다. */
     data class ShareRequested(
         val url: String,
