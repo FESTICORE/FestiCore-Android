@@ -21,7 +21,10 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -1157,6 +1160,67 @@ class AppCoordinatorTest {
         auth: FakeAuthRepository = FakeAuthRepository().apply { sessionId = null },
         users: CurrentUserStore = CurrentUserStore(),
     ) = coordinator(FakeOnboardingStore(completed = true), loggedIn = false, auth = auth, users = users)
+
+    @Test
+    fun `로그인 시트 - 대기 북마크는 가입을 마친 로그인에 반영하고 닫거나 가입을 그만두면 버린다`() = runTest {
+        // iOS `SessionCoordinator.finishEligible` → `pendingBookmarkResolved` · `AuthCoordinator.dismissFlow` → `clearPendingBookmark`.
+        val coordinator = signedOutHome(auth = FakeAuthRepository())
+        val resolutions = mutableListOf<PendingBookmarkResolution>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { coordinator.pendingBookmarkResolutions.toList(resolutions) }
+        coordinator.test(this, home) {
+            containerHost.onLoginRequested(LoginContext.Bookmark)
+            expectState { copy(loginSheet = LoginContext.Bookmark, loginSheetId = 1) }
+            containerHost.onLoginSheetDismissed()
+            expectState { copy(loginSheet = null) }
+
+            containerHost.onLoginRequested(LoginContext.Bookmark)
+            expectState { copy(loginSheet = LoginContext.Bookmark, loginSheetId = 2) }
+            containerHost.onLoginSheetSignUpRequired(newAccountSignUp)
+            expectState { copy(loginSheet = null, signUp = newAccountSignUp) }
+            containerHost.onLaunchLoginFinished(LaunchLoginResult.SignUpCancelled)
+            expectState { copy(signUp = null) }
+
+            containerHost.onLoginRequested(LoginContext.Bookmark)
+            expectState { copy(loginSheet = LoginContext.Bookmark, loginSheetId = 3) }
+            containerHost.onLoginSheetFinished(completed)
+            expectState { copy(loginSheet = null) }
+
+            containerHost.onLoginRequested(LoginContext.Bookmark)
+            expectState { copy(loginSheet = LoginContext.Bookmark, loginSheetId = 4) }
+            containerHost.onLoginSheetSignUpRequired(newAccountSignUp)
+            expectState { copy(loginSheet = null, signUp = newAccountSignUp) }
+            containerHost.onLaunchLoginFinished(completed)
+            expectState { copy(signUp = null) }
+        }
+        assertEquals(
+            listOf(
+                PendingBookmarkResolution.Dropped,
+                PendingBookmarkResolution.Dropped,
+                PendingBookmarkResolution.Resolved("u1"),
+                PendingBookmarkResolution.Resolved("u1"),
+            ),
+            resolutions,
+        )
+    }
+
+    @Test
+    fun `로그인 시트 - 다른 세션의 로그인 완료와 시트를 열 수 없는 요청은 대기 북마크를 버린다`() = runTest {
+        val coordinator = signedOutHome(auth = FakeAuthRepository().apply { sessionId = "s2" })
+        val resolutions = mutableListOf<PendingBookmarkResolution>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { coordinator.pendingBookmarkResolutions.toList(resolutions) }
+        coordinator.test(this, home.copy(signUp = newAccountSignUp)) {
+            // 덮개가 있으면 시트를 열지 않는다.
+            containerHost.onLoginRequested(LoginContext.Bookmark)
+            containerHost.onLaunchLoginFinished(LaunchLoginResult.SignUpCancelled)
+            expectState { copy(signUp = null) }
+
+            containerHost.onLoginRequested(LoginContext.Bookmark)
+            expectState { copy(loginSheet = LoginContext.Bookmark, loginSheetId = 1) }
+            containerHost.onLoginSheetFinished(completed)
+            expectState { copy(loginSheet = null) }
+        }
+        assertEquals(List(3) { PendingBookmarkResolution.Dropped }, resolutions)
+    }
 
     @Test
     fun `로그인 시트 - 홈에서 요청하면 문맥으로 시트를 열고 떠 있으면 문맥만 바꾼다`() = runTest {

@@ -43,6 +43,11 @@ sealed interface FestivalBlockedEntry {
 sealed class FestivalModerationError : Exception() {
     class LoginRequired : FestivalModerationError()
     class AlreadyReported : FestivalModerationError()
+
+    /** 크루장이라 차단할 수 없다(400 `CANNOT_BLOCK_CREW_OWNER`, iOS `cannotBlockCrewOwner`). */
     class CannotBlock : FestivalModerationError()
+
+    /** 나 자신이라 차단할 수 없다(400 `CANNOT_BLOCK_SELF`, iOS `cannotBlockSelf`). */
+    class CannotBlockSelf : FestivalModerationError()
     class Unavailable : FestivalModerationError()
 }

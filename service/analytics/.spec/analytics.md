@@ -87,7 +87,7 @@ iOS 대응: `Projects/Service/FestiCoreAnalytics/{Interface/Event,Interface/UseC
 - `screen_view`: 화면 컴포저블 첫 줄의 `TrackScreen(AnalyticsScreen.X)`가 한 번만 보낸다(재구성 · 회전 복원에서는 다시 보내지 않는다). 기본값(`LocalAnalyticsUseCase`)은 아무것도 보내지 않아 미리보기 · 테스트가 안전하다. 이미 ViewModel이 보내는 화면(web · profile · festival_list · festival_flag · live_board · timetable)에는 `TrackScreen`을 붙이지 않는다.
 - `ui_action`: 사용자가 누르거나 바꾼 곳의 ViewModel `onXxxTapped` 함수 첫 줄에서 `analyticsUseCase.action(AnalyticsButton.X, AnalyticsScreen.Y)`를 부른다. 자유 입력 텍스트 변경 · 생명주기 · 내부 콜백 · 화면이 대신 부른 결과 처리에서는 보내지 않는다. 하단 탭은 `MainTabCoordinator.onTabSelected`(탭 바를 누를 때만, 다른 흐름의 `onTabRequested`는 제외)가 `main_tab`으로 보낸다.
 - rawValue는 iOS `AnalyticsScreen` · `AnalyticsButton`과 같다. Android에만 있는 값: 화면 `home_widget_settings`, 버튼 `share` · `open_home_widget`.
-- iOS와 같은 버튼 값(2026-12-15): 설정 법률 문서는 문서별 `open_sources` · `open_terms` · `open_privacy` · `open_location_terms`, 보드 알림 `notification_open`, 보드 깃발 찾기 `flag_discovery`, 목록 팩 받기 `download`, 크루 초대 링크 `crew_invite_link`, 깃발 기수 등록 완료의 둘째 버튼 `alternate`.
+- iOS와 같은 버튼 값(2026-12-15): 설정 법률 문서는 문서별 `open_sources` · `open_terms` · `open_privacy` · `open_location_terms`, 보드 알림 `notification_open`, 보드 깃발 찾기 `flag_discovery`, 목록 팩 받기 `download`, 크루 초대 링크 `crew_invite_link`, 깃발 기수 등록 완료의 둘째 버튼 `alternate`, 설정 홈 · 깃발 상세의 차단 목록 열기 `open_blocked_list`.
 
 ## 엣지 케이스
 

@@ -67,12 +67,9 @@ internal class FestivalModerationUseCaseImpl(
         } catch (error: NetworkError.Http) {
             throw when {
                 error.isUnauthorized -> FestivalModerationError.LoginRequired()
-
                 error.status == 409 && error.code == "ALREADY_REPORTED" -> FestivalModerationError.AlreadyReported()
-
-                error.status == 400 &&
-                    (error.code == "CANNOT_BLOCK_CREW_OWNER" || error.code == "CANNOT_BLOCK_SELF") -> FestivalModerationError.CannotBlock()
-
+                error.status == 400 && error.code == "CANNOT_BLOCK_CREW_OWNER" -> FestivalModerationError.CannotBlock()
+                error.status == 400 && error.code == "CANNOT_BLOCK_SELF" -> FestivalModerationError.CannotBlockSelf()
                 else -> FestivalModerationError.Unavailable()
             }
         } catch (error: FestivalModerationError) {

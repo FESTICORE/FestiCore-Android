@@ -118,39 +118,47 @@ class FestivalListViewModel(
 
     /**
      * 카드 북마크(iOS `toggleBookedFestival` → 세션 `requestBookmark` → `bookmarkSaved`).
-     * 로그인 계정이면 바로 저장하고 토스트를 띄운다. 비로그인이면 로그인을 요청한다.
-     * 로그인 뒤 대기 북마크 이어 적용과 가입 자격 확인은 후속 이슈에서 옮긴다.
+     * 로그인 계정이면 바로 저장하고 토스트를 띄운다. 비로그인이면 누른 북마크를 기다리게 두고 로그인을 요청한다.
+     * 기다리는 북마크는 가입까지 마친 로그인([onPendingBookmarkResolved])이 저장하고, 로그인을 그만두면([onPendingBookmarkDropped]) 버린다.
      */
     fun onToggleBookedFestival(festivalId: String) = intent {
         if (state.festivals.none { it.id == festivalId }) return@intent
         val userId = state.userId
         if (userId.isNullOrEmpty()) {
+            // iOS `requestBookmark`: 확인한 계정이 없으면 화면에 보인 상태의 반대를 기다린다(`pendingShouldBeBooked = !displayedAsBooked`).
+            reduce { state.copy(pendingBookmark = FestivalListPendingBookmark(festivalId, festivalId !in state.bookedFestivalIds)) }
             postSideEffect(FestivalListSideEffect.LoginRequested)
             return@intent
         }
         // 연타 · 여러 카드 조작이 서로의 결과를 덮지 않도록 계산부터 반영까지 하나씩 처리한다.
         bookmarkMutex.withLock {
             val booked = festivalId !in state.bookedFestivalIds
-            val ids =
-                try {
-                    libraryUseCase.setBooked(festivalId, booked, userId)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (_: Exception) {
-                    // 저장에 실패하면 화면 상태를 그대로 둔다.
-                    return@withLock
-                }
+            val ids = saveBookmark(festivalId, booked, userId) ?: return@withLock
             if (state.userId != userId) return@withLock
-            reduce {
-                state.copy(
-                    bookedFestivalIds = ids,
-                    toast = if (booked) FestivalListToast.Bookmarked else FestivalListToast.Unbookmarked,
-                    toastRevision = state.toastRevision + 1,
-                )
-            }
-            // iOS `bookmarkSaved`: 저장에 성공했을 때만 남긴다.
-            analyticsUseCase.journey(if (booked) AnalyticsFestivalAction.Bookmarked else AnalyticsFestivalAction.Unbookmarked)
+            onBookmarkSaved(ids, booked)
         }
+    }
+
+    /**
+     * 로그인(가입 완료 포함)이 끝났다(iOS `resolvePendingBookmark` → `completePendingBookmark` → `bookmarkSaved`).
+     * 기다리는 북마크가 있으면 [userId] 계정에 저장하고 토스트를 띄운다. 없으면 아무것도 하지 않는다(예약 목록은 사용자 변경 구독이 다시 읽는다).
+     * 화면의 사용자 반영([onUserChanged])보다 먼저 올 수 있어 현재 사용자는 [CurrentUserProvider]로 확인한다.
+     */
+    fun onPendingBookmarkResolved(userId: String) = intent {
+        val pending = state.pendingBookmark ?: return@intent
+        reduce { state.copy(pendingBookmark = null) }
+        // iOS `handleCompletePendingBookmark`: 확인한 현재 사용자가 아니면 저장하지 않는다.
+        if (currentUserProvider.currentUserId.value != userId) return@intent
+        bookmarkMutex.withLock {
+            val ids = saveBookmark(pending.festivalId, pending.shouldBeBooked, userId) ?: return@withLock
+            if (currentUserProvider.currentUserId.value != userId) return@withLock
+            onBookmarkSaved(ids, pending.shouldBeBooked)
+        }
+    }
+
+    /** 로그인 시트를 닫았거나 로그인 · 가입을 끝내지 못했다(iOS `dismissFlow` · `clearPendingBookmark`). 기다리는 북마크를 버린다. */
+    fun onPendingBookmarkDropped() = intent {
+        if (state.pendingBookmark != null) reduce { state.copy(pendingBookmark = null) }
     }
 
     fun onTicketLinkTapped(festivalId: String) = intent {
@@ -300,7 +308,32 @@ class FestivalListViewModel(
         if (items == null) onCatalogFailed() else onCatalogRefreshed(items)
     }
 
+    /** 북마크를 저장하고 그 계정의 예매 축제를 돌려준다. 실패하면 null(화면 상태를 그대로 둔다). */
+    private suspend fun saveBookmark(
+        festivalId: String,
+        booked: Boolean,
+        userId: String,
+    ): Set<String>? = try {
+        libraryUseCase.setBooked(festivalId, booked, userId)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        null
+    }
+
     // MARK: - Inner
+
+    /** iOS `bookmarkSaved`: 저장에 성공했을 때만 토스트를 띄우고 남긴다. */
+    private suspend fun onBookmarkSaved(ids: Set<String>, booked: Boolean) = subIntent {
+        reduce {
+            state.copy(
+                bookedFestivalIds = ids,
+                toast = if (booked) FestivalListToast.Bookmarked else FestivalListToast.Unbookmarked,
+                toastRevision = state.toastRevision + 1,
+            )
+        }
+        analyticsUseCase.journey(if (booked) AnalyticsFestivalAction.Bookmarked else AnalyticsFestivalAction.Unbookmarked)
+    }
 
     private suspend fun onCachedLoaded(
         items: List<FestivalCatalogItem>,
@@ -415,9 +448,11 @@ class FestivalListViewModel(
             }
         }
         val searches = libraryUseCase.recentSearches(userId)
-        // iOS `reloadBookmarks(userID)`: 비로그인이면 빈 집합이다.
-        val booked = userId?.let { libraryUseCase.bookedFestivalIds(it) }.orEmpty()
-        if (state.userId == userId) reduce { state.copy(recentSearches = searches, bookedFestivalIds = booked) }
+        // iOS `reloadBookmarks(userID)`: 비로그인이면 빈 집합이다. 로그인 직후 대기 북마크 저장과 겹치면 저장 뒤 값을 읽도록 함께 잠근다.
+        bookmarkMutex.withLock {
+            val booked = userId?.let { libraryUseCase.bookedFestivalIds(it) }.orEmpty()
+            if (state.userId == userId) reduce { state.copy(recentSearches = searches, bookedFestivalIds = booked) }
+        }
     }
 
     private fun refreshed(

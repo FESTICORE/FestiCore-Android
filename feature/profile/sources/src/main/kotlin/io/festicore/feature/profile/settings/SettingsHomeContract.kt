@@ -62,6 +62,9 @@ sealed interface SettingsHomeSideEffect {
     /** 계정 화면을 연다(S3). */
     data object AccountRequested : SettingsHomeSideEffect
 
+    /** 차단 목록을 연다(iOS `blockedListTapped`). */
+    data object BlockedListRequested : SettingsHomeSideEffect
+
     /** 공지사항 목록을 연다(S4). */
     data object NoticeListRequested : SettingsHomeSideEffect
 

@@ -12,7 +12,9 @@ import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.flagdetail.FlagDetailFixtures.NOW
 import io.festicore.feature.festival.liveboard.FakeFlagUseCase
 import io.festicore.feature.festival.liveboard.TestSleeper
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.FlagFollowData
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -46,6 +48,16 @@ class FlagDetailViewModelTest {
         clock = clock,
         sleep = sleep,
     )
+
+    @Test
+    fun blockedListButtonOpensListWithAction() = runTest {
+        viewModel().test(this, initialState = FlagDetailFixtures.state()) {
+            containerHost.onBlockedListTapped()
+            expectSideEffect(FlagDetailSideEffect.BlockedListRequested)
+        }
+        // iOS `FestivalFlagDetailView` `trackAction(.openBlockedList)`.
+        assertEquals(listOf(AnalyticsEvent.UiAction(AnalyticsButton.OpenBlockedList, AnalyticsScreen.FlagDetail)), analytics.events)
+    }
 
     @Test
     fun loadsDetailOnAppear() = runTest {

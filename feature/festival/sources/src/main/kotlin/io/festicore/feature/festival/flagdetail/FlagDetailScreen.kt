@@ -145,6 +145,8 @@ fun FlagDetailScreen(
 
             is FlagDetailSideEffect.FestivalTransferRequested -> onFestivalTransferRequested(sideEffect.flagId)
 
+            FlagDetailSideEffect.BlockedListRequested -> onBlockedListRequested()
+
             is FlagDetailSideEffect.ShareRequested -> {
                 val send =
                     Intent(Intent.ACTION_SEND)
@@ -175,7 +177,7 @@ fun FlagDetailScreen(
         onReportSubmitTapped = viewModel::onReportSubmitTapped,
         onReportSheetDismissed = viewModel::onReportSheetDismissed,
         onTransferTapped = viewModel::onTransferTapped,
-        onBlockedListRequested = onBlockedListRequested,
+        onBlockedListRequested = viewModel::onBlockedListTapped,
     )
 }
 
