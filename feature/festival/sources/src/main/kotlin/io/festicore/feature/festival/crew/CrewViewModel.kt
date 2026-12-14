@@ -15,11 +15,14 @@ import io.festicore.domain.festival.moderation.FestivalModerationError
 import io.festicore.domain.festival.moderation.FestivalModerationUseCase
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherInput
+import io.festicore.service.analytics.event.AnalyticsActionResult
 import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsCrewAction
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.analytics.usecase.crew
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -87,6 +90,11 @@ class CrewViewModel(
     fun onBackTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.Crew)
         postSideEffect(CrewSideEffect.BackRequested)
+    }
+
+    /** 초대 링크 공유(iOS `inviteLinkTapped`). 공유 시트는 화면이 연다. */
+    fun onInviteLinkTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.CrewInviteLink, AnalyticsScreen.Crew)
     }
 
     /** 크루장만 연다. 넘기기 · 내보내기 대상은 나를 뺀 크루원이다. */
@@ -251,6 +259,7 @@ class CrewViewModel(
     /** 모여 시트에서 보냈다(iOS `gather(.delegate(.gathered))`). 시트를 닫고 다시 받는다. */
     fun onGathered() = intent {
         reduce { state.copy(destination = null) }
+        analyticsUseCase.crew(AnalyticsCrewAction.GatherCreated)
         load()
     }
 
@@ -397,6 +406,10 @@ class CrewViewModel(
                 false
             }
         reduce { state.copy(isSendingStatus = false) }
+        analyticsUseCase.crew(
+            AnalyticsCrewAction.StatusChanged,
+            if (sent) AnalyticsActionResult.Success else AnalyticsActionResult.Failure,
+        )
         if (!sent) {
             showToast(CrewToast.StatusFailed)
             load()
@@ -483,9 +496,11 @@ class CrewViewModel(
 
     private suspend fun onGatherResponded(reply: FestivalCrewGatherReply) = subIntent {
         reduce { state.copy(isRespondingGather = false, gatherReply = reply) }
+        analyticsUseCase.crew(AnalyticsCrewAction.GatherResponded)
     }
 
     private suspend fun onGatherResponseFailed(error: FestivalCrewError) = subIntent {
+        analyticsUseCase.crew(AnalyticsCrewAction.GatherResponded, AnalyticsActionResult.Failure)
         if (error is FestivalCrewError.GatherExpired) {
             reduce { state.copy(isRespondingGather = false, expiredGatherId = state.live?.gatherRequest?.id) }
             showToast(CrewToast.GatherExpired)

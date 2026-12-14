@@ -173,7 +173,7 @@ class BearerRegisterViewModel(
 
     /** 저장 완료의 둘째 버튼(E1 나중에 받을게요 · E2 공동 기수 초대하기) */
     fun onSecondaryDoneTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerRegister)
+        analyticsUseCase.action(AnalyticsButton.Alternate, AnalyticsScreen.BearerRegister)
         val completion = state.completion ?: return@intent
         if (!completion.festival.hasPack) {
             postSideEffect(BearerRegisterSideEffect.Finished(festivalId = completion.festival.id))

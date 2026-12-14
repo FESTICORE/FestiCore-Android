@@ -1,8 +1,13 @@
 package io.festicore.service.analytics.usecase
 
 import io.festicore.service.analytics.configuration.SentryConfiguration
+import io.festicore.service.analytics.event.AnalyticsActionResult
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsCrewAction
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsPackSyncResult
+import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.AnalyticsTimetableAction
 import io.festicore.service.analytics.event.FlagFollowData
 import io.festicore.service.analytics.event.PackSyncData
@@ -64,6 +69,40 @@ class SentryClientTest {
     }
 
     @Test
+    fun `메트릭 대상이 아닌 동작은 breadcrumb만 남기고 카운트하지 않는다`() {
+        val breadcrumbs = mutableListOf<Breadcrumb>()
+        var counts = 0
+        val client = SentryApiClient(enabled = { true }, addBreadcrumb = { breadcrumbs += it }, count = { _, _, _ -> counts++ })
+        client.track("ui_action", mapOf("action" to "back", "screen" to "settings_home"), includesMetric = false)
+        assertEquals("ui_action", breadcrumbs.single().message)
+        assertEquals(0, counts)
+    }
+
+    @Test
+    fun `화면 진입은 화면 이름만 담은 navigation breadcrumb를 남긴다`() {
+        val breadcrumbs = mutableListOf<Breadcrumb>()
+        val client = SentryApiClient(enabled = { true }, addBreadcrumb = { breadcrumbs += it })
+        client.navigation("live_board")
+        val breadcrumb = breadcrumbs.single()
+        assertEquals("navigation", breadcrumb.type)
+        assertEquals("navigation", breadcrumb.category)
+        assertEquals(mapOf("to" to "live_board"), breadcrumb.data)
+    }
+
+    @Test
+    fun `screen_view는 navigation과 user action을 함께 남기고 주요 화면만 카운트한다`() {
+        val fake = RecordingSentryClient()
+        val useCase = AnalyticsUseCaseImpl({ null }, emptyMap(), fake)
+        useCase.track(AnalyticsEvent.ScreenView(AnalyticsScreen.LiveBoard))
+        useCase.track(AnalyticsEvent.ScreenView(AnalyticsScreen.SettingsHome))
+        useCase.track(AnalyticsEvent.UiAction(AnalyticsButton.TabLive, AnalyticsScreen.LiveBoard))
+        useCase.track(AnalyticsEvent.UiAction(AnalyticsButton.Back, AnalyticsScreen.SettingsHome))
+        useCase.track(AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.Bookmarked))
+        assertEquals(listOf("live_board", "settings_home"), fake.screens)
+        assertEquals(listOf(true, false, true, false, true), fake.metrics)
+    }
+
+    @Test
     fun `설정이 없으면 활성 SDK여도 어떤 동작도 보내지 않는다`() {
         var calls = 0
         val client = SentryApiClient(
@@ -74,6 +113,7 @@ class SentryClientTest {
         )
         client.identify("user", "google")
         client.track("event", emptyMap())
+        client.navigation("profile")
         client.reset()
         assertEquals(0, calls)
     }
@@ -102,6 +142,8 @@ class SentryClientTest {
             AnalyticsEvent.FlagFollow(FlagFollowData("private-flag", true)),
             AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.SetOpen, "private-festival", "private-set")),
             AnalyticsEvent.PackSync(PackSyncData("private-festival", AnalyticsPackSyncResult.Updated)),
+            AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.Selected),
+            AnalyticsEvent.CrewAction(AnalyticsCrewAction.Joined, AnalyticsActionResult.Failure),
         )
         events.forEach(useCase::track)
         assertEquals(fake.events, mixpanel.calls.map { it.second })
@@ -121,6 +163,8 @@ class SentryClientTest {
         var user: String? = null
         var resetCount = 0
         val events = mutableListOf<Pair<String, Map<String, Any>>>()
+        val metrics = mutableListOf<Boolean>()
+        val screens = mutableListOf<String>()
         override fun identify(userId: String, method: String?) {
             user = userId
         }
@@ -128,8 +172,16 @@ class SentryClientTest {
             user = null
             resetCount++
         }
-        override fun track(name: String, properties: Map<String, Any>) {
+        override fun track(
+            name: String,
+            properties: Map<String, Any>,
+            includesMetric: Boolean,
+        ) {
             events += name to properties
+            metrics += includesMetric
+        }
+        override fun navigation(screen: String) {
+            screens += screen
         }
     }
 }

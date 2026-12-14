@@ -9,6 +9,7 @@ import io.festicore.domain.festival.entity.FestivalTicketLink
 import io.festicore.domain.festival.library.FestivalLibraryUseCase
 import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -238,6 +239,7 @@ class FestivalListViewModelTest {
             expectState { copy(bookedFestivalIds = emptySet(), toast = FestivalListToast.Unbookmarked, toastRevision = 2) }
         }
         assertEquals(emptySet<String>(), library.booked["u1"])
+        assertEquals(listOf(AnalyticsFestivalAction.Bookmarked, AnalyticsFestivalAction.Unbookmarked), journeys())
     }
 
     @Test
@@ -251,6 +253,7 @@ class FestivalListViewModelTest {
             containerHost.onToggleBookedFestival("missing")
         }
         assertTrue(library.booked.isEmpty())
+        assertTrue(journeys().isEmpty())
     }
 
     @Test
@@ -267,6 +270,8 @@ class FestivalListViewModelTest {
             expectState { copy(recentSearches = emptyList()) }
         }
         assertEquals(emptyList<String>(), library.searches["u1"])
+        // 검색어 없이 제출만 남긴다.
+        assertEquals(listOf(AnalyticsFestivalAction.SearchSubmitted), journeys())
     }
 
     @Test
@@ -296,6 +301,8 @@ class FestivalListViewModelTest {
             containerHost.onToastExpired()
             expectState { copy(toast = null) }
         }
+        // 예매처가 없을 때는 열지 않았으므로 남기지 않는다.
+        assertEquals(listOf(AnalyticsFestivalAction.TicketOpened), journeys())
     }
 
     @Test
@@ -326,7 +333,10 @@ class FestivalListViewModelTest {
             containerHost.onSelectFestival(first.id)
             expectSideEffect(FestivalListSideEffect.FestivalSelected(first.id))
         }
+        assertEquals(listOf(AnalyticsFestivalAction.Selected), journeys())
     }
+
+    private fun journeys() = analytics.events.filterIsInstance<AnalyticsEvent.FestivalJourney>().map { it.action }
 }
 
 internal class FakeCatalogUseCase(

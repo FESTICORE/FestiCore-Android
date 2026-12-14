@@ -13,11 +13,13 @@ import io.festicore.feature.auth.AuthRoute
 import io.festicore.feature.auth.LaunchLoginResult
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsProvider
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.analytics.usecase.journey
 import kotlin.coroutines.cancellation.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -73,6 +75,7 @@ class LaunchLoginViewModel(
     /** 로그인이 확정된 직후 사용자 ID를 분석 도구에 연결하고, 신규 계정이면 sign_up을 남긴다(iOS `AuthCoordinator.acceptLogin`). */
     private fun acceptLogin(login: AuthLoginResult) {
         analyticsUseCase.identify(login.user.id, login.user.provider)
+        analyticsUseCase.journey(AnalyticsFestivalAction.LoginCompleted)
         val provider = AnalyticsProvider.fromRawValue(login.user.provider)
         if (login.newUser && provider != null) analyticsUseCase.track(AnalyticsEvent.SignUp(method = provider))
     }

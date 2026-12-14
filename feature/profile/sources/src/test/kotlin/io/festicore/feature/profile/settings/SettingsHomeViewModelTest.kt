@@ -1,14 +1,18 @@
 package io.festicore.feature.profile.settings
 
 import io.festicore.feature.profile.AccountState
+import io.festicore.feature.profile.RecordingAnalyticsUseCase
 import io.festicore.feature.profile.appearance.AppearanceMode
 import io.festicore.feature.profile.appearance.AppearanceModeSettings
 import io.festicore.feature.web.LegalDocumentUrls
 import io.festicore.feature.web.WebPage
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -144,7 +148,8 @@ class SettingsHomeViewModelTest {
 
     @Test
     fun legalRowsOpenDocumentsInAppWithRowTitles() = runTest {
-        viewModel().test(this) {
+        val analytics = RecordingAnalyticsUseCase()
+        SettingsHomeViewModel(AccountState(), validUrls, FakeAppearanceModeSettings(), analytics).test(this) {
             SettingsLegalDocument.entries.forEach { containerHost.onLegalDocumentTapped(it) }
             expectSideEffect(SettingsHomeSideEffect.LegalDocumentRequested(WebPage("https://festicore.app/api/v1/legal/sources", "정보 출처")))
             expectSideEffect(SettingsHomeSideEffect.LegalDocumentRequested(WebPage("https://festicore.app/api/v1/legal/terms", "이용약관")))
@@ -155,6 +160,11 @@ class SettingsHomeViewModelTest {
                 SettingsHomeSideEffect.LegalDocumentRequested(WebPage("https://festicore.app/api/v1/legal/location", "위치기반서비스 이용약관")),
             )
         }
+        // iOS `SettingsHomeView`처럼 문서마다 다른 버튼 값을 남긴다.
+        assertEquals(
+            listOf(AnalyticsButton.OpenSources, AnalyticsButton.OpenTerms, AnalyticsButton.OpenPrivacy, AnalyticsButton.OpenLocationTerms),
+            analytics.events.filterIsInstance<AnalyticsEvent.UiAction>().map { it.action },
+        )
     }
 
     @Test

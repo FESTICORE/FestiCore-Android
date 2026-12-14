@@ -89,7 +89,14 @@ class SettingsHomeViewModel(
 
     /** '정보 출처' · '이용약관' · '개인정보 처리방침' · '위치기반서비스 이용약관'. iOS `sourcesTapped` · `termsTapped` · `privacyTapped` · `locationTermsTapped`. */
     fun onLegalDocumentTapped(document: SettingsLegalDocument) = intent {
-        analytics.action(AnalyticsButton.OpenLegal, AnalyticsScreen.SettingsHome)
+        // iOS `SettingsHomeView`는 문서마다 다른 버튼 값을 남긴다.
+        val button = when (document) {
+            SettingsLegalDocument.Sources -> AnalyticsButton.OpenSources
+            SettingsLegalDocument.Terms -> AnalyticsButton.OpenTerms
+            SettingsLegalDocument.Privacy -> AnalyticsButton.OpenPrivacy
+            SettingsLegalDocument.LocationTerms -> AnalyticsButton.OpenLocationTerms
+        }
+        analytics.action(button, AnalyticsScreen.SettingsHome)
         openLegalDocument(document.path, document.title)
     }
 

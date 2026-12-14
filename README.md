@@ -37,7 +37,7 @@ FESTICORE_GOOGLE_ROUTES_API_KEY=
 - **Google Cloud Routes API**: API 사용 설정 · 결제 계정 등록 · Google Maps Platform 약관 동의 · 키 발급(Android 앱 제한: 패키지 이름 + 서명 SHA-1).
 - **푸시 서버(P0)**: 백엔드 Railway develop · production에 `FCM_SERVICE_ACCOUNT_JSON` 등록, 백엔드 main 승격(사람만).
 - **Play Console 데이터 보안 · 개인정보처리방침**: 위치(귀가 카드, Google Routes API로 좌표 전송 — 제3자 제공), 분석(Mixpanel, 이벤트 · 사용자 ID), 오류 · 진단 · 성능(Sentry, Logs/metrics에 사용자 ID 또는 설치 식별자가 자동 첨부될 수 있음).
-- **Sentry**: `FESTICORE_SENTRY_DSN`으로 초기화한다. 비거나 잘못된 HTTPS DSN이면 시작하지 않는다. DEBUG는 `stage`, prod release는 `production`으로 구분한다. 사용자 식별·로그아웃 초기화, `user.action` breadcrumb와 `user.action.count`, 앱 로그를 iOS와 같은 방식으로 연결한다. NETWORK 로그와 분석 이벤트의 서버 ID는 보내지 않는다. 앱 로그는 디버그에서 INFO 이상, 릴리스에서 NOTICE 이상을 전달한다. R8 매핑 업로드는 아직 구성하지 않아 난독화 릴리스의 원본 스택 복원은 미검증이다.
+- **Sentry**: `FESTICORE_SENTRY_DSN`으로 초기화한다. 비거나 잘못된 HTTPS DSN이면 시작하지 않는다. DEBUG는 `stage`, prod release는 `production`으로 구분한다. 사용자 식별·로그아웃 초기화, `user.action` breadcrumb와 `user.action.count`, 앱 로그를 iOS와 같은 방식으로 연결한다. NETWORK 로그와 분석 이벤트의 서버 ID는 보내지 않는다. 앱 로그는 iOS처럼 원문 대신 고정 메시지와 분류 · 코드 위치만, Stage는 INFO 이상, Prod는 ERROR 이상을 전달한다. R8 매핑 업로드는 아직 구성하지 않아 난독화 릴리스의 원본 스택 복원은 미검증이다.
 
 ### Firebase · Sentry 설정
 

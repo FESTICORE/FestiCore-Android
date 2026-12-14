@@ -13,7 +13,14 @@ internal interface SentryClient {
 
     fun reset()
 
-    fun track(name: String, properties: Map<String, Any>)
+    fun track(
+        name: String,
+        properties: Map<String, Any>,
+        includesMetric: Boolean = true,
+    )
+
+    /** 화면 전환 breadcrumb. 값은 `AnalyticsScreen` rawValue뿐이다. */
+    fun navigation(screen: String) = Unit
 }
 
 internal class SentryApiClient(
@@ -39,7 +46,11 @@ internal class SentryApiClient(
         setUser(null)
     }
 
-    override fun track(name: String, properties: Map<String, Any>) {
+    override fun track(
+        name: String,
+        properties: Map<String, Any>,
+        includesMetric: Boolean,
+    ) {
         if (!enabled()) return
         addBreadcrumb(
             Breadcrumb().apply {
@@ -49,8 +60,22 @@ internal class SentryApiClient(
                 properties.forEach { (key, value) -> setData(key, value) }
             },
         )
-        // iOS와 같이 문자열 속성만 메트릭 차원에 포함한다(Boolean 제외).
+        // iOS와 같이 주요 화면 · 버튼만 메트릭으로 세고, 문자열 속성만 차원에 포함한다(Boolean 제외).
+        if (!includesMetric) return
         val attributes = properties.filterValues { it is String } + ("event" to name)
         count("user.action.count", 1.0, attributes)
+    }
+
+    override fun navigation(screen: String) {
+        if (!enabled()) return
+        // iOS는 UIKit 화면 전환이 자동 breadcrumb로 남는다. Android(Compose)는 화면 진입 때 같은 의미로 직접 남긴다.
+        addBreadcrumb(
+            Breadcrumb().apply {
+                type = "navigation"
+                category = "navigation"
+                level = SentryLevel.INFO
+                setData("to", screen)
+            },
+        )
     }
 }

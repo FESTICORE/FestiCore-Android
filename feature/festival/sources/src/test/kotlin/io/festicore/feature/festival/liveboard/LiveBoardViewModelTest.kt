@@ -18,6 +18,7 @@ import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.festivallist.FakeCatalogUseCase
 import io.festicore.feature.festival.festivallist.FakeCurrentUserProvider
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsScreen
 import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
@@ -105,7 +106,13 @@ class LiveBoardViewModelTest {
             cancelAndIgnoreRemainingItems()
         }
         assertTrue(FestivalLiveBoardUseCase.OFFICIAL_NEWS_INTERVAL in sleeper.requested)
-        assertEquals(listOf(AnalyticsEvent.ScreenView(AnalyticsScreen.LiveBoard)), analytics.events)
+        assertEquals(
+            listOf(
+                AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.LiveBoardOpened),
+                AnalyticsEvent.ScreenView(AnalyticsScreen.LiveBoard),
+            ),
+            analytics.events,
+        )
     }
 
     @Test
@@ -138,6 +145,7 @@ class LiveBoardViewModelTest {
             assertNull(switched.visibleOfficialNews)
             cancelAndIgnoreRemainingItems()
         }
+        assertTrue(AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.Selected) in analytics.events)
     }
 
     @Test

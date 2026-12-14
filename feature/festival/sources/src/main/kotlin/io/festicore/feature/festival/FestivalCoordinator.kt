@@ -9,6 +9,10 @@ import io.festicore.domain.festival.pack.FestivalPackUseCase
 import io.festicore.domain.festival.schedule.FestivalScheduleUseCase
 import io.festicore.feature.festival.flag.FlagBoard
 import io.festicore.feature.festival.liveboard.LiveBoardBoundary
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
+import io.festicore.service.analytics.usecase.journey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -90,6 +94,7 @@ class FestivalCoordinator(
     private val clearBoardSelection: () -> Unit = {},
     private val packUseCase: FestivalPackUseCase? = null,
     private val scheduleUseCase: FestivalScheduleUseCase? = null,
+    private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
 ) : ViewModel(),
     OrbitContainerHost<FestivalCoordinatorState, FestivalCoordinatorState, FestivalCoordinatorSideEffect> {
     /** 이 흐름을 만든 계정. 여기서 바뀔 때만 정리한다(구독 시작이 늦어도 놓치지 않게 만들 때 읽는다). */
@@ -153,6 +158,8 @@ class FestivalCoordinator(
                 // 현재 lookup 자신을 취소하지 않도록 token만 올린다.
                 listVisitToken++
                 reduce { state.copy(routes = state.routes + route, prepNavigationBlocked = false) }
+                // iOS `FestivalCoordinator` prepGuideRequested: 준비 가이드를 실제로 열 때만 남긴다.
+                analyticsUseCase.journey(AnalyticsFestivalAction.PrepGuideOpened)
             } finally {
                 if (prepPendingToken == token) prepPendingToken = null
             }

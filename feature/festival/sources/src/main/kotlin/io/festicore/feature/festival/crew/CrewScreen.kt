@@ -140,7 +140,10 @@ fun CrewScreen(
         onStateTapped = viewModel::onStateTapped,
         onGatherResponseTapped = viewModel::onGatherResponseTapped,
         onRetryTapped = viewModel::onRetryTapped,
-        onShareTapped = { url -> shareInvite(context, url) },
+        onShareTapped = { url ->
+            viewModel.onInviteLinkTapped()
+            shareInvite(context, url)
+        },
         onMemberMenuTapped = viewModel::onMemberMenuTapped,
     )
 

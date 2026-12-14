@@ -6,11 +6,13 @@ import io.festicore.core.logger.FestiCoreLogLevel
 import io.festicore.service.analytics.configuration.SentryConfiguration
 import io.sentry.SentryLogLevel
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SentryLogSinkTest {
     @Test
-    fun `INFO 이상 로그의 심각도와 category만 전달하고 NETWORK는 제외한다`() {
+    fun `INFO 이상 로그는 원문 대신 고정 메시지와 category · 코드 위치만 전달하고 NETWORK는 제외한다`() {
         val received = mutableListOf<Triple<SentryLogLevel, String, Map<String, Any>>>()
         val sink = SentryLogSink(enabled = { true }) { level, message, attributes -> received += Triple(level, message, attributes) }
         FestiCoreLogLevel.entries.forEach { level ->
@@ -24,9 +26,21 @@ class SentryLogSinkTest {
             },
         )
         received.forEach {
-            assertEquals("safe message", it.second)
-            assertEquals(mapOf("category" to "auth"), it.third)
+            assertEquals("app_log", it.second)
+            assertEquals("auth", it.third["category"])
+            assertEquals("SentryLogSinkTest.kt", it.third["code.file"])
+            assertTrue(it.third["code.function"].toString().startsWith("SentryLogSinkTest."))
+            assertFalse(it.third.values.any { value -> value.toString().contains("message") })
         }
+    }
+
+    @Test
+    fun `운영 수준이면 ERROR 미만 로그를 보내지 않는다`() {
+        val received = mutableListOf<SentryLogLevel>()
+        val sink = SentryLogSink(enabled = { true }) { level, _, _ -> received += level }
+        sink.minimumLevel = FestiCoreLogLevel.ERROR
+        FestiCoreLogLevel.entries.forEach { sink.send(FestiCoreLogEntry(it, FestiCoreLogCategory.APP, "safe")) }
+        assertEquals(listOf(SentryLogLevel.ERROR, SentryLogLevel.FATAL), received)
     }
 
     @Test

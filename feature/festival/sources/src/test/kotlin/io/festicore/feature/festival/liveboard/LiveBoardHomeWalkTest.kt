@@ -14,6 +14,8 @@ import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.festivallist.FakeCatalogUseCase
 import io.festicore.feature.festival.festivallist.FakeCurrentUserProvider
 import io.festicore.feature.festival.liveboard.LiveBoardFixtures.date
+import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
@@ -31,6 +33,7 @@ class LiveBoardHomeWalkTest {
         location: FakeLocationClient = FakeLocationClient(),
         maps: FakeMapsClient = FakeMapsClient(),
         packs: FakeBoardPackUseCase = FakeBoardPackUseCase(),
+        analytics: RecordingAnalyticsUseCase = RecordingAnalyticsUseCase(),
     ) = LiveBoardViewModel(
         festivalId = FESTIVAL_ID,
         initialCatalog = listOf(item),
@@ -42,7 +45,7 @@ class LiveBoardHomeWalkTest {
         currentUserProvider = FakeCurrentUserProvider(),
         notificationBadgeUseCase = FakeNotificationBadgeUseCase(),
         boardSelectionUseCase = FakeBoardSelectionUseCase(),
-        analyticsUseCase = RecordingAnalyticsUseCase(),
+        analyticsUseCase = analytics,
         locationClient = location,
         mapsClient = maps,
         clock = clock,
@@ -390,11 +393,17 @@ class LiveBoardHomeWalkTest {
     @Test
     fun `가는 길은 카드가 안내하는 막차의 역으로 지도 도보 길찾기를 연다`() = runTest {
         val maps = FakeMapsClient(openWalkingDirections = { true })
-        viewModel(maps = maps).test(this, initialState = homeState()) {
+        val analytics = RecordingAnalyticsUseCase()
+        viewModel(maps = maps, analytics = analytics).test(this, initialState = homeState()) {
             containerHost.onHomeDirectionsTapped()
             expectNoItems()
         }
         assertEquals(listOf(STATION_NAME), maps.opened.map { it.name })
+        // iOS `homeDirectionsTapped`: 축제가 있으면 길찾기 여정을 남긴다.
+        assertEquals(
+            listOf(AnalyticsFestivalAction.DirectionsOpened),
+            analytics.events.filterIsInstance<AnalyticsEvent.FestivalJourney>().map { it.action },
+        )
     }
 
     @Test

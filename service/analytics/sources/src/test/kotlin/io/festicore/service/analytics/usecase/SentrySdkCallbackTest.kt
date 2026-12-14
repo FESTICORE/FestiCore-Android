@@ -49,7 +49,7 @@ class SentrySdkCallbackTest {
         SentryLogSink(enabled = Sentry::isEnabled)
             .send(FestiCoreLogEntry(FestiCoreLogLevel.NOTICE, FestiCoreLogCategory.APP, "safe test"))
         SentryApiClient(enabled = Sentry::isEnabled).track("flag_follow", mapOf("is_following" to true, "screen" to "flag"))
-        assertEquals("safe test", logs.single().body)
+        assertEquals("app_log", logs.single().body)
         assertEquals(SentryLogLevel.WARN, logs.single().level)
         assertEquals("app", logs.single().attributes!!["category"]?.value)
         assertEquals("user.action.count", metrics.single().name)

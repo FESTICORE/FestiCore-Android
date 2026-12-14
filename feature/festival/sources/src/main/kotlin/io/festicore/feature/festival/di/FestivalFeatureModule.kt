@@ -28,6 +28,7 @@ val festivalFeatureModule = module {
             clearBoardSelection = get<FestivalBoardSelectionUseCase>()::clear,
             packUseCase = get(),
             scheduleUseCase = get(),
+            analyticsUseCase = get(),
         )
     }
     viewModelOf(::FestivalListViewModel)
