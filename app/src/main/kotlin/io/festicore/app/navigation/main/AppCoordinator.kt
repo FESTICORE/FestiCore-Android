@@ -114,6 +114,10 @@ class AppCoordinator(
     private val invalidateWidgetPersonal: suspend () -> Unit = {},
     /** 스토어 새 버전 확인(iOS `appUpdateUseCase.checkForUpdate`). 실패는 `null`로 받는다. */
     private val checkAppUpdate: suspend () -> AppUpdateInfo? = { null },
+    /** 이 기기를 확인한 현재 사용자에 연결한다(iOS `AccountDeviceSync.linkDeviceForCurrentUser`). 로그인 완료 · 재확인 성공 때 부른다. */
+    private val linkDevice: suspend () -> Unit = {},
+    /** 로그인을 잃은 기기의 연결을 푼다(iOS `AccountDeviceSync.releaseSignedOutDevice`). 현재 사용자를 비울 때 · 비로그인 시작 때 부른다. */
+    private val releaseSignedOutDevice: suspend () -> Unit = {},
 ) : ViewModel(),
     OrbitContainerHost<AppCoordinatorState, AppCoordinatorState, AppCoordinatorSideEffect> {
     override val container: Container<AppCoordinatorState, AppCoordinatorSideEffect> =
@@ -287,6 +291,7 @@ class AppCoordinator(
             return@intent
         }
         updateCurrentUserId(route.userId)
+        syncDevice(linkDevice)
         accountState.update { account ->
             account.copy(profile = account.profile?.takeIf { it.user.id == route.userId }, hasSession = true)
         }
@@ -491,6 +496,23 @@ class AppCoordinator(
         lostSession?.let { clearSessionIf(it) }
         resetAnalytics()
         updateCurrentUserId(null)
+        syncDevice(releaseSignedOutDevice)
+    }
+
+    /**
+     * 기기-계정 연결을 화면 흐름과 따로 실행한다. 실패는 로그만 남기고 로그인 · 로그아웃을 막지 않는다(iOS `AccountDeviceSync`).
+     * 로그에는 오류 종류만 남기고 토큰 · ID를 넣지 않는다.
+     */
+    private fun syncDevice(action: suspend () -> Unit) {
+        intent {
+            try {
+                action()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                FestiCoreLogger.error("계정 기기 연결 동기화 실패: ${e::class.simpleName}", FestiCoreLogCategory.APP)
+            }
+        }
     }
 
     /**
@@ -523,6 +545,7 @@ class AppCoordinator(
     private suspend fun onLoginCompleted(result: LaunchLoginResult.Completed): Boolean {
         if (currentSessionId() != result.sessionId) return false
         updateCurrentUserId(result.userId)
+        syncDevice(linkDevice)
         accountState.update { account ->
             val profile = result.profile ?: account.profile?.takeIf { it.user.id == result.userId }
             account.copy(profile = profile, hasSession = true)
@@ -568,6 +591,8 @@ class AppCoordinator(
     private suspend fun checkSession() = subIntent {
         val loggedIn = isLoggedIn()
         accountState.update { it.copy(hasSession = loggedIn) }
+        // iOS `handleSessionRestored(isLoggedIn: false)`: 로그인 없이 시작하면 남은 기기 연결을 푼다.
+        if (!loggedIn) syncDevice(releaseSignedOutDevice)
         enterHome(launchLogin = !loggedIn)
     }
 
@@ -711,6 +736,8 @@ class AppCoordinator(
         }
         // iOS `handleProfileLoaded`와 같이 가입 조건과 관계없이 확인한 사용자를 둔다.
         updateCurrentUserId(profile.user.id)
+        // iOS `handleSessionRestored(isLoggedIn: true)`: 확인한 사용자에 기기를 연결한다.
+        syncDevice(linkDevice)
         accountState.update {
             it.copy(
                 profile = profile,

@@ -31,6 +31,7 @@ import io.festicore.feature.profile.lockscreen.LiveUpdateSettings
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.auth.AuthSession
 import io.festicore.service.auth.expiry.SessionExpiryEvents
+import io.festicore.service.device.DeviceAccountBindingService
 import io.festicore.service.serviceassembly.serviceModules
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,7 @@ private val appModule = module {
     single { AppDeeplinkBridge(store = get(), scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     viewModel {
         val session = get<AuthSession>()
+        val device = get<DeviceAccountBindingService>()
         AppCoordinator(
             onboardingStore = get(),
             isLoggedIn = session::isLoggedIn,
@@ -65,10 +67,15 @@ private val appModule = module {
             accountCoordinator =
                 AccountCoordinator(
                     authRepository = get(),
+                    unbindDevice = device::unbind,
+                    linkDevice = device::link,
                     currentUserId = { get<CurrentUserProvider>().currentUserId.value },
                     removeWithdrawnUserData = get<BearerStatusOutbox>()::removeAll,
+                    currentSessionId = session::currentSessionId,
                 ),
             checkAppUpdate = get<AppUpdateUseCase>()::checkForUpdate,
+            linkDevice = device::link,
+            releaseSignedOutDevice = device::recover,
         )
     }
     viewModelOf(::MainTabCoordinator)
