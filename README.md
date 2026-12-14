@@ -65,6 +65,16 @@ release 빌드는 업로드 키 값 네 개(`FESTICORE_UPLOAD_STORE_FILE` · `_S
 6. Google Cloud 서비스 계정을 만들어 Play Console 사용자로 초대하고 JSON 키를 CI 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다.
 7. CI 비밀 `FESTICORE_UPLOAD_KEYSTORE_BASE64`(`base64 -i ~/.festicore/festicore-upload.jks`) · `FESTICORE_UPLOAD_STORE_PASSWORD` · `FESTICORE_UPLOAD_KEY_ALIAS` · `FESTICORE_UPLOAD_KEY_PASSWORD`와 prod 설정 값을 등록한다.
 
-이후 배포는 Actions의 `Play 릴리스` 워크플로를 수동 실행한다(빌드 번호 · 트랙 입력, `alpha`가 비공개 테스트). 업로드는 iOS처럼 fastlane(`bundle exec fastlane android deploy track:<트랙> version_code:<N>`)이 한다. 출시 노트는 `fastlane/release_notes.py`가 앱 버전으로 `fastlane/release_notes.yml`에서 골라 `changelogs/<빌드 번호>.txt`로 붙인다(iOS와 같은 문구 · 규칙). 업로드는 초안(draft)으로 올라가고 검토 제출 · 출시는 Play Console에서 사람이 승인한다. 스토어 등록정보 문구는 `bundle exec fastlane android metadata`로 올린다.
+이후 배포는 iOS처럼 fastlane으로 한다. 업로드는 기본 초안(draft)으로 올라가고 검토 제출 · 출시는 Play Console에서 사람이 승인한다(`status:completed`면 바로 제출, 앱이 '임시' 상태면 draft만 된다). 빌드 번호를 주지 않으면 Play 트랙의 가장 큰 빌드 번호 + 1을 쓴다. 출시 노트는 `fastlane/release_notes.py`가 앱 버전으로 `fastlane/release_notes.yml`에서 골라 `changelogs/<빌드 번호>.txt`로 붙인다.
+
+```bash
+bundle exec fastlane android closed                  # 비공개 테스트(alpha)
+bundle exec fastlane android open                    # 공개 테스트(beta)
+bundle exec fastlane android deploy track:internal   # 내부 테스트
+bundle exec fastlane android metadata                # 등록정보 문구
+```
+
+- 로컬: 서명은 `local.properties`의 업로드 키 4개(`FESTICORE_UPLOAD_*`)를 그대로 읽는다. 서비스 계정은 환경 변수 `PLAY_SERVICE_ACCOUNT_JSON_PATH`에 저장소 밖 JSON 키 파일 경로를 준다.
+- CI: Actions `Play 릴리스` 워크플로(트랙 internal · alpha · beta, 상태 draft · completed). 비밀 `PLAY_SERVICE_ACCOUNT_JSON`과 업로드 키 비밀이 필요하다.
 
 서비스 계정(`PLAY_SERVICE_ACCOUNT_JSON`) 준비: Google Cloud에서 서비스 계정과 JSON 키를 만들고 Google Play Android Developer API를 켠다 → Play Console 사용자 및 권한에서 서비스 계정 이메일을 초대하고 이 앱에 "출시 관리"(테스트 트랙 출시 · 앱 정보 수정) 권한을 준다 → JSON 본문을 GitHub 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다. 키 파일은 저장소에 두지 않는다.

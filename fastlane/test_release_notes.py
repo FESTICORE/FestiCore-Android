@@ -32,6 +32,16 @@ class ReleaseNotesTest(unittest.TestCase):
             with open(os.path.join(out, "whatsnew-ko-KR"), encoding="utf-8") as f:
                 self.assertEqual(release_notes.play_store("1.0.1"), f.read())
 
+    def test_help는_사용법만_보이고_폴더를_만들지_않는다(self):
+        with tempfile.TemporaryDirectory() as cwd:
+            before = os.getcwd()
+            os.chdir(cwd)
+            try:
+                release_notes.main(["release_notes.py", "--help"])
+                self.assertEqual([], os.listdir(cwd))
+            finally:
+                os.chdir(before)
+
     def test_버전을_주지_않으면_빌드_설정의_버전을_읽는다(self):
         self.assertRegex(release_notes.version_name(), r"^\d+\.\d+\.\d+$")
 

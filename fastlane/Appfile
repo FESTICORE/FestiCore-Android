@@ -1,3 +1,10 @@
-# Play Console 앱(대소문자 포함). 서비스 계정 키는 CI 비밀 PLAY_SERVICE_ACCOUNT_JSON(JSON 본문)으로만 받는다. 키 파일은 커밋하지 않는다.
+# Play Console 앱(대소문자 포함). 서비스 계정 키는 커밋하지 않는다.
+# - 로컬: PLAY_SERVICE_ACCOUNT_JSON_PATH에 JSON 키 파일 경로(저장소 밖, 예: ~/.festicore/play-service-account.json)
+# - CI: GitHub 비밀 PLAY_SERVICE_ACCOUNT_JSON(JSON 본문)
 package_name("io.festiCore.co")
-json_key_data_raw(ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON", ""))
+key_path = ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON_PATH", "")
+if key_path.empty?
+  json_key_data_raw(ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON", ""))
+else
+  json_key_file(File.expand_path(key_path))
+end

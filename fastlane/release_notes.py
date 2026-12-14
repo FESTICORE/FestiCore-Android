@@ -60,6 +60,9 @@ def version_name(path=CATALOG_PATH):
 
 
 def main(argv):
+    if len(argv) > 1 and argv[1] in ("-h", "--help"):
+        print(__doc__.strip())
+        return
     if len(argv) not in (2, 3):
         raise SystemExit("사용법: fastlane/release_notes.py <출력 폴더> [버전]")
     out_dir = argv[1]
