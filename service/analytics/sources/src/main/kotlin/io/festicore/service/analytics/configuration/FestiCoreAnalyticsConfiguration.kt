@@ -16,6 +16,10 @@ object FestiCoreAnalyticsConfiguration {
 
     @Volatile internal var collectionEnabled = false
         private set
+
+    /** iOS `FestiCoreEnvironment` 슈퍼 프로퍼티. flavor로 정한다(stage · production). [configure] 전에는 unknown. */
+    @Volatile internal var environment = "unknown"
+        private set
     internal var firebase: FirebaseAnalyticsClient? = null
         private set
     private var consentStore: AnalyticsConsentStore? = null
@@ -32,6 +36,7 @@ object FestiCoreAnalyticsConfiguration {
         consentStore: AnalyticsConsentStore? = null,
     ) {
         this.consentStore = consentStore
+        environment = if (isStage) "stage" else "production"
         collectionEnabled = runCatching { consentStore?.isEnabled() == true }.getOrDefault(false)
         firebase = runCatching { FirebaseAnalyticsApiClient.create(context) }.getOrNull()
         start = {

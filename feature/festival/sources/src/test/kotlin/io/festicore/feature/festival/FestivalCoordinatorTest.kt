@@ -11,6 +11,8 @@ import io.festicore.feature.festival.festivallist.FakePackUseCase
 import io.festicore.feature.festival.flag.FlagBoard
 import io.festicore.feature.festival.flagdetail.FlagDetailContext
 import io.festicore.feature.festival.liveboard.LiveBoardBoundary
+import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -47,7 +49,8 @@ class FestivalCoordinatorTest {
 
     @Test
     fun prepEntryThenBackInvalidatesOtherDownloadsFromSameListVisit() = runTest {
-        val vm = FestivalCoordinator(FakeCurrentUserProvider("user"))
+        val analytics = RecordingAnalyticsUseCase()
+        val vm = FestivalCoordinator(FakeCurrentUserProvider("user"), analyticsUseCase = analytics)
         val originalToken = vm.listVisitToken
         vm.test(this) {
             containerHost.onPrepRequested("festival-a", originalToken) { true }
@@ -58,6 +61,8 @@ class FestivalCoordinatorTest {
             testScheduler.runCurrent()
             expectNoItems()
         }
+        // 실제로 연 준비 가이드만 남긴다(만료된 토큰 요청은 남기지 않는다).
+        assertEquals(listOf(AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.PrepGuideOpened)), analytics.events)
     }
 
     @Test

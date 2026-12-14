@@ -28,10 +28,12 @@ import io.festicore.feature.festival.festivallist.FestivalListPresentation
 import io.festicore.feature.festival.liveboard.crewgather.CrewGatherInput
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.analytics.usecase.journey
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -114,6 +116,7 @@ class LiveBoardViewModel(
 
     /** 보드가 화면에 들어왔다(iOS `onAppear` · `liveBoardOnAppear` · `onlineDetailOnAppear`). */
     fun onAppear() = intent {
+        analyticsUseCase.journey(AnalyticsFestivalAction.LiveBoardOpened)
         analyticsUseCase.track(AnalyticsEvent.ScreenView(screen = AnalyticsScreen.LiveBoard))
         val hidden = guideHidden(state.festivalId)
         val blocked = liveBoardUseCase.knownBlockedFlagIds()
@@ -190,7 +193,11 @@ class LiveBoardViewModel(
         analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.FestivalSwitcher)
         val items = state.switcher ?: return@intent
         reduce { state.copy(switcher = null) }
-        if (items.any { it.id == festivalId }) selectFestival(festivalId)
+        if (items.any { it.id == festivalId }) {
+            // iOS 시트 `festivalSelected` → `selectFestival`.
+            analyticsUseCase.journey(AnalyticsFestivalAction.Selected)
+            selectFestival(festivalId)
+        }
     }
 
     /** 시트 "전체 페스티벌 보기"(iOS `seeAllFestivals` → `backToFestivalList`). */
@@ -253,7 +260,7 @@ class LiveBoardViewModel(
     }
 
     fun onNotificationTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenNotifications, AnalyticsScreen.LiveBoard)
+        analyticsUseCase.action(AnalyticsButton.NotificationOpen, AnalyticsScreen.LiveBoard)
         boundary(if (state.hasSession) LiveBoardBoundary.NotificationInbox else LiveBoardBoundary.Login)
     }
 
@@ -283,7 +290,7 @@ class LiveBoardViewModel(
     }
 
     fun onFindFlagTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenFlag, AnalyticsScreen.LiveBoard)
+        analyticsUseCase.action(AnalyticsButton.FlagDiscovery, AnalyticsScreen.LiveBoard)
         boundary(LiveBoardBoundary.FlagDirectory)
     }
 
@@ -350,6 +357,7 @@ class LiveBoardViewModel(
     fun onHomeDirectionsTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.FestivalDirections, AnalyticsScreen.LiveBoard)
         val festival = state.selectedFestival ?: return@intent
+        analyticsUseCase.journey(AnalyticsFestivalAction.DirectionsOpened)
         val now = LiveBoardPresentation.serverNow(state.snapshot?.serverAt, state.clockAnchorAt, clock.instant())
         val place = state.homeDirectionsPlace(now)
         if (place == null) {

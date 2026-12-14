@@ -37,7 +37,11 @@ class AnalyticsCollectionTest {
             override fun identify(userId: String, method: String?) {
                 error("must not identify")
             }
-            override fun track(name: String, properties: Map<String, Any>) {
+            override fun track(
+                name: String,
+                properties: Map<String, Any>,
+                includesMetric: Boolean,
+            ) {
                 error("must not track")
             }
             override fun reset() = Unit
@@ -57,7 +61,11 @@ class AnalyticsCollectionTest {
             override fun identify(userId: String, method: String?) {
                 calls += "identify"
             }
-            override fun track(name: String, properties: Map<String, Any>) {
+            override fun track(
+                name: String,
+                properties: Map<String, Any>,
+                includesMetric: Boolean,
+            ) {
                 calls += name
             }
             override fun reset() {

@@ -15,6 +15,7 @@ import io.festicore.feature.auth.newUserProfile
 import io.festicore.feature.auth.user
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsProvider
 import io.festicore.service.analytics.event.AnalyticsScreen
 import kotlinx.coroutines.CompletableDeferred
@@ -283,6 +284,7 @@ class LaunchLoginViewModelTest {
         assertEquals(
             listOf(
                 AnalyticsEvent.UiAction(AnalyticsButton.LoginGoogle, AnalyticsScreen.Login),
+                AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.LoginCompleted),
                 AnalyticsEvent.SignUp(AnalyticsProvider.Google),
             ),
             analytics.events,
@@ -304,7 +306,7 @@ class LaunchLoginViewModelTest {
                 ),
             )
         }
-        assertEquals(emptyList<AnalyticsEvent>(), analytics.events)
+        assertEquals(listOf(AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.LoginCompleted)), analytics.events)
         assertEquals(listOf("u1" to "google"), analytics.identified)
     }
 

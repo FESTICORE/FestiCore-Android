@@ -17,7 +17,7 @@ val serviceAnalyticsModule: Module = module {
     single<AnalyticsUseCase> {
         AnalyticsUseCaseImpl(
             mixpanel = { MixpanelConfiguration.mainInstance },
-            baseSuperProperties = androidContext().appBaseSuperProperties(),
+            baseSuperProperties = androidContext().appBaseSuperProperties(FestiCoreAnalyticsConfiguration.environment),
             sentry = SentryApiClient(),
             firebase = { FestiCoreAnalyticsConfiguration.firebase },
             collectionEnabled = { FestiCoreAnalyticsConfiguration.collectionEnabled },
@@ -26,8 +26,8 @@ val serviceAnalyticsModule: Module = module {
     }
 }
 
-/** iOS `CFBundleShortVersionString` · `CFBundleVersion` 자리. 읽지 못하면 빈 값(iOS와 같음). */
-private fun Context.appBaseSuperProperties(): Map<String, Any> {
+/** iOS `CFBundleShortVersionString` · `CFBundleVersion` · `FestiCoreEnvironment` 자리. 버전을 읽지 못하면 빈 값(iOS와 같음). */
+private fun Context.appBaseSuperProperties(environment: String): Map<String, Any> {
     val info = runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
     val build =
         when {
@@ -39,5 +39,5 @@ private fun Context.appBaseSuperProperties(): Map<String, Any> {
                 @Suppress("DEPRECATION")
                 info.versionCode.toString()
         }
-    return baseSuperProperties(appVersion = info?.versionName.orEmpty(), build = build)
+    return baseSuperProperties(appVersion = info?.versionName.orEmpty(), build = build, environment = environment)
 }

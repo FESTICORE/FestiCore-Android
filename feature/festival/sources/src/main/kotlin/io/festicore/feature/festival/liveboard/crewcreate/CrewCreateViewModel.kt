@@ -5,11 +5,14 @@ import io.festicore.domain.festival.crew.FestivalCrewUseCase
 import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewError
 import io.festicore.domain.festival.selection.FestivalBoardSelectionUseCase
+import io.festicore.service.analytics.event.AnalyticsActionResult
 import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsCrewAction
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.analytics.usecase.crew
 import kotlinx.coroutines.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -97,10 +100,12 @@ class CrewCreateViewModel(
 
     private suspend fun onCreateSucceeded(crew: FestivalCrew) = subIntent {
         reduce { state.copy(isSubmitting = false, step = CrewCreateStep.Created(crew)) }
+        analyticsUseCase.crew(AnalyticsCrewAction.Created)
     }
 
     private suspend fun onCreateFailed(error: FestivalCrewError) = subIntent {
         reduce { state.copy(isSubmitting = false) }
+        analyticsUseCase.crew(AnalyticsCrewAction.Created, AnalyticsActionResult.Failure)
         if (error is FestivalCrewError.Unauthenticated) {
             postSideEffect(CrewCreateSideEffect.LoginRequested)
             return@subIntent

@@ -25,4 +25,13 @@ sealed interface AnalyticsEvent {
 
     /** 페스티벌 팩 동기화 결과. */
     data class PackSync(val data: PackSyncData) : AnalyticsEvent
+
+    /** 축제 탐색 · 준비 흐름의 명시적 사용자 액션(iOS `festivalJourney`). */
+    data class FestivalJourney(val action: AnalyticsFestivalAction) : AnalyticsEvent
+
+    /** 크루 생성 · 참여 · 상태 공유 흐름(iOS `crewAction`). 크루 ID · 이름 · 위치 값은 담지 않는다. */
+    data class CrewAction(
+        val action: AnalyticsCrewAction,
+        val result: AnalyticsActionResult = AnalyticsActionResult.Success,
+    ) : AnalyticsEvent
 }

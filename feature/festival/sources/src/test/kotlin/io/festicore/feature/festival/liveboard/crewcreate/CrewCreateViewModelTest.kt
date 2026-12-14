@@ -4,8 +4,12 @@ import io.festicore.domain.festival.entity.FestivalBoardSelection
 import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewError
 import io.festicore.domain.festival.entity.FestivalPackDocument
+import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.crew.FakeCrewUseCase
 import io.festicore.feature.festival.liveboard.FakeBoardSelectionUseCase
+import io.festicore.service.analytics.event.AnalyticsActionResult
+import io.festicore.service.analytics.event.AnalyticsCrewAction
+import io.festicore.service.analytics.event.AnalyticsEvent
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,10 +22,19 @@ import org.orbitmvi.orbit.test.test
 class CrewCreateViewModelTest {
     private val initial = CrewCreateState(festivalId = "festival-1")
 
+    private val analytics = RecordingAnalyticsUseCase()
+
+    private fun crewEvents() = analytics.events.filterIsInstance<AnalyticsEvent.CrewAction>()
+
     private fun viewModel(
         crewUseCase: FakeCrewUseCase = FakeCrewUseCase(),
         selection: FakeBoardSelectionUseCase = FakeBoardSelectionUseCase(),
-    ) = CrewCreateViewModel(festivalId = "festival-1", crewUseCase = crewUseCase, boardSelectionUseCase = selection)
+    ) = CrewCreateViewModel(
+        festivalId = "festival-1",
+        crewUseCase = crewUseCase,
+        boardSelectionUseCase = selection,
+        analyticsUseCase = analytics,
+    )
 
     /** 만들면 초대 단계로 바뀌고 크루장 초대 링크를 만든 뒤 크루 화면으로 보낸다. */
     @Test
@@ -44,6 +57,8 @@ class CrewCreateViewModelTest {
             expectSideEffect(CrewCreateSideEffect.OpenCrewRequested("crew-1"))
         }
         assertEquals(listOf("festival-1" to "우리 크루"), calls)
+        // 크루 이름 · ID는 남기지 않는다.
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.Created)), crewEvents())
     }
 
     /** 이미 크루가 있거나 끝난 페스티벌이면 입력란 아래에 알리고 이름을 고치면 지운다. */
@@ -59,6 +74,7 @@ class CrewCreateViewModelTest {
             containerHost.onNameChanged("새 크루")
             expectState { copy(name = "새 크루", errorMessage = null) }
         }
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.Created, AnalyticsActionResult.Failure)), crewEvents())
     }
 
     /** 로그인이 풀렸으면 부모에게 로그인을 요청한다. */

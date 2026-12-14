@@ -109,6 +109,23 @@ class SentryConfigurationTest {
         assertFalse(options.isAttachViewHierarchy)
         assertEquals(0.0, options.sessionReplay.sessionSampleRate!!, 0.0)
         assertEquals(0.0, options.sessionReplay.onErrorSampleRate!!, 0.0)
+        // iOS: 트랜잭션 동안 프로파일링 · Logs · Metrics · 2초 앱 정지 보고.
+        assertEquals(1.0, options.profileSessionSampleRate!!, 0.0)
+        assertEquals(io.sentry.ProfileLifecycle.TRACE, options.profileLifecycle)
+        assertTrue(options.logs.isEnabled)
+        assertTrue(options.metrics.isEnabled)
+        assertEquals(2_000L, options.anrTimeoutIntervalMillis)
+    }
+
+    @Test
+    fun `실행 메트릭은 환경 태그와 기기 리소스 값만 담는다`() {
+        val metrics = SentryConfiguration.launchMetrics(context, "stage")
+        assertEquals(mapOf("environment" to "stage", "source" to "app_launch"), metrics.attributes)
+        assertEquals(
+            setOf("app.device.memory_total_mb", "app.device.processor_count", "app.device.thermal_state", "app.device.low_power_mode"),
+            metrics.gauges.keys,
+        )
+        assertTrue(metrics.gauges.getValue("app.device.processor_count") >= 1.0)
     }
 
     @Test

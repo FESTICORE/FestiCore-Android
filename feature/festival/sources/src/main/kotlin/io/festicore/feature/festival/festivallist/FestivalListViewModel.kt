@@ -13,12 +13,14 @@ import io.festicore.domain.festival.library.FestivalLibraryUseCase
 import io.festicore.domain.festival.pack.FestivalPackUseCase
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsPackSyncResult
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.event.PackSyncData
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.analytics.usecase.journey
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
@@ -110,6 +112,7 @@ class FestivalListViewModel(
     fun onSelectFestival(festivalId: String) = intent {
         analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.FestivalList)
         if (state.festivals.none { it.id == festivalId }) return@intent
+        analyticsUseCase.journey(AnalyticsFestivalAction.Selected)
         postSideEffect(FestivalListSideEffect.FestivalSelected(festivalId))
     }
 
@@ -145,6 +148,8 @@ class FestivalListViewModel(
                     toastRevision = state.toastRevision + 1,
                 )
             }
+            // iOS `bookmarkSaved`: 저장에 성공했을 때만 남긴다.
+            analyticsUseCase.journey(if (booked) AnalyticsFestivalAction.Bookmarked else AnalyticsFestivalAction.Unbookmarked)
         }
     }
 
@@ -152,6 +157,7 @@ class FestivalListViewModel(
         analyticsUseCase.action(AnalyticsButton.FestivalTicket, AnalyticsScreen.FestivalList)
         val url = state.festivals.firstOrNull { it.id == festivalId }?.ticketUrl
         if (url != null) {
+            analyticsUseCase.journey(AnalyticsFestivalAction.TicketOpened)
             postSideEffect(FestivalListSideEffect.OpenTicket(url))
             return@intent
         }
@@ -160,6 +166,8 @@ class FestivalListViewModel(
 
     fun onRecentSearchSubmitted(query: String) = intent {
         analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.FestivalSearch)
+        // 검색어는 보내지 않는다(iOS `recentSearchSubmitted`).
+        analyticsUseCase.journey(AnalyticsFestivalAction.SearchSubmitted)
         val userId = state.userId
         val searches = libraryUseCase.addRecentSearch(query, userId)
         if (state.userId == userId) reduce { state.copy(recentSearches = searches) }
@@ -204,7 +212,7 @@ class FestivalListViewModel(
 
     /** 카드 "팩 받기" · "팩 업데이트"(iOS `downloadPack`). 발행됐고 받은 버전이 더 낮을 때만 받는다. */
     fun onDownloadPack(festivalId: String, prepToken: Long? = null) = intent {
-        analyticsUseCase.action(AnalyticsButton.FestivalPackDownload, AnalyticsScreen.FestivalList)
+        analyticsUseCase.action(AnalyticsButton.Download, AnalyticsScreen.FestivalList)
         if (!state.isForeground || festivalId in state.packDownloads) return@intent
         val festival = state.festivals.firstOrNull { it.id == festivalId } ?: return@intent
         if (festival.packVersion <= 0 || (festival.cachedPackVersion ?: -1) >= festival.packVersion) return@intent

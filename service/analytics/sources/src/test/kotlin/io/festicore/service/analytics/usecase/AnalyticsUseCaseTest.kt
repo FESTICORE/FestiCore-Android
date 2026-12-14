@@ -1,7 +1,10 @@
 package io.festicore.service.analytics.usecase
 
+import io.festicore.service.analytics.event.AnalyticsActionResult
 import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsCrewAction
 import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsPackSyncResult
 import io.festicore.service.analytics.event.AnalyticsProvider
 import io.festicore.service.analytics.event.AnalyticsScreen
@@ -27,6 +30,8 @@ class AnalyticsUseCaseTest {
             AnalyticsEvent.FlagFollow(FlagFollowData("flag", true)) to "flag_follow",
             AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.SetOpen, "fst")) to "timetable_action",
             AnalyticsEvent.PackSync(PackSyncData("fst", AnalyticsPackSyncResult.Updated)) to "pack_sync",
+            AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.SearchSubmitted) to "festival_journey",
+            AnalyticsEvent.CrewAction(AnalyticsCrewAction.Created) to "crew_action",
         )
 
     @Test
@@ -66,6 +71,33 @@ class AnalyticsUseCaseTest {
             mapOf("result" to "not_modified"),
             eventProperties(AnalyticsEvent.PackSync(PackSyncData("fst", AnalyticsPackSyncResult.NotModified))),
         )
+        assertEquals(
+            mapOf("action" to "festival_unbookmarked"),
+            eventProperties(AnalyticsEvent.FestivalJourney(AnalyticsFestivalAction.Unbookmarked)),
+        )
+        assertEquals(
+            mapOf("action" to "gather_responded", "result" to "failure"),
+            eventProperties(AnalyticsEvent.CrewAction(AnalyticsCrewAction.GatherResponded, AnalyticsActionResult.Failure)),
+        )
+        assertEquals(
+            mapOf("action" to "created", "result" to "success"),
+            eventProperties(AnalyticsEvent.CrewAction(AnalyticsCrewAction.Created)),
+        )
+    }
+
+    @Test
+    fun `여정 · 크루 액션 값은 iOS rawValue와 같다`() {
+        assertEquals(
+            listOf(
+                "festival_selected", "search_submitted", "festival_bookmarked", "festival_unbookmarked", "ticket_opened",
+                "live_board_opened", "directions_opened", "prep_guide_opened", "login_completed",
+            ),
+            AnalyticsFestivalAction.entries.map { it.rawValue },
+        )
+        assertEquals(
+            listOf("created", "joined", "left", "status_changed", "gather_created", "gather_responded"),
+            AnalyticsCrewAction.entries.map { it.rawValue },
+        )
     }
 
     @Test
@@ -80,9 +112,11 @@ class AnalyticsUseCaseTest {
     }
 
     @Test
-    fun `공통 슈퍼 프로퍼티는 플랫폼과 버전만 담는다`() {
-        assertEquals(setOf("os_type", "app_version", "build"), base.keys)
+    fun `공통 슈퍼 프로퍼티는 플랫폼 · 환경 · 버전만 담는다`() {
+        assertEquals(setOf("os_type", "environment", "app_version", "build"), base.keys)
         assertEquals("android", base["os_type"])
+        assertEquals("unknown", base["environment"])
+        assertEquals("stage", baseSuperProperties("1", "1", environment = "stage")["environment"])
     }
 
     @Test

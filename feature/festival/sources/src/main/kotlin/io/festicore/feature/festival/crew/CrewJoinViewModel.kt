@@ -6,11 +6,14 @@ import io.festicore.domain.festival.crew.FestivalCrewUseCase
 import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewError
 import io.festicore.domain.festival.liveboard.FestivalLiveBoardUseCase
+import io.festicore.service.analytics.event.AnalyticsActionResult
 import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsCrewAction
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.analytics.usecase.crew
 import kotlinx.coroutines.CancellationException
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -124,6 +127,7 @@ class CrewJoinViewModel(
             onLeaveFailed(it as FestivalCrewError)
             return@subIntent
         }
+        analyticsUseCase.crew(AnalyticsCrewAction.Left)
         join()
     }
 
@@ -136,10 +140,12 @@ class CrewJoinViewModel(
 
     private suspend fun onJoined(crew: FestivalCrew) = subIntent {
         reduce { state.copy(isJoining = false) }
+        analyticsUseCase.crew(AnalyticsCrewAction.Joined)
         postSideEffect(CrewJoinSideEffect.Joined(crewId = crew.id, festivalId = crew.festivalId))
     }
 
     private suspend fun onJoinFailed(error: FestivalCrewError) = subIntent {
+        analyticsUseCase.crew(AnalyticsCrewAction.Joined, AnalyticsActionResult.Failure)
         val invite = state.invite
         if (error is FestivalCrewError.AlreadyInCrew && invite != null) {
             // 참여 중 표시를 유지한 채 지금 크루를 찾아 S08 D 확인을 띄운다.

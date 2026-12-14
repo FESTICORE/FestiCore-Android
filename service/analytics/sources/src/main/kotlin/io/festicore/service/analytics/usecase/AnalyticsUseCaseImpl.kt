@@ -49,7 +49,8 @@ internal class AnalyticsUseCaseImpl(
         val properties = eventProperties(event)
         FestiCoreLogger.debug(analyticsDebugMessage(name, properties), FestiCoreLogCategory.APP)
         runCatching { mixpanel()?.track(name, properties) }
-        runCatching { sentry?.track(name, properties) }
+        if (event is AnalyticsEvent.ScreenView) runCatching { sentry?.navigation(event.screen.rawValue) }
+        runCatching { sentry?.track(name, properties, includesSentryInteractionMetric(event)) }
         runCatching { firebase()?.track(name, properties) }
     }
 

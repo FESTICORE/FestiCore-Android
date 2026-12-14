@@ -4,13 +4,18 @@ import io.festicore.domain.festival.entity.FestivalCrew
 import io.festicore.domain.festival.entity.FestivalCrewError
 import io.festicore.domain.festival.entity.FestivalCrewInvite
 import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
+import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.crew.FakeCrewUseCase
 import io.festicore.feature.festival.festivallist.FakeCurrentUserProvider
 import io.festicore.feature.festival.liveboard.FakeLiveBoardUseCase
+import io.festicore.service.analytics.event.AnalyticsActionResult
+import io.festicore.service.analytics.event.AnalyticsCrewAction
+import io.festicore.service.analytics.event.AnalyticsEvent
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.orbitmvi.orbit.test.test
 
@@ -42,6 +47,10 @@ class CrewJoinViewModelTest {
 
     private val pendingLeave = CrewJoinPendingLeave(crewId = "crew_old", crewName = "락린이들")
 
+    private val analytics = RecordingAnalyticsUseCase()
+
+    private fun crewEvents() = analytics.events.filterIsInstance<AnalyticsEvent.CrewAction>()
+
     private fun viewModel(
         crewUseCase: FakeCrewUseCase = FakeCrewUseCase(),
         liveBoardUseCase: FakeLiveBoardUseCase = FakeLiveBoardUseCase(),
@@ -51,6 +60,7 @@ class CrewJoinViewModelTest {
         crewUseCase = crewUseCase,
         liveBoardUseCase = liveBoardUseCase,
         currentUserProvider = currentUser,
+        analyticsUseCase = analytics,
     )
 
     /** 처음 참여는 409(이미 다른 크루)로 막고, 나간 뒤 참여는 받아 준다(iOS `AlreadyInCrewSpy`). */
@@ -87,6 +97,7 @@ class CrewJoinViewModelTest {
             expectState { copy(isJoining = false) }
             expectSideEffect(CrewJoinSideEffect.Joined(crewId = "crew_a", festivalId = "fst_a"))
         }
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.Joined)), crewEvents())
     }
 
     @Test
@@ -101,6 +112,7 @@ class CrewJoinViewModelTest {
                 )
             }
         }
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.Joined, AnalyticsActionResult.Failure)), crewEvents())
     }
 
     @Test
@@ -157,6 +169,15 @@ class CrewJoinViewModelTest {
         }
         assertEquals(listOf("fst_a"), (board.liveBoardCalls))
         assertEquals(listOf("join", "leave:crew_old", "join"), calls)
+        // iOS와 같이 첫 참여 실패(409) → 나감 → 참여 성공 순서로 남긴다.
+        assertEquals(
+            listOf(
+                AnalyticsEvent.CrewAction(AnalyticsCrewAction.Joined, AnalyticsActionResult.Failure),
+                AnalyticsEvent.CrewAction(AnalyticsCrewAction.Left),
+                AnalyticsEvent.CrewAction(AnalyticsCrewAction.Joined),
+            ),
+            crewEvents(),
+        )
     }
 
     @Test
@@ -180,6 +201,7 @@ class CrewJoinViewModelTest {
             }
         }
         assertEquals(listOf("leave:crew_old"), calls)
+        assertTrue(crewEvents().isEmpty())
     }
 
     @Test

@@ -11,12 +11,16 @@ import io.festicore.domain.festival.moderation.CrewReportReason
 import io.festicore.domain.festival.moderation.FestivalBlockedEntry
 import io.festicore.domain.festival.moderation.FestivalBlockedList
 import io.festicore.domain.festival.moderation.FestivalModerationUseCase
+import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.festivallist.FakeCurrentUserProvider
 import io.festicore.feature.festival.liveboard.FakeBoardSelectionUseCase
 import io.festicore.feature.festival.liveboard.FakeLiveBoardUseCase
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
 import io.festicore.feature.festival.liveboard.MutableClock
 import io.festicore.feature.festival.liveboard.TestSleeper
+import io.festicore.service.analytics.event.AnalyticsActionResult
+import io.festicore.service.analytics.event.AnalyticsCrewAction
+import io.festicore.service.analytics.event.AnalyticsEvent
 import java.time.Instant
 import kotlin.time.Duration
 import kotlinx.coroutines.awaitCancellation
@@ -31,6 +35,10 @@ import org.orbitmvi.orbit.test.test
 /** iOS `FestivalCrewFeatureTests`. 같은 흐름을 같은 이름으로 옮긴다. */
 class CrewViewModelTest {
     private val now: Instant = Instant.ofEpochSecond(1_000_000)
+
+    private val analytics = RecordingAnalyticsUseCase()
+
+    private fun crewEvents() = analytics.events.filterIsInstance<AnalyticsEvent.CrewAction>()
 
     private fun viewModel(crewUseCase: FakeCrewUseCase = FakeCrewUseCase(), sleep: suspend (Duration) -> Unit = { awaitCancellation() }) =
         CrewViewModel(
@@ -52,6 +60,7 @@ class CrewViewModelTest {
             },
             clock = MutableClock(now),
             sleep = sleep,
+            analyticsUseCase = analytics,
         )
 
     @Test
@@ -75,6 +84,7 @@ class CrewViewModelTest {
             expectState { copy(isSendingStatus = false) }
         }
         assertEquals(listOf("eating/zone_a"), sent)
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.StatusChanged)), crewEvents())
     }
 
     @Test
@@ -91,6 +101,7 @@ class CrewViewModelTest {
             sleeper.release(CrewViewModel.TOAST_DURATION)
             expectState { copy(toast = null) }
         }
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.StatusChanged, AnalyticsActionResult.Failure)), crewEvents())
     }
 
     @Test
@@ -206,6 +217,7 @@ class CrewViewModelTest {
             containerHost.onGatherResponseTapped(FestivalCrewGatherResponse.GOING)
         }
         assertEquals(1, calls)
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.GatherResponded)), crewEvents())
     }
 
     /** 응답을 기다리는 동안 다시 눌러도 보내지 않는다. 기본 가짜 구현은 호출되면 테스트를 깨뜨린다. */
@@ -239,6 +251,7 @@ class CrewViewModelTest {
             sleeper.release(CrewViewModel.TOAST_DURATION)
             expectState { copy(toast = null) }
         }
+        assertEquals(listOf(AnalyticsEvent.CrewAction(AnalyticsCrewAction.GatherResponded, AnalyticsActionResult.Failure)), crewEvents())
     }
 
     /** Figma S07 I: 끝난 크루 안내 띠에 축제 이름을 넣는다. */
