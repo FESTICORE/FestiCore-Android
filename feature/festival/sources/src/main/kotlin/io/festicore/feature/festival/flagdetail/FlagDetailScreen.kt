@@ -424,18 +424,21 @@ private fun Loaded(
             }
             PlanSection(detail, FlagDetailPresentation.planRows(state))
             if (!state.isOffline) FestiCoreAdSlot(FestiCoreAdPlacement.FlagDetail)
-            if (state.canTransferFestival && !state.isOffline) {
-                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            // iOS: 옮기기 · 신고 줄을 간격 12로 쌓고 위 패딩 8을 둔다(Figma 신고 줄 위 패딩 8).
+            // iOS는 광고가 그려지면 이 8을 빼지만, Android 광고 칸은 비어 있는지 알 수 없어 늘 둔다(오프라인 전환 때 본문 높이가 튀지 않게).
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = FestiCoreSpacing.paddingP8),
+                verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (state.canTransferFestival && !state.isOffline) {
                     ModerationAction("다른 페스티벌로 옮기기", enabled = true, onClick = onTransferTapped)
                 }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
-                if (state.canBlock) {
-                    ModerationAction("차단하기", enabled = !state.isBlockPending, onClick = onBlockTapped)
+                Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16)) {
+                    ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
+                    if (state.canBlock) {
+                        ModerationAction("차단하기", enabled = !state.isBlockPending, onClick = onBlockTapped)
+                    }
                 }
             }
         }
@@ -450,9 +453,7 @@ private fun ModerationAction(
 ) {
     Text(
         text = label,
-        modifier = Modifier
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = FestiCoreSpacing.paddingP8, vertical = FestiCoreSpacing.paddingP16),
+        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
         color = FestiCoreSemanticColor.labelAssistive.color,
     )

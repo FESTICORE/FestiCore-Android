@@ -38,6 +38,7 @@ import io.festicore.ui.designkit.tokens.FestiCoreRadius
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
 import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
+import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import org.orbitmvi.orbit.compose.collectAsState
 
@@ -122,7 +123,7 @@ private fun BlockedSection(
                 Text(
                     entry.name,
                     modifier = Modifier.weight(1f),
-                    style = FestiCoreTextStyle.baseCalloutBold.textStyleWithoutLineBox,
+                    style = FestiCoreTextStyle.baseCalloutBold.textStyle,
                     color = FestiCoreSemanticColor.labelNormal.color,
                 )
                 FCButton(
@@ -177,7 +178,7 @@ private fun CenterMessage(title: String, message: String) {
     ) {
         Text(
             title,
-            style = FestiCoreTextStyle.baseHeadlineBold.textStyleWithoutLineBox,
+            style = FestiCoreTextStyle.baseHeadlineBold.textStyle,
             color = FestiCoreSemanticColor.labelNormal.color,
             textAlign = TextAlign.Center,
         )
@@ -192,7 +193,7 @@ private val SkeletonHeight = 64.dp
 private fun BlockedNote(message: String) {
     Text(
         message,
-        style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox,
+        style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
         color = FestiCoreSemanticColor.labelAssistive.color,
     )
 }

@@ -5,6 +5,10 @@ plugins {
     id("festicore.android.feature")
 }
 
+android {
+    testOptions.unitTests.isIncludeAndroidResources = true
+}
+
 dependencies {
     val libs = catalog
     api(project(":feature:profile:interface"))
@@ -18,4 +22,7 @@ dependencies {
     implementation(project(":ui:sharedui"))
     implementation(libs.lib("compose-foundation"))
     testImplementation(testFixtures(project(":domain:bearer:interface")))
+    testImplementation(libs.lib("robolectric"))
+    testImplementation(libs.lib("compose-ui-test-junit4"))
+    debugImplementation(libs.lib("compose-ui-test-manifest"))
 }
