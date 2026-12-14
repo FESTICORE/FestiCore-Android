@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -74,6 +75,9 @@ internal val CompactAreaHeight = 72.dp
 private val MarkerBox = 40.dp
 private val MarkerLabeledWidth = 52.dp
 private val FollowedSize = 36.dp
+
+/** 크루 마커 원 레이아웃 지름(FCAvatar small). 테두리 2는 바깥에 그린다. */
+private val CrewSize = 28.dp
 private val FollowedIcon = 16.dp
 private val OtherSize = 24.dp
 private val OtherIcon = 12.dp
@@ -275,19 +279,45 @@ internal fun markerTotalWidth(markers: List<ZoneMapModel.Marker>): Dp {
     return widths.fold(0.dp) { sum, width -> sum + width } + MarkerSpacing * (markers.size - 1)
 }
 
+/** [spread]는 바깥 테두리만큼 그림자를 넓힌다(iOS는 테두리까지 합친 모양에 그림자를 준다). */
 @Composable
-private fun markerShadow(radius: Dp = MarkerShadowRadius) =
-    Shadow(radius = radius, color = FestiCoreSemanticColor.staticalphaBlack20.color, offset = DpOffset(0.dp, MarkerShadowY))
+private fun markerShadow(radius: Dp = MarkerShadowRadius, spread: Dp = 0.dp) = Shadow(
+    radius = radius,
+    color = FestiCoreSemanticColor.staticalphaBlack20.color,
+    spread = spread,
+    offset = DpOffset(0.dp, MarkerShadowY),
+)
 
-/** 존 안 마커(iOS `FestivalZoneMapMarker`). 팔로우 깃발 · 크루는 이름표를, 다른 깃발은 원만 그린다. 30분 넘게 소식이 없으면 흐리게. */
+/** Figma 테두리는 원 바깥(OUTSIDE) 2라 레이아웃 크기는 두고 밖으로 그린다(iOS `.background { Circle().padding(-border) }`). */
+private fun Modifier.outsideRing(color: Color): Modifier = drawBehind {
+    drawCircle(color = color, radius = size.minDimension / 2 + MarkerBorder.toPx())
+}
+
+/**
+ * 존 안 마커(iOS `FestivalZoneMapMarker`). 팔로우 깃발 · 크루는 이름표를, 다른 깃발은 원만 그린다. 30분 넘게 소식이 없으면 흐리게.
+ * 원 중심은 40 칸 가운데에 두고, 이름표는 칸이 아니라 원 바로 아래 8에 둔다(Figma Map Marker).
+ */
 @Composable
-private fun ZoneMapMarker(marker: ZoneMapModel.Marker) {
+internal fun ZoneMapMarker(marker: ZoneMapModel.Marker) {
+    val hasLabel = marker.kind != ZoneMapModel.MarkerKind.OtherFlag
+    val circleSize =
+        when (marker.kind) {
+            ZoneMapModel.MarkerKind.FollowedFlag -> FollowedSize
+            is ZoneMapModel.MarkerKind.Crew -> CrewSize
+            ZoneMapModel.MarkerKind.OtherFlag -> OtherSize
+        }
     Column(
         modifier = Modifier.alpha(if (marker.isStale) STALE_OPACITY else 1f).clearAndSetSemantics { contentDescription = marker.name },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MarkerLabelSpacing),
     ) {
-        Box(modifier = Modifier.size(MarkerBox), contentAlignment = Alignment.Center) {
+        Box(
+            modifier =
+                Modifier
+                    .padding(top = if (hasLabel) (MarkerBox - circleSize) / 2 else 0.dp)
+                    .size(width = MarkerBox, height = if (hasLabel) circleSize else MarkerBox),
+            contentAlignment = Alignment.Center,
+        ) {
             when (val kind = marker.kind) {
                 ZoneMapModel.MarkerKind.FollowedFlag ->
                     MarkerBubble(
@@ -313,16 +343,14 @@ private fun ZoneMapMarker(marker: ZoneMapModel.Marker) {
                         initial = kind.initial,
                         modifier =
                             Modifier
-                                .dropShadow(CircleShape, markerShadow())
-                                .background(FestiCoreSemanticColor.staticWhite.color, CircleShape)
-                                .border(MarkerBorder, FestiCoreSemanticColor.staticWhite.color, CircleShape)
-                                .padding(MarkerBorder),
+                                .dropShadow(CircleShape, markerShadow(spread = MarkerBorder))
+                                .outsideRing(FestiCoreSemanticColor.staticWhite.color),
                         tint = kind.tint,
                         size = FCAvatarSize.Small,
                     )
             }
         }
-        if (marker.kind != ZoneMapModel.MarkerKind.OtherFlag) {
+        if (hasLabel) {
             val labelShape: Shape = RoundedCornerShape(FestiCoreRadius.r4)
             // Figma Map Marker 이름표: 깃발 Primary/Normal, 크루 Label/Normal, 배경 Background/Elevated
             val labelColor =
@@ -362,9 +390,9 @@ private fun MarkerBubble(
         modifier =
             Modifier
                 .size(size)
-                .dropShadow(CircleShape, markerShadow())
-                .background(fill, CircleShape)
-                .border(MarkerBorder, stroke, CircleShape),
+                .dropShadow(CircleShape, markerShadow(spread = MarkerBorder))
+                .outsideRing(stroke)
+                .background(fill, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Image(
@@ -390,9 +418,9 @@ private fun ZoneMapCluster(count: Int) {
             modifier =
                 Modifier
                     .size(ClusterSize)
-                    .dropShadow(CircleShape, markerShadow())
-                    .background(FestiCoreSemanticColor.inverseBackground.color, CircleShape)
-                    .border(MarkerBorder, FestiCoreSemanticColor.backgroundElevated.color, CircleShape),
+                    .dropShadow(CircleShape, markerShadow(spread = MarkerBorder))
+                    .outsideRing(FestiCoreSemanticColor.backgroundElevated.color)
+                    .background(FestiCoreSemanticColor.inverseBackground.color, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             BasicText(
