@@ -26,7 +26,7 @@ enum class AccountOperationResult {
 
 /**
  * iOS `AccountCoordinator.runOperation`(`AcC:155-194`). 기기 사용자 연결 해제 → 로그아웃 · 탈퇴 요청 순서로 부른다.
- * 기기 연결 해제 · 복원은 푸시 · 기기 등록(P0) 전까지 아무 일도 하지 않는다(설계 쟁점 M3). 해제가 실패해도 계정 요청은 계속한다(`ADS:30-41`).
+ * 기기 연결 해제 · 복원은 `DeviceAccountBindingService.unbind` · `link`(app/di가 넘긴다). 해제가 실패해도 계정 요청은 계속한다(`ADS:30-41`).
  * 세대 · 화면 상태는 [AppCoordinator]가 정한다. 이 클래스는 작업 하나를 끝까지 실행하고 결과만 돌려준다.
  * Live Activity 종료는 Android 진행 중 알림 단계에서 진행 중 알림 취소로 잇는다.
  * 탈퇴가 성공하면 시작할 때의 사용자([currentUserId]) 기기 기록을 [removeWithdrawnUserData]로 지운다(기수 상태 대기열, iOS에 없음).
@@ -37,10 +37,12 @@ class AccountCoordinator(
     private val linkDevice: suspend () -> Unit = {},
     private val currentUserId: () -> String? = { null },
     private val removeWithdrawnUserData: suspend (userId: String) -> Unit = {},
+    private val currentSessionId: suspend () -> String? = { null },
 ) {
     /** 작업을 실행한다. 코루틴이 취소되면 다음 요청을 보내지 않고 취소를 그대로 던진다. */
     suspend fun run(operation: AccountOperation): AccountOperationResult {
         val userId = currentUserId()
+        val sessionId = currentSessionId()
         try {
             unbindDevice()
         } catch (e: CancellationException) {
@@ -50,6 +52,9 @@ class AccountCoordinator(
             FestiCoreLogger.error("계정 작업 중 기기 연결 해제 실패: ${e::class.simpleName}", FestiCoreLogCategory.APP)
         }
         currentCoroutineContext().ensureActive()
+        // 해제를 기다리는 사이 로그인을 잃었거나 다른 계정으로 바뀌었으면 그 계정에 로그아웃 · 탈퇴를 보내지 않는다.
+        // iOS는 세대(`accountOperationGeneration`) · 세션 만료 취소로 막는다. 결과는 시작한 세션 기준으로 버려진다.
+        if (currentSessionId() != sessionId || currentUserId() != userId) return AccountOperationResult.SessionLost
         try {
             when (operation) {
                 AccountOperation.SignOut -> authRepository.signOut()
