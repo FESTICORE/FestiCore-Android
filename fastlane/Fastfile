@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
-# Google Play 배포(iOS fastlane과 같은 흐름). 서비스 계정 키는 PLAY_SERVICE_ACCOUNT_JSON 환경 변수로만 받는다.
-# 사용: bundle exec fastlane android deploy track:internal version_code:N
+# Google Play 배포(iOS fastlane과 같은 흐름). 서비스 계정 키는 Appfile이 환경 변수로 받는다(키는 커밋하지 않는다).
+# 사용: bundle exec fastlane android closed                 비공개 테스트(alpha)
+#       bundle exec fastlane android open                   공개 테스트(beta)
+#       bundle exec fastlane android deploy track:internal  그 밖의 트랙
 #       bundle exec fastlane android metadata
+# 공통 옵션: version_code:N(없으면 Play 트랙 최대값 + 1) · status:draft|completed(기본 draft) · skip_build:true
 default_platform(:android)
 
 ROOT = File.expand_path("..", __dir__)
@@ -11,6 +14,7 @@ LOCALE = "ko-KR"
 AAB = File.join(ROOT, "app", "build", "outputs", "bundle", "prodRelease", "app-prod-release.aab")
 MAPPING = File.join(ROOT, "app", "build", "outputs", "mapping", "prodRelease", "mapping.txt")
 TRACKS = %w[internal alpha beta production].freeze
+STATUSES = %w[draft completed].freeze
 
 platform :android do
   # 서명된 prod AAB를 만든다. 업로드 키 · prod 설정 값은 환경 변수(CI 비밀)로 받는다.
@@ -31,16 +35,40 @@ platform :android do
     FileUtils.cp(File.join(out, "whatsnew-#{LOCALE}"), File.join(changelogs, "#{version_code}.txt"))
   end
 
-  # AAB를 트랙에 초안으로 올리고 출시 노트를 붙인다. 출시(검토 제출)는 Play Console에서 사람이 승인한다.
+  # Play 모든 트랙에서 가장 큰 빌드 번호 + 1. 아직 올린 빌드가 없으면 1.
+  lane :next_version_code do
+    codes = TRACKS.flat_map do |track|
+      google_play_track_version_codes(track: track)
+    rescue StandardError
+      []
+    end
+    (codes.map(&:to_i).max || 0) + 1
+  end
+
+  # 비공개 테스트 트랙(Play Console "비공개 테스트" = alpha). 개인 계정은 프로덕션 신청 전 테스터 12명 · 14일이 필요하다.
+  lane :closed do |options|
+    deploy(options.merge(track: "alpha"))
+  end
+
+  # 공개 테스트 트랙(Play Console "공개 테스트" = beta). 누구나 Play 스토어에서 테스터로 참여할 수 있다.
+  lane :open do |options|
+    deploy(options.merge(track: "beta"))
+  end
+
+  # AAB를 트랙에 올리고 출시 노트를 붙인다. 기본은 초안(draft)이라 출시(검토 제출)는 Play Console에서 사람이 승인한다.
+  # 앱이 아직 '임시' 상태면 Play가 draft만 받는다.
   lane :deploy do |options|
     track = options.fetch(:track, "internal").to_s
     UI.user_error!("트랙은 #{TRACKS.join(', ')} 중 하나다") unless TRACKS.include?(track)
-    version_code = options.fetch(:version_code).to_s
+    status = options.fetch(:status, "draft").to_s
+    UI.user_error!("status는 #{STATUSES.join(', ')} 중 하나다") unless STATUSES.include?(status)
+    version_code = (options[:version_code] || next_version_code).to_s
+    UI.message("트랙 #{track} · 빌드 번호 #{version_code} · 상태 #{status}")
     build(version_code: version_code) unless options[:skip_build]
     release_notes(version_code: version_code)
     upload_to_play_store(
       track: track,
-      release_status: "draft",
+      release_status: status,
       aab: AAB,
       mapping: File.exist?(MAPPING) ? MAPPING : nil,
       metadata_path: METADATA,

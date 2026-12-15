@@ -1,6 +1,6 @@
 name: Play 릴리스
 
-# 수동 실행: 서명된 prod AAB를 만들고, 서비스 계정 비밀이 있으면 fastlane으로 Play Console 트랙에 올린다(alpha = 비공개 테스트).
+# 수동 실행: 서명된 prod AAB를 만들고, 서비스 계정 비밀이 있으면 fastlane으로 Play Console 트랙에 올린다(alpha = 비공개 테스트, beta = 공개 테스트).
 # 첫 AAB는 Play Console에서 직접 올려야 API 업로드가 가능하다. 절차: README.md "Play Console 배포"
 on:
   workflow_dispatch:
@@ -9,11 +9,17 @@ on:
         description: 빌드 번호(이전 업로드보다 커야 한다)
         required: true
       track:
-        description: 업로드 트랙
+        description: 업로드 트랙(internal 내부 테스트 · alpha 비공개 테스트 · beta 공개 테스트)
         required: true
-        default: internal
+        default: alpha
         type: choice
         options: [internal, alpha, beta]
+      status:
+        description: 출시 상태(draft는 Play Console에서 사람이 출시, completed는 바로 검토 제출). 앱이 '임시' 상태면 draft만 된다
+        required: true
+        default: draft
+        type: choice
+        options: [draft, completed]
 
 permissions:
   contents: read
@@ -86,5 +92,6 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           TRACK: ${{ inputs.track }}
+          STATUS: ${{ inputs.status }}
           VERSION_CODE: ${{ inputs.version_code }}
-        run: bundle exec fastlane android deploy "track:$TRACK" "version_code:$VERSION_CODE" skip_build:true
+        run: bundle exec fastlane android deploy "track:$TRACK" "version_code:$VERSION_CODE" "status:$STATUS" skip_build:true
