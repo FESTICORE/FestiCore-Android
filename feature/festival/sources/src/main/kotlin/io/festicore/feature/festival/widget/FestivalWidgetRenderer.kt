@@ -21,54 +21,73 @@ internal fun createWidgetViews(
     open: PendingIntent,
 ): RemoteViews {
     if (model.phase == WidgetPhase.NoPack) return createNoPackWidgetViews(context, size, open)
+    val small = size == FestivalWidgetSize.Small
+    val large = size == FestivalWidgetSize.Large
     val ink = FestiCoreSemanticColor.staticInk.light.toArgb()
     val lime = FestiCoreSemanticColor.staticLime.light.toArgb()
+    val white = FestiCoreSemanticColor.staticWhite.light.toArgb()
+    val assistive = FestiCoreSemanticColor.staticalphaBlack60.light.toArgb()
     fun dp(value: Int) = (value * context.resources.displayMetrics.density).toInt()
     return RemoteViews(context.packageName, R.layout.festival_widget).apply {
         setInt(R.id.widget_root, "setBackgroundColor", lime)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setViewOutlinePreferredRadius(R.id.widget_root, FestiCoreRadius.r24.value, TypedValue.COMPLEX_UNIT_DIP)
+            setViewOutlinePreferredRadius(R.id.widget_chip, FestiCoreRadius.r4.value, TypedValue.COMPLEX_UNIT_DIP)
         }
-        val horizontal = if (size == FestivalWidgetSize.Large) 16 else 14
-        val vertical = if (size == FestivalWidgetSize.Large) 16 else 12
-        setViewPadding(R.id.widget_root, dp(horizontal), dp(vertical), dp(horizontal), dp(vertical))
-        setViewVisibility(R.id.widget_heading_image, if (size == FestivalWidgetSize.Large) View.VISIBLE else View.GONE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setViewLayoutHeight(R.id.widget_title_image, if (size == FestivalWidgetSize.Large) 56f else 44f, TypedValue.COMPLEX_UNIT_DIP)
+        // Figma Widget 본문 패딩: Small 12/14/12/4, Medium 14/12/14/4, Large 16/16/16/8
+        val horizontal = when (size) {
+            FestivalWidgetSize.Small -> 12
+            FestivalWidgetSize.Medium -> 14
+            FestivalWidgetSize.Large -> 16
         }
-        val headingWidth = if (size == FestivalWidgetSize.Small) 122 else 252
-        setImageViewBitmap(R.id.widget_heading_image, widgetHeadingBitmap(context, "FESTICORE", headingWidth, 14f, 1))
+        val top = when (size) {
+            FestivalWidgetSize.Small -> 14
+            FestivalWidgetSize.Medium -> 12
+            FestivalWidgetSize.Large -> 16
+        }
+        setViewPadding(R.id.widget_body, dp(horizontal), dp(top), dp(horizontal), dp(if (large) 8 else 4))
+        // Small은 Ink 칩, Medium·Large는 Pretendard Bold 상단 줄
+        val eyebrow = widgetEyebrow(model.phase)
+        setViewVisibility(R.id.widget_chip, if (small) View.VISIBLE else View.GONE)
+        setTextViewText(R.id.widget_chip, eyebrow)
+        setInt(R.id.widget_chip, "setBackgroundColor", ink)
+        setTextColor(R.id.widget_chip, white)
+        setViewVisibility(R.id.widget_top_line, if (small) View.GONE else View.VISIBLE)
+        setTextViewText(R.id.widget_top_line, if (model.phase == WidgetPhase.GoingHome) "$eyebrow · 종료 1시간 전" else eyebrow)
+        setTextViewTextSize(R.id.widget_top_line, TypedValue.COMPLEX_UNIT_SP, if (large) 10f else 9f)
+        setTextColor(R.id.widget_top_line, ink)
+        // Figma Widget 히어로: Bagel 30/34/44, Small만 두 줄
         setImageViewBitmap(
             R.id.widget_title_image,
             widgetHeadingBitmap(
                 context,
                 model.title,
-                headingWidth,
-                if (model.title.length >
-                    16
-                ) {
-                    16f
-                } else {
-                    22f
+                widthDp = if (small) 120 else 230,
+                textSp = when (size) {
+                    FestivalWidgetSize.Small -> 30f
+                    FestivalWidgetSize.Medium -> 34f
+                    FestivalWidgetSize.Large -> 44f
                 },
-                2,
+                maxLines = if (small) 2 else 1,
+                fitHeightDp = when (size) {
+                    FestivalWidgetSize.Small -> 72
+                    FestivalWidgetSize.Medium -> 44
+                    FestivalWidgetSize.Large -> 60
+                },
             ),
         )
-        val subtitle = if (size == FestivalWidgetSize.Medium) {
-            listOf(model.subtitle, model.info).filter { it.isNotBlank() }.joinToString(" · ")
-        } else {
-            model.subtitle
-        }
-        setTextViewText(R.id.widget_subtitle, subtitle)
+        setViewPadding(R.id.widget_title_image, 0, dp(if (small || large) 6 else 2), 0, 0)
+        setTextViewText(R.id.widget_subtitle, model.subtitle)
+        setTextColor(R.id.widget_subtitle, ink)
+        setViewVisibility(R.id.widget_subtitle, if (small || model.subtitle.isBlank()) View.GONE else View.VISIBLE)
         setTextViewText(R.id.widget_info, model.info)
-        setViewVisibility(R.id.widget_info, if (model.info.isEmpty() || size != FestivalWidgetSize.Large) View.GONE else View.VISIBLE)
-        setTextViewText(R.id.widget_footer, model.footer)
-        listOf(R.id.widget_subtitle, R.id.widget_info).forEach { setTextColor(it, ink) }
-        setInt(R.id.widget_footer, "setBackgroundColor", ink)
-        setTextColor(R.id.widget_footer, lime)
-        setInt(R.id.widget_footer, "setMinimumHeight", dp(if (size == FestivalWidgetSize.Large) 44 else 34))
+        setTextColor(R.id.widget_info, assistive)
+        setViewVisibility(R.id.widget_info, if (small || model.info.isBlank()) View.GONE else View.VISIBLE)
+        setViewVisibility(R.id.widget_rows_heading, if (large && model.rows.isNotEmpty()) View.VISIBLE else View.GONE)
+        setTextViewText(R.id.widget_rows_heading, widgetRowsHeading(model.phase))
+        setTextColor(R.id.widget_rows_heading, assistive)
         removeAllViews(R.id.widget_rows)
-        if (size == FestivalWidgetSize.Large) {
+        if (large) {
             model.rows.take(4).forEach { row ->
                 addView(
                     R.id.widget_rows,
@@ -80,6 +99,28 @@ internal fun createWidgetViews(
                 )
             }
         }
+        // Figma Widget · Components 반짝이: 크기와 오른쪽 위 여백(top/end)
+        listOf(R.id.widget_sparkle, R.id.widget_sparkle_small).forEach { setInt(it, "setColorFilter", ink) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val sparkles = when (size) {
+                FestivalWidgetSize.Small -> listOf(intArrayOf(22, 12, 14), intArrayOf(10, 40, 40))
+                FestivalWidgetSize.Medium -> listOf(intArrayOf(26, 22, 16), intArrayOf(12, 66, 44))
+                FestivalWidgetSize.Large -> listOf(intArrayOf(34, 26, 22), intArrayOf(14, 76, 32))
+            }
+            listOf(R.id.widget_sparkle, R.id.widget_sparkle_small).zip(sparkles).forEach { (id, spec) ->
+                setViewLayoutWidth(id, spec[0].toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutHeight(id, spec[0].toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(id, RemoteViews.MARGIN_TOP, spec[1].toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(id, RemoteViews.MARGIN_END, spec[2].toFloat(), TypedValue.COMPLEX_UNIT_DIP)
+            }
+        }
+        // Figma Widget Bar: Static/Ink 바, 높이 34/44, 흰 Pretendard Bold 11/12
+        setTextViewText(R.id.widget_footer, model.footer)
+        setInt(R.id.widget_footer, "setBackgroundColor", ink)
+        setTextColor(R.id.widget_footer, white)
+        setTextViewTextSize(R.id.widget_footer, TypedValue.COMPLEX_UNIT_SP, if (large) 12f else 11f)
+        setInt(R.id.widget_footer, "setMinimumHeight", dp(if (large) 44 else 34))
+        setViewPadding(R.id.widget_footer, dp(horizontal), 0, dp(horizontal), 0)
         setOnClickPendingIntent(R.id.widget_root, open)
         setOnClickPendingIntent(R.id.widget_footer, open)
         setContentDescription(
@@ -89,6 +130,22 @@ internal fun createWidgetViews(
             }.joinToString(", "),
         )
     }
+}
+
+/** Figma Widget 상태 머리말(Small 칩 · Medium·Large 상단 줄). */
+internal fun widgetEyebrow(phase: WidgetPhase): String = when (phase) {
+    WidgetPhase.Playing, WidgetPhase.Unknown -> "NOW PLAYING"
+    WidgetPhase.Before -> "UP NEXT"
+    WidgetPhase.GoingHome -> "LAST CALL"
+    WidgetPhase.Finished -> "SEE YOU"
+    WidgetPhase.NoPack, WidgetPhase.Unavailable -> "FESTICORE"
+}
+
+/** Figma Widget Large 목록 머리말. */
+internal fun widgetRowsHeading(phase: WidgetPhase): String = when (phase) {
+    WidgetPhase.Playing, WidgetPhase.Unknown -> "NEXT"
+    WidgetPhase.Unavailable -> "정보 확인 필요"
+    else -> "TODAY · 내 일정"
 }
 
 private fun createNoPackWidgetViews(
