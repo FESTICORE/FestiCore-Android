@@ -10,6 +10,7 @@ import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerInvite
+import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.bearer.entity.BearerZone
@@ -418,5 +419,88 @@ class BearerProfileViewModelTest {
         assertEquals(1, sampleSize(width = 200, height = 300, sidePx = 264))
         assertEquals(8, sampleSize(width = 4032, height = 3024, sidePx = 264))
         assertEquals(2, sampleSize(width = 600, height = 8000, sidePx = 264))
+    }
+
+    private fun ownedFlag(isOwner: Boolean) = BearerOwnedFlag(
+        festivalId = "fst_1",
+        isOwner = isOwner,
+        joinedAt = null,
+        profile = SampleProfile,
+        lifecycle = null,
+        isHidden = false,
+    )
+
+    private fun loadingUseCase(isOwner: Boolean, onDeleteFlag: (suspend (String) -> Unit)? = null) = FakeBearerUseCase(
+        onFetchFestival = { throw BearerError.Unavailable() },
+        onFetchBoard = { throw BearerError.Unavailable() },
+        onFetchBearerFlags = { listOf(ownedFlag(isOwner)) },
+        onDeleteFlag = onDeleteFlag,
+    )
+
+    private val editState get() = newState().copy(isEditMode = true, isNewBearer = false)
+
+    // 마이 편집의 원래 기수에게만 '깃발 삭제하기'를 보인다(깃발 상세와 같다)
+    @Test
+    fun deleteShownOnlyToOwnerInEditMode() = runTest {
+        viewModel(loadingUseCase(isOwner = true), isEditMode = true).test(this, initialState = editState) {
+            containerHost.onAppear()
+            expectState { copy(canDeleteFlag = true) }
+        }
+        viewModel(loadingUseCase(isOwner = false), isEditMode = true).test(this, initialState = editState) {
+            containerHost.onAppear()
+            testScheduler.runCurrent()
+            assertFalse(containerHost.container.stateFlow.value.canDeleteFlag)
+        }
+        viewModel(loadingUseCase(isOwner = true)).test(this, initialState = newState()) {
+            containerHost.onAppear()
+            testScheduler.runCurrent()
+            assertFalse(containerHost.container.stateFlow.value.canDeleteFlag)
+        }
+    }
+
+    // 확인 팝업에서 삭제를 누르면 삭제를 부르고 화면을 닫는다
+    @Test
+    fun deleteConfirmedDeletesAndCloses() = runTest {
+        val deleted = mutableListOf<String>()
+        val initial = editState.copy(canDeleteFlag = true)
+        viewModel(loadingUseCase(isOwner = true) { deleted += it }, isEditMode = true).test(this, initialState = initial) {
+            containerHost.onDeleteFlagTapped()
+            expectState { copy(alert = BearerProfileAlert.ConfirmDeleteFlag) }
+            containerHost.onDeleteFlagConfirmed()
+            expectState { copy(alert = null, isDeletePending = true) }
+            expectSideEffect(BearerProfileSideEffect.CloseRequested)
+            assertEquals(listOf("flg_1"), deleted)
+        }
+    }
+
+    // 원래 기수가 아니면 확인 팝업을 열지 않는다
+    @Test
+    fun deleteIgnoredForNonOwner() = runTest {
+        viewModel(isEditMode = true).test(this, initialState = editState) {
+            containerHost.onDeleteFlagTapped()
+            testScheduler.runCurrent()
+            assertNull(containerHost.container.stateFlow.value.alert)
+        }
+    }
+
+    // 삭제에 실패하면 깃발 상세와 같은 문구로 알린다
+    @Test
+    fun deleteFailureShowsNotice() = runTest {
+        val initial = editState.copy(canDeleteFlag = true, alert = BearerProfileAlert.ConfirmDeleteFlag)
+        viewModel(
+            loadingUseCase(isOwner = true) {
+                throw BearerError.Unavailable()
+            },
+            isEditMode = true,
+        ).test(this, initialState = initial) {
+            containerHost.onDeleteFlagConfirmed()
+            expectState { copy(alert = null, isDeletePending = true) }
+            expectState { copy(isDeletePending = false, alert = BearerProfileAlert.DeleteFailed("깃발을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요")) }
+        }
+        viewModel(loadingUseCase(isOwner = true) { throw BearerError.NotOwner() }, isEditMode = true).test(this, initialState = initial) {
+            containerHost.onDeleteFlagConfirmed()
+            expectState { copy(alert = null, isDeletePending = true) }
+            expectState { copy(isDeletePending = false, alert = BearerProfileAlert.DeleteFailed("원래 기수만 깃발을 지울 수 있어요")) }
+        }
     }
 }

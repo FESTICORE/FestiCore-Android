@@ -28,7 +28,7 @@ import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 /**
- * 깃발 탭 루트(iOS `FlagCoordinatorView`). 목록 위에 상세 하나를 쌓는다. 탭 바는 항상 보여 숨김 콜백이 없다.
+ * 깃발 탭 루트(iOS `FlagCoordinatorView`). 목록 위에 상세 하나를 쌓는다. 상세가 쌓이면 [onHidesTabBarChanged]로 탭 바를 숨기게 알린다.
  * [input]은 목록에, 상세 문맥은 열린 상세에 넘긴다(iOS `festivalChanged` · `accountChanged` · `zoneNamesChanged` · `updateDetailContext`).
  * 로그인 · 약관 요청은 경계로만 올린다(로그인 시트는 L1). Coordinator와 목록 ViewModel은 이 흐름을 그린 범위에 둔다.
  * 스택 항목([entries])은 탭을 바꿔도 남는 범위에서 [rememberFlagFlowEntries]로 만들어 받는다.
@@ -41,10 +41,12 @@ fun FlagFlow(
     input: FlagTabInput,
     modifier: Modifier = Modifier,
     onSettledChange: (Boolean) -> Unit = {},
+    onHidesTabBarChanged: (Boolean) -> Unit = {},
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
 ) {
     val state by coordinator.collectAsState()
+    LaunchedEffect(state.hidesTabBar) { onHidesTabBarChanged(state.hidesTabBar) }
     coordinator.collectSideEffect { sideEffect ->
         when (sideEffect) {
             is FlagCoordinatorSideEffect.FollowChangedElsewhere ->

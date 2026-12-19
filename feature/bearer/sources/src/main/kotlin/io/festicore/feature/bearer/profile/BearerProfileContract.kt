@@ -16,6 +16,7 @@ import io.festicore.domain.bearer.entity.BearerZone
  * @param isPlanEdited 이 화면에서 오늘 계획을 다시 골랐다. 저장할 때만 계획을 함께 보낸다.
  * @param uploadedPhotoData 마지막으로 올리기에 성공한 사진
  * @param savedProfile 일반 모드 저장 후 완료 화면(E). 마이 편집은 완료 화면 없이 닫는다.
+ * @param canDeleteFlag 마이 편집 · 원래 기수. 이때만 맨 아래에 '깃발 삭제하기'를 둔다(깃발 상세와 같다).
  */
 data class BearerProfileState(
     val festivalId: String,
@@ -43,6 +44,8 @@ data class BearerProfileState(
     val saveError: String? = null,
     val isSaving: Boolean = false,
     val isInviting: Boolean = false,
+    val canDeleteFlag: Boolean = false,
+    val isDeletePending: Boolean = false,
     val savedProfile: BearerFlagProfile? = null,
     val alert: BearerProfileAlert? = null,
 ) {
@@ -146,6 +149,11 @@ sealed interface BearerProfileAlert {
     data class Invite(val code: String) : BearerProfileAlert
 
     data class InviteFailed(val message: String) : BearerProfileAlert
+
+    /** 깃발 삭제 확인(깃발 상세 `ConfirmDeleteFlag`와 같은 문구). */
+    data object ConfirmDeleteFlag : BearerProfileAlert
+
+    data class DeleteFailed(val message: String) : BearerProfileAlert
 }
 
 /** iOS `BearerProfileDelegate`. */
@@ -153,7 +161,7 @@ sealed interface BearerProfileSideEffect {
     /** 저장 완료 화면에서 "완료"를 눌렀다. */
     data class Finished(val flagId: String) : BearerProfileSideEffect
 
-    /** 뒤로 또는 마이 편집 저장 완료. 뒤로 갈 때는 올리던 사진을 취소한다. */
+    /** 뒤로 · 마이 편집 저장 완료 · 깃발 삭제 완료. 뒤로 갈 때는 올리던 사진을 취소한다. */
     data object CloseRequested : BearerProfileSideEffect
 
     /** "오늘 계획"을 눌렀다. 부모는 계획 고르기를 열고 결과를 [BearerProfileViewModel.onPlanChanged]로 넘긴다. */

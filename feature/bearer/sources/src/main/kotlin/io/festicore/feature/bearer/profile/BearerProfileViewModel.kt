@@ -56,6 +56,7 @@ class BearerProfileViewModel(
     private val uploadJob = AtomicReference<Job?>(null)
     private val saveJob = AtomicReference<Job?>(null)
     private val inviteJob = AtomicReference<Job?>(null)
+    private val deleteJob = AtomicReference<Job?>(null)
 
     // MARK: - View
 
@@ -134,7 +135,7 @@ class BearerProfileViewModel(
 
     fun onSaveTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Save, AnalyticsScreen.BearerProfile)
-        if (!state.canSave) return@intent
+        if (!state.canSave || state.isDeletePending) return@intent
         reduce { state.copy(isSaving = true, saveError = null) }
         save(state.change)
     }
@@ -148,6 +149,20 @@ class BearerProfileViewModel(
         analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerProfile)
         uploadJob.getAndSet(null)?.cancel()
         postSideEffect(BearerProfileSideEffect.CloseRequested)
+    }
+
+    /** 마이 편집 맨 아래 '깃발 삭제하기'. 원래 기수만 확인 팝업을 연다(깃발 상세 `onDeleteFlagTapped`와 같다). */
+    fun onDeleteFlagTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.BearerProfile)
+        if (!state.canDeleteFlag || state.isDeletePending || state.isSaving) return@intent
+        reduce { state.copy(alert = BearerProfileAlert.ConfirmDeleteFlag) }
+    }
+
+    fun onDeleteFlagConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BearerProfile)
+        if (state.alert != BearerProfileAlert.ConfirmDeleteFlag || state.isDeletePending) return@intent
+        reduce { state.copy(alert = null, isDeletePending = true) }
+        deleteFlag()
     }
 
     /** 팝업의 확인 · 닫기(iOS `.destination(.presented(.alert(...)))`). */
@@ -167,6 +182,8 @@ class BearerProfileViewModel(
             intent {
                 coroutineScope {
                     val festival = async { fetchFestivalOrNull(festivalId) }
+                    // 삭제는 마이 편집의 원래 기수만 쓴다. 깃발 상세처럼 내 기수 목록의 isOwner로 정한다.
+                    val owner = async { isEditMode && isOwner(flagId) }
                     val dateText = if (isEditMode) fetchDateText(festivalId) else null
                     val board =
                         try {
@@ -182,7 +199,7 @@ class BearerProfileViewModel(
                             }
                             null
                         }
-                    loaded(board, festival.await(), dateText)
+                    loaded(board, festival.await(), dateText, owner.await())
                 }
             }
         loadJob.getAndSet(job)?.cancel()
@@ -203,6 +220,14 @@ class BearerProfileViewModel(
         throw cancellation
     } catch (_: Exception) {
         null
+    }
+
+    private suspend fun isOwner(flagId: String): Boolean = try {
+        bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }?.isOwner == true
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        false
     }
 
     private suspend fun uploadPhoto(data: ByteArray) = subIntent {
@@ -273,12 +298,37 @@ class BearerProfileViewModel(
         inviteJob.getAndSet(job)?.cancel()
     }
 
+    private suspend fun deleteFlag() = subIntent {
+        val flagId = state.flagId
+        val job =
+            intent {
+                val failure =
+                    try {
+                        bearerUseCase.deleteFlag(flagId)
+                        null
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        error
+                    }
+                if (failure == null) {
+                    uploadJob.getAndSet(null)?.cancel()
+                    // 닫힘 효과를 처리하기 전에도 다시 삭제 · 저장하지 못하게 isDeletePending을 둔다.
+                    postSideEffect(BearerProfileSideEffect.CloseRequested)
+                } else {
+                    reduce { state.copy(isDeletePending = false, alert = BearerProfileAlert.DeleteFailed(deleteMessage(failure))) }
+                }
+            }
+        deleteJob.getAndSet(job)?.cancel()
+    }
+
     // MARK: - Inner
 
     private suspend fun loaded(
         board: BearerBoard?,
         festival: BearerFestival?,
         dateText: String?,
+        isOwner: Boolean,
     ) = subIntent {
         reduce {
             var next = state
@@ -293,7 +343,7 @@ class BearerProfileViewModel(
                         bearerCount = maxOf(1, board.coBearers.size),
                     )
             }
-            next.copy(isLoading = false)
+            next.copy(isLoading = false, canDeleteFlag = isOwner)
         }
     }
 
@@ -357,6 +407,12 @@ class BearerProfileViewModel(
             is BearerError.CoBearerFull -> "공동 기수는 깃발마다 3명까지예요."
             is BearerError.Offline -> "인터넷에 연결되지 않았어요."
             else -> "초대 코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요."
+        }
+
+        /** 깃발 상세 삭제 실패 토스트와 같은 문구. */
+        fun deleteMessage(error: Exception): String = when (error) {
+            is BearerError.NotOwner -> "원래 기수만 깃발을 지울 수 있어요"
+            else -> "깃발을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요"
         }
     }
 }

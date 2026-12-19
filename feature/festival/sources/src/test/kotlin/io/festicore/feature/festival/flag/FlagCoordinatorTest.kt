@@ -22,6 +22,13 @@ class FlagCoordinatorTest {
     }
 
     @Test
+    fun `깃발 상세가 쌓이면 탭 바를 숨기고 목록으로 돌아오면 보인다`() {
+        assertFalse(FlagCoordinatorState().hidesTabBar)
+        assertTrue(onDetail.hidesTabBar)
+        assertTrue(onDetail.copy(routes = onDetail.routes + FlagRoute.FestivalTransfer("flg_1")).hidesTabBar)
+    }
+
+    @Test
     fun `상세 뒤로 가기와 스와이프는 디렉토리로 돌아간다`() = runTest {
         FlagCoordinator().test(this, initialState = onDetail) {
             containerHost.goBack()

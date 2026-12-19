@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -67,6 +69,7 @@ import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
 import io.festicore.ui.designkit.component.overlay.FCDoneHero
 import io.festicore.ui.designkit.component.popup.FCDialog
 import io.festicore.ui.designkit.component.popup.FCDialogItem
+import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
 import io.festicore.ui.designkit.component.selection.FCPhotoPicker
 import io.festicore.ui.designkit.component.selection.FCPhotoPickerState
 import io.festicore.ui.designkit.component.selection.FCTextField
@@ -160,6 +163,8 @@ fun BearerProfileScreen(
                 onSaveTapped = viewModel::onSaveTapped,
                 onDoneTapped = viewModel::onDoneTapped,
                 onAlertDismissed = viewModel::onAlertDismissed,
+                onDeleteFlagTapped = viewModel::onDeleteFlagTapped,
+                onDeleteFlagConfirmed = viewModel::onDeleteFlagConfirmed,
             ),
     )
 }
@@ -180,6 +185,8 @@ data class BearerProfileCallbacks(
     val onSaveTapped: () -> Unit = {},
     val onDoneTapped: () -> Unit = {},
     val onAlertDismissed: () -> Unit = {},
+    val onDeleteFlagTapped: () -> Unit = {},
+    val onDeleteFlagConfirmed: () -> Unit = {},
 )
 
 /** 깃발 프로필(순수 UI). 저장을 마치면 완료 화면(E)을, 아니면 입력 화면(A~D)을 그린다. 배경은 Background/Elevated다. */
@@ -203,7 +210,9 @@ fun BearerProfileContent(
             FormContent(state = state, callbacks = callbacks)
         }
     }
-    state.alert?.let { alert -> ProfileAlert(alert = alert, onDismiss = callbacks.onAlertDismissed) }
+    state.alert?.let { alert ->
+        ProfileAlert(alert = alert, onDismiss = callbacks.onAlertDismissed, onDeleteFlagConfirmed = callbacks.onDeleteFlagConfirmed)
+    }
 }
 
 @Composable
@@ -254,6 +263,21 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                 style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox.copy(
                     color = FestiCoreSemanticColor.statusNegative.color,
                 ),
+            )
+        }
+        if (state.canDeleteFlag) {
+            // 깃발 상세 '깃발 삭제하기'와 같은 모양(가운데 Footnote Medium · Label/Assistive).
+            BasicText(
+                text = "깃발 삭제하기",
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .clickable(
+                            enabled = !state.isDeletePending && !state.isSaving,
+                            role = Role.Button,
+                            onClick = callbacks.onDeleteFlagTapped,
+                        ),
+                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle.copy(color = FestiCoreSemanticColor.labelAssistive.color),
             )
         }
     }
@@ -529,9 +553,13 @@ internal fun Helper(text: String) {
 }
 
 @Composable
-private fun ProfileAlert(alert: BearerProfileAlert, onDismiss: () -> Unit) {
+private fun ProfileAlert(
+    alert: BearerProfileAlert,
+    onDismiss: () -> Unit,
+    onDeleteFlagConfirmed: () -> Unit,
+) {
     val item =
-        remember(alert) {
+        remember(alert, onDeleteFlagConfirmed) {
             when (alert) {
                 is BearerProfileAlert.Invite ->
                     FCDialogItem(
@@ -544,9 +572,32 @@ private fun ProfileAlert(alert: BearerProfileAlert, onDismiss: () -> Unit) {
 
                 is BearerProfileAlert.InviteFailed ->
                     FCDialogItem(title = "초대하지 못했어요", message = alert.message, confirmTitle = "확인", cancelTitle = "닫기", onConfirm = {})
+
+                // 깃발 상세 삭제 확인 팝업과 같은 문구.
+                BearerProfileAlert.ConfirmDeleteFlag ->
+                    FCDialogItem(
+                        title = "깃발을 삭제할까요?",
+                        message = "팔로워와 공동 기수 연결이 모두 지워지고 되돌릴 수 없어요.",
+                        confirmTitle = "삭제",
+                        onConfirm = onDeleteFlagConfirmed,
+                    )
+
+                is BearerProfileAlert.DeleteFailed ->
+                    FCDialogItem(title = "삭제하지 못했어요", message = alert.message, confirmTitle = "확인", cancelTitle = null, onConfirm = {})
             }
         }
-    FCDialog(item = item, onDismiss = onDismiss)
+    if (alert == BearerProfileAlert.ConfirmDeleteFlag) {
+        // 깃발 상세와 같은 모양. 확인 뒤 닫기는 ViewModel이 맡는다.
+        FCDialog(
+            item = item,
+            onDismiss = onDismiss,
+            textAlign = FCDialogTextAlign.Center,
+            confirmStyle = FCButtonStyle.Negative,
+            dismissOnConfirm = false,
+        )
+    } else {
+        FCDialog(item = item, onDismiss = onDismiss)
+    }
 }
 
 @Composable

@@ -36,7 +36,7 @@ import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
  * iOS `MainTabView` 껍데기. 선택한 탭([selection])은 `MainTabCoordinator`가 가지고(설계 P7), 탭마다 화면 상태(스크롤 위치 등)를 따로 보존한다.
  * 라이브 탭은 [liveContent](라이브 흐름)를 그린다. 라이브 흐름이 숨기라고 알리면(스택이 목록뿐 · 보드에 시트나 알림창) 탭 바를 숨기고 자리도 비운다
  * (iOS `MainTabCoordinator.shouldHideTabBar` · `shouldReserveTabBarSpace`). 표시 · 숨김은 애니메이션 없이 바로 바꾼다.
- * 깃발 탭은 [flagContent](깃발 흐름)를 그리고 목록 · 상세 모두 탭 바를 보인다(iOS `MTC:109-111`).
+ * 깃발 탭은 [flagContent](깃발 흐름)를 그린다. 목록에서는 탭 바를 보이고, 깃발 흐름이 숨기라고 알리면(상세가 쌓임) 숨기고 자리도 비운다.
  * 마이 탭은 [myContent](마이 흐름)를 그린다. 마이 흐름이 숨기라고 알리면 숨기고, 자리를 남기라고 하면(팩 삭제 확인 팝업) 보이지 않는 탭 바로
  * 자리만 남겨 뒤 화면이 움직이지 않게 한다(iOS `MTC:65-72` · `104-108`).
  * 타임테이블 탭은 [timetableContent](타임테이블 흐름)를 그린다. 검색 · 변경 목록 · 내 일정 고르기가 쌓였거나 공연 시트가 떠 있으면 숨긴다
@@ -50,7 +50,7 @@ fun MainTabScreen(
     onSelectionChange: (FCTabBarTab) -> Unit,
     onFlagTabRequested: () -> Unit,
     liveContent: @Composable (onHidesTabBarChanged: (Boolean) -> Unit, onFlagTabRequested: () -> Unit) -> Unit,
-    flagContent: @Composable () -> Unit,
+    flagContent: @Composable (onHidesTabBarChanged: (Boolean) -> Unit) -> Unit,
     myContent: @Composable (onHidesTabBarChanged: (hides: Boolean, reservesSpace: Boolean) -> Unit) -> Unit,
     timetableContent: @Composable (onHidesTabBarChanged: (Boolean) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
@@ -58,6 +58,7 @@ fun MainTabScreen(
 ) {
     NotificationPermissionRequest()
     var hidesLiveTabBar by rememberSaveable { mutableStateOf(true) }
+    var hidesFlagTabBar by rememberSaveable { mutableStateOf(false) }
     var hidesMyTabBar by rememberSaveable { mutableStateOf(false) }
     var hidesTimetableTabBar by rememberSaveable { mutableStateOf(false) }
     var reservesMyTabBarSpace by rememberSaveable { mutableStateOf(true) }
@@ -68,6 +69,7 @@ fun MainTabScreen(
     val hidesTabBar =
         isLoginSheetPresented ||
             (selection == FCTabBarTab.Live && hidesLiveTabBar) ||
+            (selection == FCTabBarTab.Flag && hidesFlagTabBar) ||
             (selection == FCTabBarTab.My && hidesMyTabBar) ||
             (selection == FCTabBarTab.Timetable && hidesTimetableTabBar)
     val reservesTabBarSpace = selection == FCTabBarTab.My && reservesMyTabBarSpace && !isLoginSheetPresented
@@ -80,7 +82,7 @@ fun MainTabScreen(
                 when (selection) {
                     FCTabBarTab.Live -> liveContent({ hidesLiveTabBar = it }, onFlagTabRequested)
 
-                    FCTabBarTab.Flag -> flagContent()
+                    FCTabBarTab.Flag -> flagContent { hidesFlagTabBar = it }
 
                     FCTabBarTab.My ->
                         myContent { hides, reservesSpace ->
