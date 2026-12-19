@@ -157,6 +157,11 @@ internal class BearerRepositoryImpl(
         mapErrors { api.removeCoBearer(flagId, userId, sessionId) }
     }
 
+    override suspend fun deleteFlag(flagId: String) {
+        val sessionId = sessionId()
+        mapErrors { api.deleteFlag(flagId, sessionId) }
+    }
+
     private suspend fun sessionId(): String = currentSessionId() ?: throw BearerError.NotAuthenticated()
 
     /** 숨김 · 비공개로 바뀌어 공개 조회할 수 없는(404) 깃발은 고를 수 없으므로 null로 뺀다. 그 밖의 실패는 목록 전체 실패다. */

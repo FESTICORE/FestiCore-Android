@@ -139,6 +139,8 @@ internal class BearerUseCaseImpl(
 
     override suspend fun removeCoBearer(flagId: String, userId: String) = repository.removeCoBearer(flagId, userId)
 
+    override suspend fun deleteFlag(flagId: String) = repository.deleteFlag(flagId)
+
     private companion object {
         val CODE_PATTERN = Regex("^[A-HJ-NP-Z2-9]{6}$")
     }

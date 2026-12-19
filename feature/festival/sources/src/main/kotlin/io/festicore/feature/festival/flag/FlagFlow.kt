@@ -140,6 +140,10 @@ fun rememberFlagFlowEntries(
                             coordinator.goBack()
                             onBlockedListRequested()
                         },
+                        onFlagDeleted = {
+                            flagViewModel.refresh()
+                            coordinator.goBack()
+                        },
                     )
                 }
                 entry<FlagRoute.FestivalTransfer> { key ->

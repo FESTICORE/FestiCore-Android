@@ -290,6 +290,11 @@ class BearerDomainTest {
         makeRepository(removal).removeCoBearer("flg_1", "usr_2")
         assertEquals(HttpMethod.Delete, removal.last.method)
         assertEquals("api/v1/flags/flg_1/co-bearers/usr_2", removal.last.path)
+
+        val deletion = RecordingClient(200, """{"code":"SUCCESS","data":{"flagId":"flg_1","deleted":true},"message":"OK"}""")
+        makeRepository(deletion).deleteFlag("flg_1")
+        assertEquals(HttpMethod.Delete, deletion.last.method)
+        assertEquals("api/v1/flags/flg_1", deletion.last.path)
     }
 
     private fun JsonObject.string(key: String): String? = get(key)?.jsonPrimitive?.content

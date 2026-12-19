@@ -109,6 +109,8 @@ internal class FakeBearerUseCase(
 
     override suspend fun removeCoBearer(flagId: String, userId: String): Unit = unused()
 
+    override suspend fun deleteFlag(flagId: String): Unit = unused()
+
     private fun unused(): Nothing = throw UnsupportedOperationException("이 테스트는 이 함수를 넘기지 않았다")
 }
 

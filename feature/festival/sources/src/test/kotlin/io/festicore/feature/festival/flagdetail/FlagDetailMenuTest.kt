@@ -15,16 +15,18 @@ import io.festicore.feature.festival.liveboard.FakeFlagUseCase
 import io.festicore.feature.festival.liveboard.TestSleeper
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.orbitmvi.orbit.test.test
 
 /**
  * '다른 페스티벌로 옮기기' 버튼과 옮긴 뒤 다시 불러오기. Android 먼저(백엔드 #409).
  * 버튼은 내 깃발 · 원래 기수 · 공동 기수 없음일 때만 보인다.
+ * '깃발 삭제하기'는 원래 기수에게만 보인다(백엔드 #531).
  */
 class FlagDetailMenuTest {
     private val bearerDetail = FlagDetailFixtures.detail().copy(isBearer = true)
-    private val eligibleState = FlagDetailFixtures.loaded(bearerDetail).copy(canTransferFestival = true)
+    private val eligibleState = FlagDetailFixtures.loaded(bearerDetail).copy(canTransferFestival = true, canDeleteFlag = true)
 
     private val profile = BearerFlagProfile(id = "flg_1", name = "호락호락")
 
@@ -68,7 +70,7 @@ class FlagDetailMenuTest {
             containerHost.onAppeared()
             expectState { copy(loadGeneration = 1) }
             expectState { copy(content = FlagDetailContent.Loaded(bearerDetail), lastLoadedAt = NOW) }
-            expectState { copy(canTransferFestival = true) }
+            expectState { copy(canTransferFestival = true, canDeleteFlag = true) }
             containerHost.onDisappeared()
             expectState { copy(loadGeneration = 2) }
         }
@@ -78,7 +80,6 @@ class FlagDetailMenuTest {
     @Test
     fun noMenuUnlessOwnerWithoutCoBearers() = runTest {
         listOf(
-            bearerDetail to bearerUseCase(bearers = 2),
             bearerDetail to bearerUseCase(isOwner = false),
             bearerDetail to FakeBearerUseCase(onFetchBearerFlags = { throw BearerError.Offline() }),
             FlagDetailFixtures.detail() to FakeBearerUseCase(),
@@ -90,6 +91,70 @@ class FlagDetailMenuTest {
                 containerHost.onTransferTapped()
                 containerHost.onDisappeared()
                 expectState { copy(loadGeneration = 2) }
+            }
+        }
+    }
+
+    /** 공동 기수가 있는 원래 기수는 지울 수만 있다. */
+    @Test
+    fun ownerWithCoBearersCanDeleteButNotTransfer() = runTest {
+        viewModel(bearerUseCase = bearerUseCase(bearers = 2)).test(this, initialState = FlagDetailFixtures.state()) {
+            containerHost.onAppeared()
+            expectState { copy(loadGeneration = 1) }
+            expectState { copy(content = FlagDetailContent.Loaded(bearerDetail), lastLoadedAt = NOW) }
+            expectState { copy(canDeleteFlag = true) }
+            containerHost.onTransferTapped()
+            containerHost.onDisappeared()
+            expectState { copy(loadGeneration = 2) }
+        }
+    }
+
+    @Test
+    fun deleteConfirmedClosesScreen() = runTest {
+        val deleted = mutableListOf<String>()
+        val useCase = FakeBearerUseCase(onDeleteFlag = { deleted += it })
+        viewModel(bearerUseCase = useCase).test(this, initialState = eligibleState) {
+            containerHost.onDeleteFlagTapped()
+            expectState { copy(moderationDialog = FlagModerationDialog.ConfirmDeleteFlag) }
+            containerHost.onDeleteFlagConfirmed()
+            expectState { copy(moderationDialog = null, isDeletePending = true) }
+            expectState { copy(isDeletePending = false) }
+            expectSideEffect(FlagDetailSideEffect.FlagDeleted)
+        }
+        assertEquals(listOf("flg_1"), deleted)
+    }
+
+    /** 공동 기수 403은 원래 기수만 지울 수 있다고, 그 밖의 실패는 다시 시도하라고 알린다. 화면은 닫지 않는다. */
+    @Test
+    fun deleteFailureShowsToast() = runTest {
+        listOf(
+            BearerError.NotOwner() to FlagDetailToast.DeleteNotOwner,
+            BearerError.Unavailable() to FlagDetailToast.DeleteFailed,
+        ).forEach { (error, toast) ->
+            val sleeper = TestSleeper()
+            val useCase = FakeBearerUseCase(onDeleteFlag = { throw error })
+            viewModel(bearerUseCase = useCase, sleeper = sleeper).test(this, initialState = eligibleState) {
+                containerHost.onDeleteFlagTapped()
+                expectState { copy(moderationDialog = FlagModerationDialog.ConfirmDeleteFlag) }
+                containerHost.onDeleteFlagConfirmed()
+                expectState { copy(moderationDialog = null, isDeletePending = true) }
+                expectState { copy(isDeletePending = false) }
+                expectState { copy(toast = toast) }
+                sleeper.release(2.seconds)
+                expectState { copy(toast = null) }
+            }
+        }
+    }
+
+    /** 원래 기수가 아니거나 오프라인이면 확인 팝업을 열지 않는다. */
+    @Test
+    fun deleteHiddenUnlessOwnerOnline() = runTest {
+        listOf(
+            eligibleState.copy(canDeleteFlag = false),
+            eligibleState.copy(isOffline = true),
+        ).forEach { initial ->
+            viewModel().test(this, initialState = initial) {
+                containerHost.onDeleteFlagTapped()
             }
         }
     }
