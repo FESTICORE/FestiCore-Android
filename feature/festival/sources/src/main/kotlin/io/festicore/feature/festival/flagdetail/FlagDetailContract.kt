@@ -52,6 +52,13 @@ data class FlagDetailFollowOverride(
 
 enum class FlagModerationDialog { ReportReceived, ConfirmBlock, ConfirmDeleteFlag }
 
+/** 공동 기수 초대 결과 팝업(기수 프로필 `BearerProfileAlert`와 같은 문구). */
+sealed interface FlagInviteAlert {
+    data class Code(val code: String) : FlagInviteAlert
+
+    data class Failed(val message: String) : FlagInviteAlert
+}
+
 /** 신고 사유 시트(iOS `FestivalFlagReportFeature.State`). */
 data class FlagReportSheetState(val selectedReason: FestivalFlagReportReason? = null)
 
@@ -82,6 +89,9 @@ data class FlagDetailState(
     /** 내 깃발 · 원래 기수. 이때만 '깃발 삭제하기'를 둔다. 공동 기수에게는 숨긴다(백엔드 #531). */
     val canDeleteFlag: Boolean = false,
     val isDeletePending: Boolean = false,
+    /** 원래 기수만 '공동 기수 초대하기'를 쓴다(백엔드 invite는 원래 기수만 허용). 보임 여부는 [canDeleteFlag]를 따른다. */
+    val isInvitePending: Boolean = false,
+    val inviteAlert: FlagInviteAlert? = null,
     val followOverride: FlagDetailFollowOverride? = null,
     val loadGeneration: Int = 0,
 ) {

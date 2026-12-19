@@ -183,6 +183,8 @@ fun FlagDetailScreen(
         onBlockedListRequested = viewModel::onBlockedListTapped,
         onDeleteFlagTapped = viewModel::onDeleteFlagTapped,
         onDeleteFlagConfirmed = viewModel::onDeleteFlagConfirmed,
+        onInviteTapped = viewModel::onInviteTapped,
+        onInviteAlertDismissed = viewModel::onInviteAlertDismissed,
     )
 }
 
@@ -208,6 +210,8 @@ fun FlagDetailContent(
     onBlockedListRequested: () -> Unit = {},
     onDeleteFlagTapped: () -> Unit = {},
     onDeleteFlagConfirmed: () -> Unit = {},
+    onInviteTapped: () -> Unit = {},
+    onInviteAlertDismissed: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     var topBarHeight by remember { mutableIntStateOf(0) }
@@ -292,12 +296,30 @@ fun FlagDetailContent(
                             onBlockTapped = onBlockTapped,
                             onTransferTapped = onTransferTapped,
                             onDeleteFlagTapped = onDeleteFlagTapped,
+                            onInviteTapped = onInviteTapped,
                         )
                     }
                 }
             }
         }
         Toast(toast = state.toast, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+    state.inviteAlert?.let { alert ->
+        FCDialog(
+            item = when (alert) {
+                is FlagInviteAlert.Code -> FCDialogItem(
+                    title = "공동 기수 초대 코드",
+                    message = "${alert.code}\n24시간 안에 함께할 기수가 기수 인증 코드에 입력하면 돼요.",
+                    confirmTitle = "확인",
+                    cancelTitle = "닫기",
+                    onConfirm = {},
+                )
+
+                is FlagInviteAlert.Failed ->
+                    FCDialogItem(title = "초대하지 못했어요", message = alert.message, confirmTitle = "확인", cancelTitle = "닫기", onConfirm = {})
+            },
+            onDismiss = onInviteAlertDismissed,
+        )
     }
     val detail = state.detail
     if (detail != null) {
@@ -388,6 +410,7 @@ private fun Loaded(
     onBlockTapped: () -> Unit,
     onTransferTapped: () -> Unit,
     onDeleteFlagTapped: () -> Unit,
+    onInviteTapped: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().testTag(
@@ -459,6 +482,7 @@ private fun Loaded(
                     ModerationAction("다른 페스티벌로 옮기기", enabled = true, onClick = onTransferTapped)
                 }
                 if (state.canDeleteFlag && !state.isOffline) {
+                    ModerationAction("공동 기수 초대하기", enabled = !state.isInvitePending, onClick = onInviteTapped)
                     ModerationAction("깃발 삭제하기", enabled = !state.isDeletePending, onClick = onDeleteFlagTapped)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16)) {
