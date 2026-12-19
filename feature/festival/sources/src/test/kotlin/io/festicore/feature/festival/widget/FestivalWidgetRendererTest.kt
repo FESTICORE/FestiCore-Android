@@ -59,6 +59,44 @@ class FestivalWidgetRendererTest {
         }
     }
 
+    @Test fun `data widget follows the Figma poster header and edge-to-edge bar`() {
+        val context = RuntimeEnvironment.getApplication()
+        val open = PendingIntent.getActivity(context, 0, Intent(Intent.ACTION_VIEW), PendingIntent.FLAG_IMMUTABLE)
+        assertEquals("NOW PLAYING", widgetEyebrow(WidgetPhase.Playing))
+        assertEquals("UP NEXT", widgetEyebrow(WidgetPhase.Before))
+        assertEquals("LAST CALL", widgetEyebrow(WidgetPhase.GoingHome))
+        assertEquals("SEE YOU", widgetEyebrow(WidgetPhase.Finished))
+        assertEquals("NEXT", widgetRowsHeading(WidgetPhase.Playing))
+        assertEquals("TODAY · 내 일정", widgetRowsHeading(WidgetPhase.Before))
+        val model = FestivalWidgetPresentation(WidgetPhase.Before, "곧 시작해요!", "15:00 개장", rows = listOf("15:30  아티스트 · 메인"))
+        for (size in FestivalWidgetSize.entries) {
+            val view = createWidgetViews(context, model, size, open).apply(context, FrameLayout(context))
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(if (size == FestivalWidgetSize.Large) 320 else 160, View.MeasureSpec.EXACTLY),
+            )
+            view.layout(0, 0, 320, if (size == FestivalWidgetSize.Large) 320 else 160)
+            val chip = view.findViewById<TextView>(R.id.widget_chip)
+            val topLine = view.findViewById<TextView>(R.id.widget_top_line)
+            val footer = view.findViewById<TextView>(R.id.widget_footer)
+            if (size == FestivalWidgetSize.Small) {
+                assertEquals(View.VISIBLE, chip.visibility)
+                assertEquals("UP NEXT", chip.text.toString())
+                assertEquals(View.GONE, topLine.visibility)
+            } else {
+                assertEquals(View.GONE, chip.visibility)
+                assertEquals("UP NEXT", topLine.text.toString())
+            }
+            assertEquals(
+                size == FestivalWidgetSize.Large,
+                view.findViewById<View>(R.id.widget_rows_heading).visibility == View.VISIBLE,
+            )
+            assertEquals(0, footer.left)
+            assertEquals(320, footer.right)
+            assertEquals(FestiCoreSemanticColor.staticWhite.light.toArgb(), footer.currentTextColor)
+        }
+    }
+
     @Test fun headerBitmapContainsGlyphsWithinBoundedMemory() {
         val context = RuntimeEnvironment.getApplication()
         val bitmap = widgetHeadingBitmap(context, "곧 시작해요! 긴 축제 제목도 안전하게", 300, 22f, 2)

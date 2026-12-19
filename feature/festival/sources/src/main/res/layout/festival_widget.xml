@@ -1,10 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Figma Widget 포스터: 라임 본문(칩 또는 상단 줄 · Bagel 히어로 · 서브 · 목록) + 반짝이 + 가장자리까지 닿는 Ink 하단 바 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root" android:clipToOutline="true" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-    <ImageView android:id="@+id/widget_heading_image" android:layout_width="match_parent" android:layout_height="20dp" android:scaleType="fitStart" android:importantForAccessibility="no" />
-    <ImageView android:id="@+id/widget_title_image" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginTop="6dp" android:scaleType="fitStart" android:importantForAccessibility="no" />
-    <TextView android:id="@+id/widget_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="@font/pretendard_variable" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
-    <TextView android:id="@+id/widget_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="@font/pretendard_variable" android:textSize="12sp" android:maxLines="2" android:ellipsize="end" />
-    <LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" />
-    <TextView android:id="@+id/widget_footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="@font/pretendard_variable" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:gravity="center" />
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToOutline="true"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/widget_body"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_chip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="24dp"
+                android:clipToOutline="true"
+                android:ellipsize="end"
+                android:fontFamily="@font/pretendard_variable"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.04"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_top_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="48dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/pretendard_variable"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.1"
+                android:maxLines="1"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/widget_title_image"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:rotation="-6"
+                android:scaleType="fitStart" />
+
+            <TextView
+                android:id="@+id/widget_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/pretendard_variable"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/widget_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/pretendard_variable"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/widget_rows_heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/pretendard_variable"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.12"
+                android:maxLines="1"
+                android:paddingHorizontal="2dp"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/widget_rows"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingHorizontal="2dp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/widget_sparkle"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_gravity="top|end"
+            android:importantForAccessibility="no"
+            android:src="@drawable/festival_widget_sparkle" />
+
+        <ImageView
+            android:id="@+id/widget_sparkle_small"
+            android:layout_width="10dp"
+            android:layout_height="10dp"
+            android:layout_gravity="top|end"
+            android:importantForAccessibility="no"
+            android:src="@drawable/festival_widget_sparkle" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="@font/pretendard_variable"
+        android:gravity="center_vertical|start"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textStyle="bold" />
 </LinearLayout>
