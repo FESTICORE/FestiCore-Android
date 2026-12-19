@@ -65,7 +65,7 @@ internal object FlagPresentation {
                 status = FlagDirectory.status(flag.status),
                 followersText = followersText(FlagDirectory.displayCount(directory, flag)),
                 tags = flag.tags.mapNotNull { FlagTag.of(it)?.title },
-                zone = zoneId?.let { directory.zoneNames[it] } ?: "위치 미정",
+                zone = flag.zoneLabel ?: zoneId?.let { directory.zoneNames[it] } ?: "위치 미정",
                 isFollowing = override?.isFollowing ?: followedIds.contains(flag.id),
                 serverFollowerCount = flag.followerCount,
                 isFollowEnabled = !isFailed && !directory.isPending(flag.id),

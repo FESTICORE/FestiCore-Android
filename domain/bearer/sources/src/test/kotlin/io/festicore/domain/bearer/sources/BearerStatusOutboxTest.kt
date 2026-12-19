@@ -193,6 +193,15 @@ class BearerStatusOutboxTest {
         assertTrue(Box(this, file = file).outbox.pending(FLAG).isEmpty())
     }
 
+    @Test
+    fun persistsZoneLabel() = runTest {
+        val move = request(BearerStatusChange.Move(zoneId = null, zoneLabel = "2층 매점 앞"), "key-1")
+        Box(this, userId = null, file = file).outbox.enqueue(FLAG, ME, move)
+        advanceUntilIdle()
+
+        assertEquals(listOf(move), Box(this, file = file).outbox.pending(FLAG))
+    }
+
     // ── 계정 격리 · 세션 ──
 
     @Test

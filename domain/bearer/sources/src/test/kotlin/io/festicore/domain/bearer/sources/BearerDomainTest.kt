@@ -49,6 +49,7 @@ class BearerDomainTest {
         assertEquals(BearerFlagLifecycle.Resting, board.status.lifecycle)
         assertNull(board.status.activity)
         assertEquals("zone_a", board.status.zoneId)
+        assertNull(board.status.zoneLabel)
         assertEquals(BearerCoBearer("usr_2", "민지"), board.status.updatedBy)
         assertEquals(1284, board.followerCount)
         assertEquals(listOf(BearerCoBearer("usr_2", "민지")), board.coBearers)
@@ -78,6 +79,39 @@ class BearerDomainTest {
         assertEquals("zone_a", restart.string("zoneId"))
         assertEquals("calm", restart.string("activity"))
         assertNull(restart["status"])
+    }
+
+    @Test
+    fun statusBodiesWithZoneLabel() {
+        val clientAt = Instant.ofEpochSecond(1_792_540_800)
+        fun body(change: BearerStatusChange): JsonObject = FestiCoreJson
+            .encodeToJsonElement(FlagStatusBody.serializer(), BearerStatusRequest(change, "k", clientAt).toBody())
+            .jsonObject
+
+        val move = body(BearerStatusChange.Move(zoneId = null, zoneLabel = "2층 매점 앞"))
+        assertEquals(listOf("clientAt", "zoneLabel"), move.keys.sorted())
+        assertEquals("2층 매점 앞", move.string("zoneLabel"))
+        val start = body(BearerStatusChange.Start(zoneId = null, activity = BearerActivity.Sing, zoneLabel = "정문"))
+        assertEquals(listOf("activity", "clientAt", "zoneLabel"), start.keys.sorted())
+        val restart = body(BearerStatusChange.Restart(zoneId = null, activity = BearerActivity.Calm, zoneLabel = "정문"))
+        assertNull(restart["zoneId"])
+        assertEquals("정문", restart.string("zoneLabel"))
+    }
+
+    @Test
+    fun sendStatusDecodesZoneLabel() = runTest {
+        val client = RecordingClient(
+            json = """
+                {"code":"SUCCESS","message":"OK",
+                "data":{"flagId":"flg_1","status":"active","zoneId":null,"zoneLabel":"2층 매점 앞","activity":"sing","updatedAt":"2026-10-21T00:00:00.000Z"}}
+            """.trimIndent(),
+        )
+        val request = BearerStatusRequest(BearerStatusChange.Move(null, "2층 매점 앞"), "key-1", Instant.now())
+
+        val status = makeRepository(client).sendStatus("flg_1", request)
+
+        assertNull(status.zoneId)
+        assertEquals("2층 매점 앞", status.zoneLabel)
     }
 
     @Test

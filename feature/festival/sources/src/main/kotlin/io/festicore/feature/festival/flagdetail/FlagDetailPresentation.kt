@@ -53,7 +53,8 @@ internal object FlagDetailPresentation {
     fun nowCard(state: FlagDetailState): FlagDetailNow? {
         val detail = state.detail ?: return null
         if (detail.status == FestivalFlagDetail.Status.Ended) return FlagDetailNow.Ended
-        val zone = (detail.zoneId ?: detail.homeZoneId)?.let { state.context.zoneNames[it] } ?: "위치를 아직 알리지 않았어요"
+        val zone =
+            detail.zoneLabel ?: (detail.zoneId ?: detail.homeZoneId)?.let { state.context.zoneNames[it] } ?: "위치를 아직 알리지 않았어요"
         val isStale = Duration.between(detail.statusUpdatedAt, state.now) >= STALE_INTERVAL
         return FlagDetailNow.Located(
             zone = zone,

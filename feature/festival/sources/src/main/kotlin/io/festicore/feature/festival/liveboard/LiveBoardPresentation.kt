@@ -349,7 +349,7 @@ internal object LiveBoardPresentation {
         now: Instant,
         festivalEnded: Boolean = false,
     ): Flag {
-        val zone = zoneName(flag.zoneId)
+        val zone = flag.zoneLabel ?: zoneName(flag.zoneId)
         return Flag(
             id = flag.id,
             name = flag.name,

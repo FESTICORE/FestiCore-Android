@@ -42,6 +42,7 @@ data class FlagDetailDto(
         val flagId: String,
         val status: String,
         val zoneId: String? = null,
+        val zoneLabel: String? = null,
         val activity: String? = null,
         val updatedAt: String,
     )

@@ -372,6 +372,43 @@ class BearerBoardViewModelTest {
         }
     }
 
+    // 직접 입력은 앞뒤 공백을 지워 존과 같은 흐름으로 보내고, 공백뿐이면 무시한다
+    @Test
+    fun moveWithZoneLabel() = runTest {
+        val useCase = FakeBearerUseCase(onMakeStatusRequest = requests(), onEnqueueStatus = { _, _, _ -> })
+        viewModel(useCase).test(this, initialState = loaded(board(BearerFlagLifecycle.Active))) {
+            containerHost.onZoneTapped()
+            expectState {
+                copy(
+                    sheet = BearerBoardSheet.Move,
+                    destination = BearerBoardDestination.ZonePicker(zones = zones, selectedZoneId = "zone_a"),
+                )
+            }
+            containerHost.onZoneLabelPicked("   ")
+            testScheduler.runCurrent()
+            expectNoItems()
+
+            containerHost.onZoneLabelPicked("  2층 매점 앞 ")
+            testScheduler.runCurrent()
+            assertNull(state.destination)
+            assertNull(state.current?.zoneId)
+            assertEquals("2층 매점 앞", state.current?.zoneLabel)
+            assertEquals("2층 매점 앞", state.current?.let(state::zoneName))
+            assertEquals(BearerStatusChange.Move(zoneId = null, zoneLabel = "2층 매점 앞"), state.pending.single().change)
+            assertEquals("2층 매점 앞으로 바뀌었어요", state.check?.title)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    // 직접 쓴 위치가 있으면 존 이름보다 먼저, 없으면 존 이름을 보인다
+    @Test
+    fun zoneNamePrefersLabel() {
+        val state = loaded(board(BearerFlagLifecycle.Active))
+        val current = requireNotNull(state.current)
+        assertEquals("리벳 스테이지 앞 왼쪽", state.zoneName(current))
+        assertEquals("정문", state.zoneName(current.copy(zoneLabel = "정문")))
+    }
+
     // 종료는 확인 팝업을 거치고, 오늘 재시작을 쓴 뒤에는 다시 시작하지 않는다
     @Test
     fun endAndRestart() = runTest {

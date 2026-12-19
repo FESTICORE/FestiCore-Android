@@ -27,6 +27,7 @@ internal fun FlagDetailDto.toDomain(imageUrl: (String?) -> String?): FestivalFla
         homeZoneId = homeZoneId,
         status = lifecycle,
         zoneId = status.zoneId,
+        zoneLabel = status.zoneLabel,
         activity = FestivalFlagDetail.Activity.entries.firstOrNull { it.value == status.activity },
         statusUpdatedAt = updatedAt,
         isFollowing = isFollowing,

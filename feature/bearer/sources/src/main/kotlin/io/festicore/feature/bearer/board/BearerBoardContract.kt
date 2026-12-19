@@ -48,6 +48,9 @@ data class BearerBoardState(
 
     fun zoneName(zoneId: String?): String? = festival?.zoneName(zoneId)
 
+    /** 직접 쓴 위치가 있으면 그 글자, 없으면 존 이름 */
+    fun zoneName(current: BearerBoardCurrent): String? = current.zoneLabel ?: zoneName(current.zoneId)
+
     /** 아래 `FCBearerFooter`의 대기 건수 */
     val queuedCount: Int get() = pending.size
 
@@ -80,24 +83,36 @@ data class BearerBoardCurrent(
     val activity: BearerActivity?,
     val updatedAt: Instant,
     val updatedBy: BearerCoBearer?,
+    /** 존 대신 직접 쓴 위치 */
+    val zoneLabel: String? = null,
 ) {
     /** 변경 하나를 반영한다. 내가 바꾼 것이라 바꾼 사람은 지운다. iOS `apply(_:to:at:)`. */
     internal fun applying(change: BearerStatusChange, at: Instant): BearerBoardCurrent {
         val changed =
             when (change) {
                 is BearerStatusChange.Start ->
-                    copy(lifecycle = BearerFlagLifecycle.Active, zoneId = change.zoneId, activity = change.activity)
+                    copy(
+                        lifecycle = BearerFlagLifecycle.Active,
+                        zoneId = change.zoneId,
+                        zoneLabel = change.zoneLabel,
+                        activity = change.activity,
+                    )
 
                 is BearerStatusChange.Restart ->
-                    copy(lifecycle = BearerFlagLifecycle.Active, zoneId = change.zoneId, activity = change.activity)
+                    copy(
+                        lifecycle = BearerFlagLifecycle.Active,
+                        zoneId = change.zoneId,
+                        zoneLabel = change.zoneLabel,
+                        activity = change.activity,
+                    )
 
-                is BearerStatusChange.Move -> copy(zoneId = change.zoneId)
+                is BearerStatusChange.Move -> copy(zoneId = change.zoneId, zoneLabel = change.zoneLabel)
 
                 is BearerStatusChange.Activity -> copy(lifecycle = BearerFlagLifecycle.Active, activity = change.activity)
 
                 BearerStatusChange.Rest -> copy(lifecycle = BearerFlagLifecycle.Resting, activity = null)
 
-                BearerStatusChange.End -> copy(lifecycle = BearerFlagLifecycle.Ended, zoneId = null, activity = null)
+                BearerStatusChange.End -> copy(lifecycle = BearerFlagLifecycle.Ended, zoneId = null, zoneLabel = null, activity = null)
             }
         return changed.copy(updatedAt = at, updatedBy = null)
     }
@@ -109,6 +124,7 @@ data class BearerBoardCurrent(
             activity = status.activity,
             updatedAt = status.updatedAt,
             updatedBy = status.updatedBy,
+            zoneLabel = status.zoneLabel,
         )
     }
 }
@@ -121,19 +137,29 @@ sealed interface BearerBoardSheet {
 
     data object StartZone : BearerBoardSheet
 
-    data class StartActivity(val zoneId: String) : BearerBoardSheet
+    data class StartActivity(
+        val zoneId: String?,
+        val zoneLabel: String? = null,
+    ) : BearerBoardSheet
 
     data object RestartZone : BearerBoardSheet
 
-    data class RestartActivity(val zoneId: String) : BearerBoardSheet
+    data class RestartActivity(
+        val zoneId: String?,
+        val zoneLabel: String? = null,
+    ) : BearerBoardSheet
 }
 
 /** 지금 띄운 시트 · 팝업. iOS `BearerBoardFeature.Destination`(존 시트 · 활동 시트는 iOS에서도 고르면 알리기만 하는 Feature라 값만 둔다). */
 sealed interface BearerBoardDestination {
-    /** 존 시트(iOS `BearerZonePickerFeature`). 고르면 [BearerBoardViewModel.onZonePicked]. */
+    /**
+     * 존 시트(iOS `BearerZonePickerFeature`). 고르면 [BearerBoardViewModel.onZonePicked],
+     * 직접 입력하면 [BearerBoardViewModel.onZoneLabelPicked]. [zoneLabel]은 입력칸에 미리 채울 지금 위치다.
+     */
     data class ZonePicker(
         val zones: List<BearerZone>,
         val selectedZoneId: String?,
+        val zoneLabel: String? = null,
     ) : BearerBoardDestination
 
     /** 활동 시트(iOS `BearerActivityPickerFeature`). 고르면 [BearerBoardViewModel.onActivityPicked]. */

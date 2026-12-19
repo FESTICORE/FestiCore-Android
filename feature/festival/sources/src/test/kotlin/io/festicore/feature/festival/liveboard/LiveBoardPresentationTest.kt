@@ -218,6 +218,8 @@ class LiveBoardPresentationTest {
         assertEquals("슬램 · 떼창", shown.tags)
         assertEquals("메인 앞 · 떼창", shown.meta)
         assertEquals("5분 전", shown.time)
+        val labeled = LiveBoardPresentation.flag(flag.copy(zoneLabel = "2층 매점 앞"), { pack.zoneName(it) }, now)
+        assertEquals("2층 매점 앞", labeled.zone)
         assertNull(LiveBoardPresentation.flagStatus("scheduled"))
         assertEquals(LiveBoardPresentation.FlagStatus.Resting, LiveBoardPresentation.flagStatus("resting"))
         assertNull(LiveBoardPresentation.tagText("resting"))
