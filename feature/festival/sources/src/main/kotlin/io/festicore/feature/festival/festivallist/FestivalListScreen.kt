@@ -336,7 +336,8 @@ private fun ListMode(
                                     onTicketLink = { onTicketLinkTapped(festival.id) },
                                     onDownloadPack = { onDownloadPack(festival.id) },
                                 )
-                                if (index == minOf(1, visibleFestivals.lastIndex)) {
+                                // 카드 3개마다 광고를 하나씩 넣는다(iOS와 같음). 받지 못한 광고는 자리를 그리지 않는다.
+                                if (FestivalListPresentation.showsAd(afterIndex = index)) {
                                     FestiCoreAdSlot(FestiCoreAdPlacement.FestivalList)
                                 }
                             }
