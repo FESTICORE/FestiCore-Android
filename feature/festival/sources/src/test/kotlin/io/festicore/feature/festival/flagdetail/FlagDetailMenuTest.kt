@@ -6,6 +6,7 @@ import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
+import io.festicore.domain.bearer.entity.BearerInvite
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
 import io.festicore.domain.festival.entity.FestivalFlagFollowError
@@ -178,6 +179,55 @@ class FlagDetailMenuTest {
             expectState { copy(content = FlagDetailContent.Loaded(moved), lastLoadedAt = NOW) }
             sleeper.release(2.seconds)
             expectState { copy(toast = null) }
+        }
+    }
+
+    /** 원래 기수가 누르면 초대 코드 팝업을, 닫으면 팝업을 지운다. */
+    @Test
+    fun inviteShowsCodeDialog() = runTest {
+        val invited = mutableListOf<String>()
+        val useCase =
+            FakeBearerUseCase(
+                onInviteCoBearer = {
+                    invited += it
+                    BearerInvite("ABCDEF", NOW)
+                },
+            )
+        viewModel(bearerUseCase = useCase).test(this, initialState = eligibleState) {
+            containerHost.onInviteTapped()
+            expectState { copy(isInvitePending = true) }
+            expectState { copy(isInvitePending = false, inviteAlert = FlagInviteAlert.Code("ABCDEF")) }
+            containerHost.onInviteAlertDismissed()
+            expectState { copy(inviteAlert = null) }
+        }
+        assertEquals(listOf("flg_1"), invited)
+    }
+
+    @Test
+    fun inviteFailureShowsFailedDialog() = runTest {
+        listOf(
+            BearerError.NotOwner() to "처음 깃발을 만든 기수만 초대할 수 있어요.",
+            BearerError.CoBearerFull() to "공동 기수는 깃발마다 3명까지예요.",
+            BearerError.Unavailable() to "초대 코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
+        ).forEach { (error, message) ->
+            viewModel(bearerUseCase = FakeBearerUseCase(onInviteCoBearer = { throw error })).test(this, initialState = eligibleState) {
+                containerHost.onInviteTapped()
+                expectState { copy(isInvitePending = true) }
+                expectState { copy(isInvitePending = false, inviteAlert = FlagInviteAlert.Failed(message)) }
+            }
+        }
+    }
+
+    /** 원래 기수가 아니거나 오프라인이면 초대하지 않는다. */
+    @Test
+    fun inviteHiddenUnlessOwnerOnline() = runTest {
+        listOf(
+            eligibleState.copy(canDeleteFlag = false),
+            eligibleState.copy(isOffline = true),
+        ).forEach { initial ->
+            viewModel().test(this, initialState = initial) {
+                containerHost.onInviteTapped()
+            }
         }
     }
 }

@@ -56,6 +56,7 @@ class FlagDetailViewModel(
     private val reportJob = AtomicReference<Job?>(null)
     private val blockJob = AtomicReference<Job?>(null)
     private val deleteJob = AtomicReference<Job?>(null)
+    private val inviteJob = AtomicReference<Job?>(null)
     private val pinJob = AtomicReference<Job?>(null)
     private var pinGeneration = 0
     private val toastJob = AtomicReference<Job?>(null)
@@ -77,7 +78,7 @@ class FlagDetailViewModel(
 
     /** 닫은 화면에 늦은 조회 · 팔로우 · 신고 결과나 로그인 요청이 오지 않게 모두 멈춘다. */
     fun onDisappeared() = intent {
-        listOf(loadJob, clockJob, followJob, reportJob, blockJob, deleteJob, pinJob).forEach { it.getAndSet(null)?.cancel() }
+        listOf(loadJob, clockJob, followJob, reportJob, blockJob, deleteJob, inviteJob, pinJob).forEach { it.getAndSet(null)?.cancel() }
         pinGeneration++
         reduce {
             state.copy(
@@ -86,6 +87,7 @@ class FlagDetailViewModel(
                 isReportPending = false,
                 isBlockPending = false,
                 isDeletePending = false,
+                isInvitePending = false,
                 isPinPending = false,
             )
         }
@@ -200,6 +202,7 @@ class FlagDetailViewModel(
         reportJob.getAndSet(null)?.cancel()
         blockJob.getAndSet(null)?.cancel()
         deleteJob.getAndSet(null)?.cancel()
+        inviteJob.getAndSet(null)?.cancel()
         pinJob.getAndSet(null)?.cancel()
         pinGeneration++
         reduce {
@@ -218,6 +221,8 @@ class FlagDetailViewModel(
                 canTransferFestival = false,
                 canDeleteFlag = false,
                 isDeletePending = false,
+                isInvitePending = false,
+                inviteAlert = null,
                 content = FlagDetailContent.Loading,
                 isOffline = false,
                 loadGeneration = state.loadGeneration + 1,
@@ -231,6 +236,32 @@ class FlagDetailViewModel(
         analyticsUseCase.action(AnalyticsButton.OpenTransfer, AnalyticsScreen.FlagDetail)
         if (!state.canTransferFestival || state.isOffline) return@intent
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
+    }
+
+    /** 본문 아래 '공동 기수 초대하기'. 원래 기수만 초대 코드를 만든다. */
+    fun onInviteTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Invite, AnalyticsScreen.FlagDetail)
+        if (!state.canDeleteFlag || state.isOffline || state.isInvitePending) return@intent
+        val flagId = state.flagId
+        reduce { state.copy(isInvitePending = true) }
+        val job =
+            intent {
+                val alert =
+                    try {
+                        FlagInviteAlert.Code(code = bearerUseCase.inviteCoBearer(flagId = flagId).code)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        FlagInviteAlert.Failed(message = inviteMessage(error))
+                    }
+                if (!state.isInvitePending) return@intent
+                reduce { state.copy(isInvitePending = false, inviteAlert = alert) }
+            }
+        inviteJob.getAndSet(job)?.cancel()
+    }
+
+    fun onInviteAlertDismissed() = intent {
+        reduce { state.copy(inviteAlert = null) }
     }
 
     /** 본문 아래 '깃발 삭제하기'. 원래 기수만 확인 팝업을 연다. */
@@ -550,5 +581,12 @@ class FlagDetailViewModel(
     private companion object {
         val CLOCK_INTERVAL = 60.seconds
         val TOAST_DURATION = 2.seconds
+
+        fun inviteMessage(error: Exception): String = when (error) {
+            is BearerError.NotOwner -> "처음 깃발을 만든 기수만 초대할 수 있어요."
+            is BearerError.CoBearerFull -> "공동 기수는 깃발마다 3명까지예요."
+            is BearerError.Offline -> "인터넷에 연결되지 않았어요."
+            else -> "초대 코드를 만들지 못했어요. 잠시 후 다시 시도해 주세요."
+        }
     }
 }
