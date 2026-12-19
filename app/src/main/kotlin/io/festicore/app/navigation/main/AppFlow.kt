@@ -359,8 +359,13 @@ private fun HomeWithCovers(
             onBearerModeRequested = coordinator::onBearerModeRequested,
             profileViewModel = profileViewModel,
             onBearerEntryRequested = {
-                profileBearerRoute = BearerRoute.Register()
-                profileCoordinator.onBearerEntryRequested()
+                // 깃발 등록은 가입한 계정만 할 수 있다(iOS `handleBearerRequested`와 같음).
+                if (coordinator.account.value.hasSession) {
+                    profileBearerRoute = BearerRoute.Register()
+                    profileCoordinator.onBearerEntryRequested()
+                } else {
+                    coordinator.onLoginRequested(mainTabState.loginContext(null))
+                }
             },
             onBearerFlagsLoadFailed = {
                 FestiCoreLogger.error("기수 목록 조회 실패", FestiCoreLogCategory.NETWORK)
