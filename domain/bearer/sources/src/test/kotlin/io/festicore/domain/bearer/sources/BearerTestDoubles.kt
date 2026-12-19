@@ -129,12 +129,15 @@ internal fun RecordingClient.lastMultipartParts(): List<MultipartPart> {
     }
 }
 
-internal class StubPackSyncService(private val pack: CachedFestivalPack?) : PackSyncService {
+internal class StubPackSyncService(
+    private val pack: CachedFestivalPack?,
+    private val synced: CachedFestivalPack? = null,
+) : PackSyncService {
     override suspend fun cachedPack(festivalId: String) = pack
 
     override suspend fun cachedPacks() = listOfNotNull(pack)
 
-    override suspend fun sync(festivalId: String): PackSyncResult = throw UnsupportedOperationException()
+    override suspend fun sync(festivalId: String): PackSyncResult = PackSyncResult.Updated(synced ?: throw UnsupportedOperationException())
 
     override fun download(festivalId: String): Flow<PackDownloadEvent> = emptyFlow()
 

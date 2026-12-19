@@ -80,6 +80,22 @@ class BearerUseCaseTest {
     }
 
     @Test
+    fun fetchFestivalSyncsMissingPack() = runTest {
+        val synced = pack("""{"zones":[{"id":"zone_a","name":"리벳 스테이지 앞"}]}""")
+        val useCase = BearerUseCaseImpl(
+            ClaimRecordingRepository(),
+            StubPackSyncService(pack = null, synced = synced),
+            { "uuid" },
+            Clock.systemUTC(),
+            outbox = UnusedOutbox(),
+        )
+
+        val festival = useCase.fetchFestival("fst_1")
+
+        assertEquals(listOf(BearerZone("zone_a", "리벳 스테이지 앞")), festival.zones)
+    }
+
+    @Test
     fun fetchFestivalSets() = runTest {
         val pack = pack(
             """{"stages":[{"id":"stg_a","name":"리벳 스테이지"}],"timetable":[{"id":"set_2","artist":"실리카겔","stageId":"stg_a","startsAt":"2026-08-07T12:00:00.000Z","endsAt":"2026-08-07T13:00:00.000Z"},{"id":"set_1","artist":"새소년","stageName":"원더 스테이지","startsAt":"2026-08-07T10:00:00Z","endsAt":"2026-08-07T11:00:00Z"},{"id":"set_bad","artist":"시간 없음","startsAt":"2026-08-07T10:00:00Z"},{"id":"set_back","artist":"거꾸로","startsAt":"2026-08-07T11:00:00Z","endsAt":"2026-08-07T10:00:00Z"}]}""",

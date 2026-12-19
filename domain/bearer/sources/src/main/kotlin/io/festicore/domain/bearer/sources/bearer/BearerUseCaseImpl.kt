@@ -24,11 +24,14 @@ import io.festicore.domain.bearer.entity.BearerStatusRequest
 import io.festicore.domain.bearer.sources.model.dto.BearerPackDto
 import io.festicore.domain.bearer.sources.model.mapper.toDomain
 import io.festicore.domain.bearer.sources.photo.BearerPhotoEncoder
+import io.festicore.service.pack.CachedFestivalPack
+import io.festicore.service.pack.PackSyncResult
 import io.festicore.service.pack.PackSyncService
 import java.time.Clock
 import java.util.Locale
 import java.util.UUID
 import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -69,9 +72,23 @@ internal class BearerUseCaseImpl(
     override suspend fun fetchFollowedFlags(festivalId: String?): List<BearerFollowedFlag> = repository.fetchFollowedFlags(festivalId)
 
     override suspend fun fetchFestival(festivalId: String): BearerFestival {
-        val pack = packSyncService.cachedPack(festivalId)?.let { BearerPackDto.parse(it.pack) }
+        // 라이브 보드를 안 열어 팩이 없으면 여기서 받아 존 선택이 비지 않게 한다.
+        val cached = packSyncService.cachedPack(festivalId) ?: syncedPack(festivalId)
+        val pack = cached?.let { BearerPackDto.parse(it.pack) }
             ?: return BearerFestival(festivalId, name = null, zones = emptyList())
         return pack.toDomain(festivalId)
+    }
+
+    private suspend fun syncedPack(festivalId: String): CachedFestivalPack? = try {
+        when (val result = packSyncService.sync(festivalId)) {
+            is PackSyncResult.Updated -> result.pack
+            is PackSyncResult.NotModified -> result.pack
+            is PackSyncResult.RetryAfter, PackSyncResult.Reconnecting -> null
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     override suspend fun fetchBoard(flagId: String): BearerBoard = repository.fetchBoard(flagId)
