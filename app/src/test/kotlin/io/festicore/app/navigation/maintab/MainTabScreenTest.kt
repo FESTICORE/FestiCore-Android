@@ -85,7 +85,7 @@ class MainTabScreenTest {
         tab("라이브").assertIsNotSelected()
     }
 
-    /** iOS `FlagRoutingTests` `cardTapOpensDetailWithContext` · `backAndSwipeCloseDetail`: 깃발 탭은 목록 · 상세 모두 탭 바를 보인다. */
+    /** iOS `FlagRoutingTests` `cardTapOpensDetailWithContext` · `backAndSwipeCloseDetail`: 깃발 목록은 탭 바를 보인다. */
     @Test
     fun `깃발 탭은 깃발 흐름을 그리고 라이브 스택과 상관없이 탭 바를 보인다`() {
         composeRule.setContent {
@@ -193,6 +193,23 @@ class MainTabScreenTest {
         composeRule.onNodeWithText("깃발 흐름").assertExists()
         composeRule.onAllNodesWithText("타임테이블").assertCountEquals(0)
     }
+
+    @Test
+    fun `깃발 상세가 쌓이면 탭 바를 숨긴다`() {
+        composeRule.setContent {
+            HoistedMainTabScreen(
+                initial = FCTabBarTab.Flag,
+                liveContent = { _, _ -> },
+                flagContent = { onHidesTabBarChanged ->
+                    LaunchedEffect(Unit) { onHidesTabBarChanged(true) }
+                    Text("깃발 상세")
+                },
+            )
+        }
+
+        composeRule.onNodeWithText("깃발 상세").assertExists()
+        tab("깃발").assertDoesNotExist()
+    }
 }
 
 /** 앱에서는 `MainTabCoordinator`가 탭 선택을 가진다. 여기서는 같은 일을 하는 저장 상태로 감싼다. */
@@ -203,6 +220,7 @@ private fun HoistedMainTabScreen(
     isLoginSheetPresented: Boolean = false,
     myContent: @Composable (onHidesTabBarChanged: (hides: Boolean, reservesSpace: Boolean) -> Unit) -> Unit = { Text("마이 흐름") },
     timetableContent: @Composable (onHidesTabBarChanged: (Boolean) -> Unit) -> Unit = { Text("타임테이블 흐름") },
+    flagContent: @Composable (onHidesTabBarChanged: (Boolean) -> Unit) -> Unit = { Text("깃발 흐름") },
     onSelectionChangedTo: FCTabBarTab? = null,
 ) {
     var selection by rememberSaveable { mutableStateOf(initial) }
@@ -213,7 +231,7 @@ private fun HoistedMainTabScreen(
         onSelectionChange = { selection = it },
         onFlagTabRequested = { selection = FCTabBarTab.Flag },
         liveContent = liveContent,
-        flagContent = { Text("깃발 흐름") },
+        flagContent = flagContent,
         myContent = myContent,
         timetableContent = timetableContent,
         isLoginSheetPresented = isLoginSheetPresented,

@@ -12,7 +12,10 @@ import org.orbitmvi.orbit.viewmodel.orbitContainer
 data class FlagCoordinatorState(
     val routes: List<NavKey> = listOf(FlagRoute.Directory),
     val transferredFlagId: String? = null,
-)
+) {
+    /** 목록 위에 상세(또는 그 위 축제 이동)가 쌓이면 탭 바를 숨긴다. 다른 탭의 상세처럼 목록 루트에서만 보인다. */
+    val hidesTabBar: Boolean get() = routes.size > 1
+}
 
 /** 흐름 안 화면 사이의 전달. [FlagFlow]가 받아 목록에 넘긴다. */
 sealed interface FlagCoordinatorSideEffect {
@@ -26,7 +29,7 @@ sealed interface FlagCoordinatorSideEffect {
 /**
  * 깃발 탭 흐름(iOS `FlagCoordinator`). 첫 화면은 목록(`routes = [.directory]`)이다.
  * 목록 카드 · 깃발 링크는 상세를 쌓는다. 기존 상세는 지우고 하나만 둔다(iOS `showDetail`). 뒤로는 pop이다.
- * 탭 바는 목록 · 상세 모두 보이므로 숨김 상태가 없다(설계 "탭 바 규칙"). 같은 탭을 다시 눌러도 루트로 pop하지 않는다.
+ * 탭 바는 목록에서만 보이고 상세 위에서는 숨긴다([FlagCoordinatorState.hidesTabBar]). 같은 탭을 다시 눌러도 루트로 pop하지 않는다.
  */
 class FlagCoordinator :
     ViewModel(),

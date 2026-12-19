@@ -469,10 +469,11 @@ private fun HomeWithCovers(
                         listViewModel = festivalListViewModel,
                     )
                 },
-                flagContent = {
+                flagContent = { onHidesTabBarChanged ->
                     FlagFlow(
                         entries = flagEntries,
                         onSettledChange = onSettledChange,
+                        onHidesTabBarChanged = onHidesTabBarChanged,
                         input = flagBoard.flagTabInput(accountId),
                         coordinator = flagCoordinator,
                         flagViewModel = flagViewModel,
