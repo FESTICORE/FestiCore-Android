@@ -20,6 +20,7 @@ internal data class BearerOutboxRecordDto(
     val clientAt: Long,
     val kind: String,
     @SerialName("zoneID") val zoneId: String? = null,
+    val zoneLabel: String? = null,
     val activity: String? = null,
     val clockAdjusted: Boolean = false,
 )
@@ -33,6 +34,12 @@ internal fun BearerOutboxItem.toRecord(): BearerOutboxRecordDto {
         BearerStatusChange.End -> Triple("end", null, null)
         is BearerStatusChange.Restart -> Triple("restart", change.zoneId, change.activity.value)
     }
+    val zoneLabel = when (val change = request.change) {
+        is BearerStatusChange.Start -> change.zoneLabel
+        is BearerStatusChange.Move -> change.zoneLabel
+        is BearerStatusChange.Restart -> change.zoneLabel
+        else -> null
+    }
     return BearerOutboxRecordDto(
         flagId = flagId,
         ownerUserId = ownerUserId,
@@ -40,22 +47,25 @@ internal fun BearerOutboxItem.toRecord(): BearerOutboxRecordDto {
         clientAt = request.clientAt.toEpochMilli(),
         kind = kind,
         zoneId = zoneId,
+        zoneLabel = zoneLabel,
         activity = activity,
         clockAdjusted = clockAdjusted,
     )
 }
 
-/** 사용자를 모르는 건은 다른 계정으로 보낼 수 있어 읽지 않는다. 종류 · 존 · 활동 조합이 틀리면 null(iOS `BOR:42-55`). */
+/** 사용자를 모르는 건은 다른 계정으로 보낼 수 있어 읽지 않는다. 종류 · 존(또는 직접 쓴 위치) · 활동 조합이 틀리면 null(iOS `BOR:42-55`). */
 internal fun BearerOutboxRecordDto.toItem(): BearerOutboxItem? {
     val owner = ownerUserId ?: return null
     val activity = BearerActivity.from(activity)
+    // 존 ID와 직접 쓴 위치 중 하나만 있어야 한다.
+    val hasZone = (zoneId == null) != (zoneLabel == null)
     val change = when (kind) {
-        "start" -> if (zoneId != null && activity != null) BearerStatusChange.Start(zoneId, activity) else null
-        "move" -> zoneId?.let { BearerStatusChange.Move(it) }
+        "start" -> if (hasZone && activity != null) BearerStatusChange.Start(zoneId, activity, zoneLabel) else null
+        "move" -> if (hasZone) BearerStatusChange.Move(zoneId, zoneLabel) else null
         "activity" -> activity?.let { BearerStatusChange.Activity(it) }
         "rest" -> BearerStatusChange.Rest
         "end" -> BearerStatusChange.End
-        "restart" -> if (zoneId != null && activity != null) BearerStatusChange.Restart(zoneId, activity) else null
+        "restart" -> if (hasZone && activity != null) BearerStatusChange.Restart(zoneId, activity, zoneLabel) else null
         else -> null
     } ?: return null
     return BearerOutboxItem(

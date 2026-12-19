@@ -157,22 +157,35 @@ class BearerBoardViewModel(
     /** 존 시트에서 골랐다(iOS `zonePicker(.delegate(.picked))`). */
     fun onZonePicked(zoneId: String) = intent {
         analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerZonePicker)
+        pickZone(zoneId = zoneId, zoneLabel = null)
+    }
+
+    /** 존 시트 "직접 입력"에서 확인을 눌렀다. 앞뒤 공백을 지우고, 비었으면 무시한다. 존을 고를 때와 같은 흐름으로 보낸다. */
+    fun onZoneLabelPicked(text: String) = intent {
+        val label = text.trim()
+        if (label.isEmpty()) return@intent
+        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerZonePicker)
+        pickZone(zoneId = null, zoneLabel = label)
+    }
+
+    private suspend fun pickZone(zoneId: String?, zoneLabel: String?) = subIntent {
         when (state.sheet) {
             BearerBoardSheet.Move -> {
                 reduce { state.copy(sheet = null, destination = null) }
-                if (zoneId != state.current?.zoneId) enqueue(BearerStatusChange.Move(zoneId))
+                val current = state.current
+                if (zoneId != current?.zoneId || zoneLabel != current?.zoneLabel) enqueue(BearerStatusChange.Move(zoneId, zoneLabel))
             }
 
             BearerBoardSheet.StartZone -> reduce {
                 state.copy(
-                    sheet = BearerBoardSheet.StartActivity(zoneId),
+                    sheet = BearerBoardSheet.StartActivity(zoneId, zoneLabel),
                     destination = BearerBoardDestination.ActivityPicker(selected = state.lastActivity),
                 )
             }
 
             BearerBoardSheet.RestartZone -> reduce {
                 state.copy(
-                    sheet = BearerBoardSheet.RestartActivity(zoneId),
+                    sheet = BearerBoardSheet.RestartActivity(zoneId, zoneLabel),
                     destination = BearerBoardDestination.ActivityPicker(selected = state.lastActivity),
                 )
             }
@@ -194,9 +207,13 @@ class BearerBoardViewModel(
                 }
             }
 
-            is BearerBoardSheet.StartActivity -> enqueue(BearerStatusChange.Start(zoneId = sheet.zoneId, activity = activity))
+            is BearerBoardSheet.StartActivity -> enqueue(
+                BearerStatusChange.Start(zoneId = sheet.zoneId, activity = activity, zoneLabel = sheet.zoneLabel),
+            )
 
-            is BearerBoardSheet.RestartActivity -> enqueue(BearerStatusChange.Restart(zoneId = sheet.zoneId, activity = activity))
+            is BearerBoardSheet.RestartActivity -> enqueue(
+                BearerStatusChange.Restart(zoneId = sheet.zoneId, activity = activity, zoneLabel = sheet.zoneLabel),
+            )
 
             else -> Unit
         }
@@ -373,7 +390,11 @@ class BearerBoardViewModel(
 
     private suspend fun presentZonePicker(sheet: BearerBoardSheet, selected: String?) = subIntent {
         reduce {
-            state.copy(sheet = sheet, destination = BearerBoardDestination.ZonePicker(zones = state.zones, selectedZoneId = selected))
+            state.copy(
+                sheet = sheet,
+                destination =
+                    BearerBoardDestination.ZonePicker(zones = state.zones, selectedZoneId = selected, zoneLabel = state.current?.zoneLabel),
+            )
         }
     }
 
@@ -418,7 +439,7 @@ class BearerBoardViewModel(
     private fun BearerBoardState.checkTitle(change: BearerStatusChange): String = when (change) {
         is BearerStatusChange.Start -> "깃발을 올렸어요"
         is BearerStatusChange.Restart -> "깃발을 다시 올렸어요"
-        is BearerStatusChange.Move -> "${(zoneName(change.zoneId) ?: "새 존").withEuro()} 바뀌었어요"
+        is BearerStatusChange.Move -> "${(change.zoneLabel ?: zoneName(change.zoneId) ?: "새 존").withEuro()} 바뀌었어요"
         is BearerStatusChange.Activity -> "${change.activity.title.withEuro()} 바뀌었어요"
         BearerStatusChange.Rest -> "쉬는 중으로 바뀌었어요"
         BearerStatusChange.End -> "오늘 깃발을 내렸어요"
@@ -430,6 +451,9 @@ class BearerBoardViewModel(
     companion object {
         /** 확인 오버레이를 보이는 시간(iOS `checkDuration`) */
         val CHECK_DURATION = 1.seconds
+
+        /** 직접 쓴 위치의 최대 글자 수(서버 1~20자) */
+        const val ZONE_LABEL_MAX_LENGTH = 20
 
         fun loadMessage(error: BearerError): String = when (error) {
             is BearerError.Offline -> "인터넷에 연결되지 않아 기수 보드를 열지 못했어요"

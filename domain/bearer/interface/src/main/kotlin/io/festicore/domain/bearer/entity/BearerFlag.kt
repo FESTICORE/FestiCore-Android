@@ -53,6 +53,8 @@ data class BearerFlagStatus(
     val updatedAt: Instant,
     /** 마지막으로 바꾼 기수(공동 기수 포함). 관리자 변경 · 변경 전이면 null이다. */
     val updatedBy: BearerCoBearer? = null,
+    /** 존 대신 기수가 직접 쓴 위치. 있으면 [zoneId]는 null이다. */
+    val zoneLabel: String? = null,
 )
 
 /** 기수가 보는 깃발 프로필. 사진 주소는 https 절대 주소이거나 null이다. iOS `BearerFlagProfile`. */

@@ -69,6 +69,18 @@ class FestivalLiveBoardDtoMapperTest {
     }
 
     @Test
+    fun `직접 쓴 위치는 zoneLabel로 읽고 없으면 null이다`() {
+        val labeled =
+            """{"flagId":"flg_l","status":"active","zoneId":null,"zoneLabel":"2층 매점 앞",""" +
+                """"activity":"slam","updatedAt":"2026-10-20T05:00:00Z"}"""
+        val snapshot = board("$labeled,${active("flg_a")}").toDomain(profiles(""), image, Instant.parse("2026-10-20T06:00:01Z"))
+
+        assertNull(snapshot.activeFlags[0].zoneId)
+        assertEquals("2층 매점 앞", snapshot.activeFlags[0].zoneLabel)
+        assertNull(snapshot.activeFlags[1].zoneLabel)
+    }
+
+    @Test
     fun `공개 목록은 프로필 순서에 라이브 상태를 합치고 빠진 깃발은 상한 미만이면 scheduled다`() {
         val snapshot = board(active("flg_b", status = "resting")).toDomain(
             profiles("""{"id":"flg_a","name":"A"},{"id":"flg_b","name":"B"},{"id":"flg_a","name":"중복"}"""),

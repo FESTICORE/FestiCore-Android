@@ -49,6 +49,8 @@ internal object PinnedFlagBodySerializer : KSerializer<PinnedFlagBody> {
 data class FlagStatusBody(
     val clientAt: String,
     val zoneId: String? = null,
+    /** 존 대신 직접 쓴 위치(1~20자). [zoneId]와 함께 보내지 않는다. */
+    val zoneLabel: String? = null,
     val activity: String? = null,
     val status: String? = null,
     val restart: Boolean? = null,

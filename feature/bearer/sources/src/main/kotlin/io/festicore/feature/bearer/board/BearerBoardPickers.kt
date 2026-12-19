@@ -13,14 +13,20 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.bearer.entity.BearerActivity
 import io.festicore.domain.bearer.entity.BearerZone
 import io.festicore.ui.designkit.R
+import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.selection.FCChoiceTile
 import io.festicore.ui.designkit.component.selection.FCChoiceTileSize
+import io.festicore.ui.designkit.component.selection.FCTextField
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
 import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
@@ -37,19 +43,25 @@ private val ColumnSpacing = FestiCoreSpacing.marginM8
 
 private const val COLUMNS = 2
 
-/** Figma S09 B 존 고르기 시트(iOS `BearerZonePickerView`). 시트가 손잡이 아래 16을 두므로 위 여백은 넣지 않는다. */
+/**
+ * Figma S09 B 존 고르기 시트(iOS `BearerZonePickerView`). 시트가 손잡이 아래 16을 두므로 위 여백은 넣지 않는다.
+ * 존 아래 "직접 입력"은 존이 없을 때도 보인다. [zoneLabel]은 지금 직접 쓴 위치로, 입력칸에 미리 채운다.
+ */
 @Composable
 internal fun BearerZonePicker(
     zones: List<BearerZone>,
     selectedZoneId: String?,
     modifier: Modifier = Modifier,
+    zoneLabel: String? = null,
     onZoneTapped: (String) -> Unit = {},
+    onZoneLabelSubmitted: (String) -> Unit = {},
 ) {
+    var labelText by rememberSaveable { mutableStateOf(zoneLabel.orEmpty()) }
     PickerColumn(modifier) {
         PickerHeader(title = "지금 어느 존에 있나요?", subtitle = "누르면 장소 정보가 바로 바뀌고 팔로워에게 알림이 가요")
         if (zones.isEmpty()) {
             BasicText(
-                text = "받아 둔 페스티벌 정보에 존이 없어요. 라이브 보드에서 정보를 받은 뒤 다시 열어 주세요.",
+                text = "직접 입력으로 지금 있는 곳을 적어 주세요",
                 style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox.copy(
                     color = FestiCoreSemanticColor.labelAssistive.color,
                 ),
@@ -72,6 +84,19 @@ internal fun BearerZonePicker(
                 }
             }
         }
+        FCTextField(
+            text = labelText,
+            onTextChange = { labelText = it },
+            placeholder = "예) 2층 매점 앞",
+            label = "직접 입력",
+            maxLength = BearerBoardViewModel.ZONE_LABEL_MAX_LENGTH,
+        )
+        FCButton(
+            title = "이 위치로 올리기",
+            isEnabled = labelText.isNotBlank(),
+            isFullWidth = true,
+            onClick = { onZoneLabelSubmitted(labelText) },
+        )
     }
 }
 

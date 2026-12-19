@@ -25,6 +25,8 @@ data class FestivalFlagDetail(
     val isBearer: Boolean?,
     val isPinned: Boolean? = null,
     val isHidden: Boolean,
+    /** 존 대신 기수가 직접 쓴 위치. 있으면 존 이름보다 먼저 보인다. */
+    val zoneLabel: String? = null,
 ) {
     enum class Status(val value: String) {
         Scheduled("scheduled"),

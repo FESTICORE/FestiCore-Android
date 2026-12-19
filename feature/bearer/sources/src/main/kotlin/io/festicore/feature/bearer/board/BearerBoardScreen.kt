@@ -148,6 +148,7 @@ fun BearerBoardScreen(
                 onRaiseTapped = viewModel::onRaiseTapped,
                 onRestartTapped = viewModel::onRestartTapped,
                 onZonePicked = viewModel::onZonePicked,
+                onZoneLabelPicked = viewModel::onZoneLabelPicked,
                 onActivityPicked = viewModel::onActivityPicked,
                 onEndConfirmed = viewModel::onEndConfirmed,
                 onCloseConfirmed = viewModel::onCloseConfirmed,
@@ -170,6 +171,7 @@ data class BearerBoardCallbacks(
     val onRaiseTapped: () -> Unit = {},
     val onRestartTapped: () -> Unit = {},
     val onZonePicked: (String) -> Unit = {},
+    val onZoneLabelPicked: (String) -> Unit = {},
     val onActivityPicked: (BearerActivity) -> Unit = {},
     val onEndConfirmed: () -> Unit = {},
     val onCloseConfirmed: () -> Unit = {},
@@ -409,7 +411,7 @@ private fun BoardTiles(
         Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12)) {
             FCBigButton(
                 label = "존",
-                sub = state.zoneName(current.zoneId) ?: "존 고르기",
+                sub = state.zoneName(current) ?: "존 고르기",
                 icon = R.drawable.ic_location_dot_20,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
                 onClick = callbacks.onZoneTapped,
@@ -520,7 +522,13 @@ private fun BoardSheets(state: BearerBoardState, callbacks: BearerBoardCallbacks
         onDismissRequest = callbacks.onSheetDismissed,
     ) { picker ->
         TrackScreen(AnalyticsScreen.BearerZonePicker)
-        BearerZonePicker(zones = picker.zones, selectedZoneId = picker.selectedZoneId, onZoneTapped = callbacks.onZonePicked)
+        BearerZonePicker(
+            zones = picker.zones,
+            selectedZoneId = picker.selectedZoneId,
+            zoneLabel = picker.zoneLabel,
+            onZoneTapped = callbacks.onZonePicked,
+            onZoneLabelSubmitted = callbacks.onZoneLabelPicked,
+        )
     }
     FCSheet(
         item = state.destination as? BearerBoardDestination.ActivityPicker,
@@ -588,8 +596,8 @@ internal fun summary(
     return when (current.lifecycle) {
         BearerFlagLifecycle.Scheduled -> "아직 깃발을 올리지 않았어요"
         BearerFlagLifecycle.Ended -> "오늘 활동을 마쳤어요 · $time"
-        BearerFlagLifecycle.Resting -> listOfNotNull(state.zoneName(current.zoneId), "쉬는 중", time).joinToString(" · ")
-        BearerFlagLifecycle.Active -> listOfNotNull(state.zoneName(current.zoneId), current.activity?.title, time).joinToString(" · ")
+        BearerFlagLifecycle.Resting -> listOfNotNull(state.zoneName(current), "쉬는 중", time).joinToString(" · ")
+        BearerFlagLifecycle.Active -> listOfNotNull(state.zoneName(current), current.activity?.title, time).joinToString(" · ")
     }
 }
 

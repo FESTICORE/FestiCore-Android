@@ -68,6 +68,7 @@ private fun flag(
     followerCount = profile?.followerCount,
     homeZoneId = profile?.homeZoneId,
     plannedSetIds = profile?.plan.orEmpty(),
+    zoneLabel = status?.zoneLabel,
 )
 
 /** 크루원 존 · 상태. 모여 응답은 모르는 응답 값이나 날짜가 틀린 줄만 버린다. iOS `FestivalLiveBoardCrewDTO.toDomain()`. */

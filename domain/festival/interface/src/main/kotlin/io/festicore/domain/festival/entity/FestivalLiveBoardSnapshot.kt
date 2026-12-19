@@ -43,6 +43,8 @@ data class FestivalLiveBoardSnapshot(
         val homeZoneId: String? = null,
         /** 공개한 관람 계획(공연 ID). 개장 전 "도착 예정 순" 정렬에 쓴다. */
         val plannedSetIds: List<String> = emptyList(),
+        /** 존 대신 기수가 직접 쓴 위치. 있으면 존 이름보다 먼저 보인다. */
+        val zoneLabel: String? = null,
     )
 
     data class Crew(

@@ -19,9 +19,14 @@ private val clientAtFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("yyy
 internal fun BearerStatusRequest.toBody(): FlagStatusBody {
     val clientAt = clientAtFormat.format(clientAt)
     return when (val change = change) {
-        is BearerStatusChange.Start -> FlagStatusBody(clientAt, zoneId = change.zoneId, activity = change.activity.value)
+        is BearerStatusChange.Start -> FlagStatusBody(
+            clientAt,
+            zoneId = change.zoneId,
+            zoneLabel = change.zoneLabel,
+            activity = change.activity.value,
+        )
 
-        is BearerStatusChange.Move -> FlagStatusBody(clientAt, zoneId = change.zoneId)
+        is BearerStatusChange.Move -> FlagStatusBody(clientAt, zoneId = change.zoneId, zoneLabel = change.zoneLabel)
 
         is BearerStatusChange.Activity -> FlagStatusBody(clientAt, activity = change.activity.value)
 
@@ -30,7 +35,13 @@ internal fun BearerStatusRequest.toBody(): FlagStatusBody {
         BearerStatusChange.End -> FlagStatusBody(clientAt, status = "ended")
 
         is BearerStatusChange.Restart ->
-            FlagStatusBody(clientAt, zoneId = change.zoneId, activity = change.activity.value, restart = true)
+            FlagStatusBody(
+                clientAt,
+                zoneId = change.zoneId,
+                zoneLabel = change.zoneLabel,
+                activity = change.activity.value,
+                restart = true,
+            )
     }
 }
 

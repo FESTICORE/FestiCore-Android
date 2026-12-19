@@ -108,7 +108,8 @@ internal class FestivalWidgetRepository(
         val pack = request.festivalId?.let { cachedPack(it) } ?: return
         val document = pack.document ?: return
         val summaries = (board.directoryFlags + board.followedFlags).associate { flag ->
-            flag.id to listOfNotNull(flag.name, document.zoneName(flag.zoneId), activity(flag.activity)).joinToString(" · ")
+            flag.id to
+                listOfNotNull(flag.name, flag.zoneLabel ?: document.zoneName(flag.zoneId), activity(flag.activity)).joinToString(" · ")
         }
         val places = board.crew?.members.orEmpty().mapNotNull { member ->
             when (member.state) {

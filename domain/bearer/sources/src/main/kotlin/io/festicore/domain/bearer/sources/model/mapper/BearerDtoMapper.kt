@@ -81,6 +81,7 @@ internal fun BearerFlagStatusDto.toDomain() = BearerFlagStatus(
     flagId = flagId,
     lifecycle = BearerFlagLifecycle.from(status) ?: throw BearerError.InvalidResponse(),
     zoneId = zoneId,
+    zoneLabel = zoneLabel,
     activity = BearerActivity.from(activity),
     updatedAt = AppDateFormat.isoInstant(updatedAt) ?: throw BearerError.InvalidResponse(),
     updatedBy = updatedBy?.toDomain(),
