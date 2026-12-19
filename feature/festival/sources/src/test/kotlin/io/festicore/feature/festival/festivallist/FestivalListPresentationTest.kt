@@ -16,6 +16,13 @@ import org.junit.Test
 /** iOS `FestivalListPresentationTests`를 같은 이름으로 옮긴다. 분석(`listAppearanceTracksScreenView`) · 팩만 있는 행(`packOnlyRow…`)은 해당 단계에서 옮긴다. */
 class FestivalListPresentationTest {
     @Test
+    fun adGoesAfterEveryThirdCardUpToFive() {
+        val shown = (0 until 20).filter { FestivalListPresentation.showsAd(afterIndex = it) }
+
+        assertEquals(listOf(2, 5, 8, 11, 14), shown)
+    }
+
+    @Test
     fun searchAndBookedFilterUseActualCatalogFields() {
         val festivals = listOf(festival("one", name = "원더리벳", venue = "고양"), festival("two", name = "펜타포트", venue = "인천"))
 

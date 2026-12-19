@@ -58,6 +58,16 @@ internal object FestivalListPresentation {
 
     val zone: ZoneId = ZoneId.of("Asia/Seoul")
 
+    /** 광고를 끼우는 간격(축제 카드 수)과 목록에 넣을 최대 광고 수. iOS `FestivalListView.adInterval`과 같다. */
+    private const val AD_INTERVAL = 3
+    private const val MAX_LIST_ADS = 5
+
+    /** `index` 번째 카드 뒤에 광고를 넣는지. 3번째·6번째… 카드 뒤에 최대 5개까지 넣는다. */
+    fun showsAd(afterIndex: Int): Boolean {
+        val position = afterIndex + 1
+        return position % AD_INTERVAL == 0 && position / AD_INTERVAL <= MAX_LIST_ADS
+    }
+
     /** iOS `AppDateFormat.festivalDay`(`M/d(E)`, ko_KR). */
     private val festivalDayFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("M/d(E)", Locale.KOREAN)
 
