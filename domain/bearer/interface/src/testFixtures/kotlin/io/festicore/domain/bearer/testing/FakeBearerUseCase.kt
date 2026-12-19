@@ -56,6 +56,7 @@ class FakeBearerUseCase(
         (flagId: String, fromFestivalId: String, toFestivalId: String) -> BearerFestivalTransferRequest
     )? = null,
     private val onTransferFestival: (suspend (request: BearerFestivalTransferRequest) -> BearerFestivalTransfer)? = null,
+    private val onDeleteFlag: (suspend (flagId: String) -> Unit)? = null,
 ) : BearerUseCase {
     override suspend fun claim(festivalId: String, code: String): BearerClaim = onClaim(festivalId, code)
 
@@ -112,6 +113,8 @@ class FakeBearerUseCase(
     override suspend fun inviteCoBearer(flagId: String): BearerInvite = (onInviteCoBearer ?: unused())(flagId)
 
     override suspend fun removeCoBearer(flagId: String, userId: String): Unit = unused()
+
+    override suspend fun deleteFlag(flagId: String): Unit = (onDeleteFlag ?: unused())(flagId)
 
     private fun unused(): Nothing = throw UnsupportedOperationException("이 테스트는 이 함수를 넘기지 않았다")
 }

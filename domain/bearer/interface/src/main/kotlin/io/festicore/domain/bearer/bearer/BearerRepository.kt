@@ -54,4 +54,7 @@ interface BearerRepository {
     suspend fun inviteCoBearer(flagId: String): BearerInvite
 
     suspend fun removeCoBearer(flagId: String, userId: String)
+
+    /** 원래 기수가 깃발을 지운다. 공동 기수는 [io.festicore.domain.bearer.entity.BearerError.NotOwner]. */
+    suspend fun deleteFlag(flagId: String)
 }

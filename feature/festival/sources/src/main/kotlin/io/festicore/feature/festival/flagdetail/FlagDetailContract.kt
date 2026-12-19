@@ -37,6 +37,11 @@ sealed interface FlagDetailToast {
 
     /** 깃발을 다른 페스티벌로 옮겼다(Android 먼저, 백엔드 #409). */
     data object FestivalTransferred : FlagDetailToast
+
+    data object DeleteFailed : FlagDetailToast
+
+    /** 공동 기수가 지우려 했다(403 `FLAG_NOT_OWNER`). */
+    data object DeleteNotOwner : FlagDetailToast
 }
 
 /** 팔로우 응답으로 바뀐 값. 다음 조회 결과가 오면 비운다. */
@@ -45,7 +50,7 @@ data class FlagDetailFollowOverride(
     val followerCount: Int,
 )
 
-enum class FlagModerationDialog { ReportReceived, ConfirmBlock }
+enum class FlagModerationDialog { ReportReceived, ConfirmBlock, ConfirmDeleteFlag }
 
 /** 신고 사유 시트(iOS `FestivalFlagReportFeature.State`). */
 data class FlagReportSheetState(val selectedReason: FestivalFlagReportReason? = null)
@@ -74,6 +79,9 @@ data class FlagDetailState(
     val reportSheet: FlagReportSheetState? = null,
     /** 내 깃발 · 원래 기수 · 공동 기수 없음. 이때만 본문 아래에 '다른 페스티벌로 옮기기' 버튼을 둔다(iOS `showsTransferMenu`). */
     val canTransferFestival: Boolean = false,
+    /** 내 깃발 · 원래 기수. 이때만 '깃발 삭제하기'를 둔다. 공동 기수에게는 숨긴다(백엔드 #531). */
+    val canDeleteFlag: Boolean = false,
+    val isDeletePending: Boolean = false,
     val followOverride: FlagDetailFollowOverride? = null,
     val loadGeneration: Int = 0,
 ) {
@@ -120,6 +128,9 @@ sealed interface FlagDetailSideEffect {
 
     /** 메뉴에서 '다른 페스티벌로 옮기기'를 눌렀다. 부모가 이동 화면을 연다. */
     data class FestivalTransferRequested(val flagId: String) : FlagDetailSideEffect
+
+    /** 깃발을 지웠다. 부모가 화면을 닫고 깃발 목록을 다시 불러온다. */
+    data object FlagDeleted : FlagDetailSideEffect
 
     /** '차단 목록 보기'를 눌렀다. 부모가 마이 탭의 차단 목록을 연다(iOS `blockedListTapped`). */
     data object BlockedListRequested : FlagDetailSideEffect

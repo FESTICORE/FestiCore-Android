@@ -125,6 +125,7 @@ fun FlagDetailScreen(
     onFestivalTransferRequested: (flagId: String) -> Unit = {},
     onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
     onBlockedListRequested: () -> Unit = {},
+    onFlagDeleted: () -> Unit = { onBack() },
 ) {
     TrackScreen(AnalyticsScreen.FlagDetail)
     val state by viewModel.collectAsState()
@@ -146,6 +147,8 @@ fun FlagDetailScreen(
             is FlagDetailSideEffect.FestivalTransferRequested -> onFestivalTransferRequested(sideEffect.flagId)
 
             FlagDetailSideEffect.BlockedListRequested -> onBlockedListRequested()
+
+            FlagDetailSideEffect.FlagDeleted -> onFlagDeleted()
 
             is FlagDetailSideEffect.ShareRequested -> {
                 val send =
@@ -178,6 +181,8 @@ fun FlagDetailScreen(
         onReportSheetDismissed = viewModel::onReportSheetDismissed,
         onTransferTapped = viewModel::onTransferTapped,
         onBlockedListRequested = viewModel::onBlockedListTapped,
+        onDeleteFlagTapped = viewModel::onDeleteFlagTapped,
+        onDeleteFlagConfirmed = viewModel::onDeleteFlagConfirmed,
     )
 }
 
@@ -201,6 +206,8 @@ fun FlagDetailContent(
     onBlockConfirmed: () -> Unit = {},
     onModerationDialogDismissed: (FlagModerationDialog) -> Unit = {},
     onBlockedListRequested: () -> Unit = {},
+    onDeleteFlagTapped: () -> Unit = {},
+    onDeleteFlagConfirmed: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
     var topBarHeight by remember { mutableIntStateOf(0) }
@@ -284,6 +291,7 @@ fun FlagDetailContent(
                             onReportTapped = onReportTapped,
                             onBlockTapped = onBlockTapped,
                             onTransferTapped = onTransferTapped,
+                            onDeleteFlagTapped = onDeleteFlagTapped,
                         )
                     }
                 }
@@ -329,6 +337,19 @@ fun FlagDetailContent(
                 dismissOnConfirm = false,
             )
 
+            FlagModerationDialog.ConfirmDeleteFlag -> FCDialog(
+                item = FCDialogItem(
+                    title = "깃발을 삭제할까요?",
+                    message = "팔로워와 공동 기수 연결이 모두 지워지고 되돌릴 수 없어요.",
+                    confirmTitle = "삭제",
+                    onConfirm = onDeleteFlagConfirmed,
+                ),
+                onDismiss = { onModerationDialogDismissed(dialog) },
+                textAlign = FCDialogTextAlign.Center,
+                confirmStyle = FCButtonStyle.Negative,
+                dismissOnConfirm = false,
+            )
+
             null -> Unit
         }
     }
@@ -366,6 +387,7 @@ private fun Loaded(
     onReportTapped: () -> Unit,
     onBlockTapped: () -> Unit,
     onTransferTapped: () -> Unit,
+    onDeleteFlagTapped: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().testTag(
@@ -435,6 +457,9 @@ private fun Loaded(
             ) {
                 if (state.canTransferFestival && !state.isOffline) {
                     ModerationAction("다른 페스티벌로 옮기기", enabled = true, onClick = onTransferTapped)
+                }
+                if (state.canDeleteFlag && !state.isOffline) {
+                    ModerationAction("깃발 삭제하기", enabled = !state.isDeletePending, onClick = onDeleteFlagTapped)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16)) {
                     ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
@@ -636,6 +661,8 @@ private fun toastItem(toast: FlagDetailToast): FCToastItem = when (toast) {
     FlagDetailToast.PinFailed -> info("홈 위젯 대표 깃발을 바꾸지 못했어요")
     FlagDetailToast.ReportFailed -> info("신고하지 못했어요. 잠시 후 다시 시도해 주세요")
     FlagDetailToast.FestivalTransferred -> FCToastItem(icon = R.drawable.ic_check, message = "다른 페스티벌로 옮겼어요")
+    FlagDetailToast.DeleteFailed -> info("깃발을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요")
+    FlagDetailToast.DeleteNotOwner -> info("원래 기수만 깃발을 지울 수 있어요")
 }
 
 private fun info(message: String) = FCToastItem(icon = R.drawable.ic_circle_info_16, message = message)

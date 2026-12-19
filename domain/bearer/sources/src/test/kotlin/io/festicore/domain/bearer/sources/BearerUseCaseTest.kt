@@ -157,4 +157,6 @@ internal class ClaimRecordingRepository : BearerRepository {
     override suspend fun inviteCoBearer(flagId: String): BearerInvite = throw BearerError.Unavailable()
 
     override suspend fun removeCoBearer(flagId: String, userId: String) = throw BearerError.Unavailable()
+
+    override suspend fun deleteFlag(flagId: String) = throw BearerError.Unavailable()
 }

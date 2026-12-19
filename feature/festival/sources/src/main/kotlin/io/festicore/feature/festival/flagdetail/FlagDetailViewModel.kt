@@ -2,6 +2,7 @@ package io.festicore.feature.festival.flagdetail
 
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
+import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.festival.entity.FestivalFlagBlockError
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagDetailError
@@ -54,6 +55,7 @@ class FlagDetailViewModel(
     private val followJob = AtomicReference<Job?>(null)
     private val reportJob = AtomicReference<Job?>(null)
     private val blockJob = AtomicReference<Job?>(null)
+    private val deleteJob = AtomicReference<Job?>(null)
     private val pinJob = AtomicReference<Job?>(null)
     private var pinGeneration = 0
     private val toastJob = AtomicReference<Job?>(null)
@@ -75,7 +77,7 @@ class FlagDetailViewModel(
 
     /** 닫은 화면에 늦은 조회 · 팔로우 · 신고 결과나 로그인 요청이 오지 않게 모두 멈춘다. */
     fun onDisappeared() = intent {
-        listOf(loadJob, clockJob, followJob, reportJob, blockJob, pinJob).forEach { it.getAndSet(null)?.cancel() }
+        listOf(loadJob, clockJob, followJob, reportJob, blockJob, deleteJob, pinJob).forEach { it.getAndSet(null)?.cancel() }
         pinGeneration++
         reduce {
             state.copy(
@@ -83,6 +85,7 @@ class FlagDetailViewModel(
                 isFollowPending = false,
                 isReportPending = false,
                 isBlockPending = false,
+                isDeletePending = false,
                 isPinPending = false,
             )
         }
@@ -196,6 +199,7 @@ class FlagDetailViewModel(
         followJob.getAndSet(null)?.cancel()
         reportJob.getAndSet(null)?.cancel()
         blockJob.getAndSet(null)?.cancel()
+        deleteJob.getAndSet(null)?.cancel()
         pinJob.getAndSet(null)?.cancel()
         pinGeneration++
         reduce {
@@ -212,6 +216,8 @@ class FlagDetailViewModel(
                 toast = null,
                 reportSheet = null,
                 canTransferFestival = false,
+                canDeleteFlag = false,
+                isDeletePending = false,
                 content = FlagDetailContent.Loading,
                 isOffline = false,
                 loadGeneration = state.loadGeneration + 1,
@@ -225,6 +231,40 @@ class FlagDetailViewModel(
         analyticsUseCase.action(AnalyticsButton.OpenTransfer, AnalyticsScreen.FlagDetail)
         if (!state.canTransferFestival || state.isOffline) return@intent
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
+    }
+
+    /** 본문 아래 '깃발 삭제하기'. 원래 기수만 확인 팝업을 연다. */
+    fun onDeleteFlagTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.FlagDetail)
+        if (!state.canDeleteFlag || state.isOffline || state.isDeletePending) return@intent
+        reduce { state.copy(moderationDialog = FlagModerationDialog.ConfirmDeleteFlag) }
+    }
+
+    fun onDeleteFlagConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.FlagDetail)
+        if (state.moderationDialog != FlagModerationDialog.ConfirmDeleteFlag || state.isDeletePending) return@intent
+        val flagId = state.flagId
+        reduce { state.copy(moderationDialog = null, isDeletePending = true) }
+        val job =
+            intent {
+                val failure =
+                    try {
+                        bearerUseCase.deleteFlag(flagId)
+                        null
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        error
+                    }
+                if (!state.isDeletePending) return@intent
+                reduce { state.copy(isDeletePending = false) }
+                when (failure) {
+                    null -> postSideEffect(FlagDetailSideEffect.FlagDeleted)
+                    is BearerError.NotOwner -> showToast(FlagDetailToast.DeleteNotOwner)
+                    else -> showToast(FlagDetailToast.DeleteFailed)
+                }
+            }
+        deleteJob.getAndSet(job)?.cancel()
     }
 
     /** 차단한 깃발 화면의 '차단 목록 보기'(iOS `FestivalFlagDetailView` `trackAction(.openBlockedList)` → `blockedListTapped`). */
@@ -271,7 +311,7 @@ class FlagDetailViewModel(
                     try {
                         val detail = detailUseCase.detail(flagId)
                         onLoaded(generation, detail, clock.instant())
-                        if (detail.isBearer == true && isTransferable(flagId)) onTransferable(generation)
+                        if (detail.isBearer == true && isOwner(flagId)) onOwned(generation, canTransfer = hasNoCoBearers(flagId))
                         return@intent
                     } catch (cancellation: CancellationException) {
                         throw cancellation
@@ -355,11 +395,19 @@ class FlagDetailViewModel(
         reportJob.getAndSet(job)?.cancel()
     }
 
-    /** 원래 기수이고 공동 기수가 없으면 옮길 수 있다(서버도 403 `FLAG_NOT_OWNER` · 409 `FLAG_HAS_CO_BEARERS`로 거절). 읽지 못하면 메뉴를 두지 않는다. */
-    private suspend fun isTransferable(flagId: String): Boolean = try {
-        val owned = bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }
+    /** 원래 기수만 지우고 옮길 수 있다(서버도 403 `FLAG_NOT_OWNER`로 거절). 읽지 못하면 메뉴를 두지 않는다. */
+    private suspend fun isOwner(flagId: String): Boolean = try {
+        bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }?.isOwner == true
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        false
+    }
+
+    /** 공동 기수가 없어야 옮길 수 있다(서버도 409 `FLAG_HAS_CO_BEARERS`로 거절). 읽지 못하면 옮기기를 두지 않는다. */
+    private suspend fun hasNoCoBearers(flagId: String): Boolean = try {
         // 기수 보드의 coBearers에는 원래 기수도 들어 있다.
-        owned?.isOwner == true && bearerUseCase.fetchBoard(flagId = flagId).coBearers.size <= 1
+        bearerUseCase.fetchBoard(flagId = flagId).coBearers.size <= 1
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {
@@ -408,8 +456,8 @@ class FlagDetailViewModel(
         }
     }
 
-    private fun onTransferable(generation: Int) = intent {
-        reduce { if (generation != state.loadGeneration) state else state.copy(canTransferFestival = true) }
+    private fun onOwned(generation: Int, canTransfer: Boolean) = intent {
+        reduce { if (generation != state.loadGeneration) state else state.copy(canDeleteFlag = true, canTransferFestival = canTransfer) }
     }
 
     internal fun onLoadFailed(generation: Int, error: FestivalFlagDetailError) = intent {

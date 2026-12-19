@@ -229,6 +229,24 @@ class FlagRequest(@PublishedApi internal val client: HttpClient) {
         }
     }
 
+    /** `DELETE api/v1/flags/{id}`. 원래 기수만 지운다(백엔드 #531). 2xx면 본문을 보지 않는다. */
+    suspend fun deleteFlag(flagId: String, expectedSessionId: String) {
+        unwrapAuth {
+            client.festiCoreExchange(
+                block = {
+                    method = HttpMethod.Delete
+                    url(FlagApi.detail(flagId))
+                    bearerAuthorization(expectedSessionId)
+                },
+            ) { response ->
+                if (!response.status.isSuccess()) {
+                    val error = response.bodyAsText().errorBodyOrNull()
+                    throw NetworkError.Http(response.status.value, error?.code, error?.message)
+                }
+            }
+        }
+    }
+
     /**
      * `POST api/v1/bearer/claim` `{festivalId, code}` + `X-Device-Id`. Bearer 대상.
      * 실패 본문의 `data.retryAfter` · `data.remainingAttempts`를 호출하는 쪽이 읽도록 2xx가 아니어도 상태와 원문을 돌려준다(iOS `sendResponse`).
