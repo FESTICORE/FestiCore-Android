@@ -72,12 +72,16 @@ internal class BearerUseCaseImpl(
     override suspend fun fetchFollowedFlags(festivalId: String?): List<BearerFollowedFlag> = repository.fetchFollowedFlags(festivalId)
 
     override suspend fun fetchFestival(festivalId: String): BearerFestival {
-        // 라이브 보드를 안 열어 팩이 없으면 여기서 받아 존 선택이 비지 않게 한다.
-        val cached = packSyncService.cachedPack(festivalId) ?: syncedPack(festivalId)
-        val pack = cached?.let { BearerPackDto.parse(it.pack) }
-            ?: return BearerFestival(festivalId, name = null, zones = emptyList())
-        return pack.toDomain(festivalId)
+        val cached = packSyncService.cachedPack(festivalId)?.let { decodeFestival(it, festivalId) }
+        if (cached != null && cached.zones.isNotEmpty()) return cached
+        // 라이브 보드를 안 열었거나 존이 없던 예전 팩이면 여기서 새로 받아 존 선택이 비지 않게 한다.
+        return syncedPack(festivalId)?.let { decodeFestival(it, festivalId) }
+            ?: cached
+            ?: BearerFestival(festivalId, name = null, zones = emptyList())
     }
+
+    private fun decodeFestival(cached: CachedFestivalPack, festivalId: String): BearerFestival? =
+        BearerPackDto.parse(cached.pack)?.toDomain(festivalId)
 
     private suspend fun syncedPack(festivalId: String): CachedFestivalPack? = try {
         when (val result = packSyncService.sync(festivalId)) {
