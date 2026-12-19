@@ -18,7 +18,7 @@ object AndroidConfig {
     const val MIN_SDK = 26
     const val JVM_TOOLCHAIN = 21
     const val APPLICATION_ID = "io.festiCore.co"
-    const val VERSION_NAME = "1.0.0"
+    const val VERSION_NAME = "1.0.3"
 }
 
 /** Java 예약어인 interface는 contract로 바꾼다. */
