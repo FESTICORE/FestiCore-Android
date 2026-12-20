@@ -10,6 +10,7 @@ dependencies {
     api(project(":feature:bearer:interface"))
     implementation(project(":domain:bearer:interface"))
     implementation(project(":service:analytics:interface"))
+    implementation(project(":service:metrics:interface"))
     implementation(project(":domain:festival:interface"))
     implementation(project(":ui:designkit"))
     implementation(project(":ui:sharedui"))

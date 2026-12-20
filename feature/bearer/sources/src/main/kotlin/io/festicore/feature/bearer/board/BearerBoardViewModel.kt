@@ -15,6 +15,11 @@ import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricProperty
+import io.festicore.service.metrics.MetricsRecorder
+import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
@@ -45,6 +50,7 @@ class BearerBoardViewModel(
     private val bearerUseCase: BearerUseCase,
     private val clock: Clock = Clock.systemUTC(),
     private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
+    private val metrics: MetricsRecorder = NoopMetricsRecorder,
 ) : ViewModel(),
     OrbitContainerHost<BearerBoardState, BearerBoardState, BearerBoardSideEffect> {
     override val container =
@@ -433,6 +439,14 @@ class BearerBoardViewModel(
         postSideEffect(BearerBoardSideEffect.CheckHaptic)
         expireCheck(state.checkSequence)
         val flagId = state.flagId
+        // 깃발 상태 · 위치 변경은 모두 오프라인 대기열을 거쳐 보낸다.
+        metrics.record(
+            MetricEvent(
+                MetricName.StatusUpdate,
+                festivalId = state.festivalId,
+                props = mapOf("kind" to MetricProperty.Text("flag"), "queued" to MetricProperty.Flag(true)),
+            ),
+        )
         intent { bearerUseCase.enqueueStatus(flagId = flagId, ownerUserId = ownerUserId, request = request) }
     }
 

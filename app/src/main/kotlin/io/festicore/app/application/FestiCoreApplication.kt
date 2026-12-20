@@ -18,6 +18,7 @@ import io.festicore.service.config.FirebaseValues
 import io.festicore.service.device.DevicePushService
 import io.festicore.service.liveupdate.LiveUpdateController
 import io.festicore.service.liveupdate.LiveUpdateHost
+import io.festicore.service.metrics.MetricsRecorder
 import io.festicore.ui.sharedui.remoteimage.installFestiCoreImageLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,14 @@ class FestiCoreApplication :
             .setPackage(packageName)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    /** 화면이 모두 가려지면(앱 백그라운드 진입) 멈추기 전에 쌓인 운영 지표를 보낸다. */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level == TRIM_MEMORY_UI_HIDDEN) {
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch { runCatching { get<MetricsRecorder>().flush() } }
+        }
     }
 
     override fun onCreate() {

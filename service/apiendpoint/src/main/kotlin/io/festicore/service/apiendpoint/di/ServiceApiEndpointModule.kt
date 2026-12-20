@@ -5,6 +5,7 @@ import io.festicore.service.apiendpoint.crew.CrewRequest
 import io.festicore.service.apiendpoint.device.DeviceRequest
 import io.festicore.service.apiendpoint.festival.FestivalPackRequest
 import io.festicore.service.apiendpoint.flag.FlagRequest
+import io.festicore.service.apiendpoint.metrics.MetricsRequest
 import io.festicore.service.apiendpoint.notice.NoticeRequest
 import io.festicore.service.apiendpoint.usernotification.UserNotificationRequest
 import org.koin.dsl.module
@@ -16,6 +17,7 @@ val serviceApiEndpointModule = module {
     single { CrewRequest(get()) }
     single { FestivalPackRequest(get()) }
     single { FlagRequest(get()) }
+    single { MetricsRequest(get()) }
     single { NoticeRequest(get()) }
     single { UserNotificationRequest(get()) }
 }

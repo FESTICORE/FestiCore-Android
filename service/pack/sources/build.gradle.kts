@@ -11,6 +11,7 @@ dependencies {
     api(project(":service:pack:interface"))
     implementation(project(":core:network:sources"))
     implementation(project(":service:api"))
+    implementation(project(":service:metrics:interface"))
     implementation(libs.lib("kotlinx-coroutines-core"))
 
     implementation(platform(libs.lib("koin-bom")))

@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":core:network:interface"))
     implementation(project(":core:logger"))
     implementation(project(":service:auth:interface"))
+    implementation(project(":service:metrics:interface"))
     implementation(project(":domain:auth:interface"))
     implementation(libs.lib("kotlinx-coroutines-core"))
     implementation(libs.lib("androidx-core"))

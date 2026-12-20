@@ -21,6 +21,11 @@ import io.festicore.service.analytics.event.FlagFollowData
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricProperty
+import io.festicore.service.metrics.MetricsRecorder
+import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Clock
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
@@ -46,6 +51,7 @@ class FlagDetailViewModel(
     private val bearerUseCase: BearerUseCase,
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    private val metrics: MetricsRecorder = NoopMetricsRecorder,
 ) : ViewModel(),
     OrbitContainerHost<FlagDetailState, FlagDetailState, FlagDetailSideEffect> {
     override val container =
@@ -518,6 +524,17 @@ class FlagDetailViewModel(
     }
 
     internal fun onLoadFailed(generation: Int, error: FestivalFlagDetailError) = intent {
+        // 받은 상세를 둔 채 오프라인으로 바뀌는 처음 한 번만 서버 운영 지표 offline.open을 남긴다.
+        val becomesOffline = generation == state.loadGeneration &&
+            error !is FestivalFlagDetailError.Blocked &&
+            error !is FestivalFlagDetailError.NotFound &&
+            state.detail != null &&
+            !state.isOffline
+        if (becomesOffline) {
+            metrics.record(
+                MetricEvent(MetricName.OfflineOpen, props = mapOf("screen" to MetricProperty.Text(AnalyticsScreen.FlagDetail.rawValue))),
+            )
+        }
         reduce {
             when {
                 generation != state.loadGeneration -> state

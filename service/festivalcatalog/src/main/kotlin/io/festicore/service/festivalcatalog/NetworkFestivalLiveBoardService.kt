@@ -10,7 +10,13 @@ import io.festicore.domain.festival.sources.service.FestivalLiveBoardServiceErro
 import io.festicore.domain.festival.sources.service.isValidFestivalId
 import io.festicore.service.festivalcatalog.endpoint.FestivalLiveBoardRequest
 import io.festicore.service.festivalcatalog.endpoint.FestivalLiveResponse
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricProperty
+import io.festicore.service.metrics.MetricsRecorder
+import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Instant
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -32,6 +38,7 @@ class NetworkFestivalLiveBoardService(
     private val deviceId: suspend () -> String,
     private val currentSessionId: suspend () -> String?,
     private val now: () -> Instant = Instant::now,
+    private val metrics: MetricsRecorder = NoopMetricsRecorder,
 ) : FestivalLiveBoardService {
     private class CachedBoard(
         val etag: String?,
@@ -64,12 +71,27 @@ class NetworkFestivalLiveBoardService(
             if (sessionId == null) null else cachedBoards[festivalId]?.etag
         }
 
-        val response = api.live(
+        val response = try {
+            api.live(
+                festivalId,
+                device,
+                etag,
+                expectedSessionId = sessionId,
+                boardSerializer = FestivalLiveBoardDto.serializer(),
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            recordPoll(festivalId, MetricProperty.Text(POLL_ERROR))
+            throw e
+        }
+        recordPoll(
             festivalId,
-            device,
-            etag,
-            expectedSessionId = sessionId,
-            boardSerializer = FestivalLiveBoardDto.serializer(),
+            when (response) {
+                is FestivalLiveResponse.Loaded -> MetricProperty.Number(200)
+                is FestivalLiveResponse.NotModified -> MetricProperty.Number(304)
+                is FestivalLiveResponse.RateLimited, is FestivalLiveResponse.FestivalNotFound -> MetricProperty.Text(POLL_ERROR)
+            },
         )
         val board = lock.withLock { response.toBoard(festivalId, sessionId) }
         // 라이브 상태를 확인한 시각이다. 깃발 프로필 요청이 오래 걸려도 그 뒤로 미루지 않는다.
@@ -106,6 +128,11 @@ class NetworkFestivalLiveBoardService(
         return lock.withLock { if (cachedSessionId != sessionId) null else lastFetches[festivalId] }
     }
 
+    /** 서버 운영 지표 live.poll. 상태는 200 · 304가 아니면 `err`다. */
+    private fun recordPoll(festivalId: String, status: MetricProperty) {
+        metrics.record(MetricEvent(MetricName.LivePoll, festivalId = festivalId, props = mapOf("status" to status)))
+    }
+
     /** [lock] 안에서 부른다. */
     private fun FestivalLiveResponse<FestivalLiveBoardDto>.toBoard(festivalId: String, sessionId: String?): FestivalLiveBoardDto =
         when (this) {
@@ -134,6 +161,8 @@ class NetworkFestivalLiveBoardService(
         }
 
     companion object {
+        private const val POLL_ERROR = "err"
+
         /** `Retry-After`가 없거나 숫자가 아닐 때 기다리는 시간. iOS 35초. */
         val DEFAULT_RETRY_AFTER: Duration = 35.seconds
 

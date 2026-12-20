@@ -6,6 +6,7 @@ import io.festicore.service.auth.di.serviceAuthModule
 import io.festicore.service.device.di.serviceDeviceModule
 import io.festicore.service.festivalcatalog.di.serviceFestivalCatalogModule
 import io.festicore.service.liveupdate.di.serviceLiveUpdateModule
+import io.festicore.service.metrics.di.serviceMetricsModule
 import io.festicore.service.pack.di.servicePackModule
 import org.koin.core.module.Module
 
@@ -17,5 +18,6 @@ fun serviceModules(baseUrl: String): List<Module> = listOf(
     serviceDeviceModule,
     serviceFestivalCatalogModule(baseUrl = baseUrl),
     serviceLiveUpdateModule,
+    serviceMetricsModule,
     servicePackModule(baseUrl = baseUrl),
 )

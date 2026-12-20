@@ -3,6 +3,10 @@ package io.festicore.service.device.push
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import io.festicore.service.device.DevicePushService
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricProperty
+import io.festicore.service.metrics.MetricsRecorder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +23,7 @@ class FestiCoreMessagingService :
     FirebaseMessagingService(),
     KoinComponent {
     private val push: DevicePushService by inject()
+    private val metrics: MetricsRecorder by inject()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNewToken(token: String) {
@@ -26,6 +31,7 @@ class FestiCoreMessagingService :
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        recordPushReceived(message.data)
         PushNotifications.show(
             context = this,
             title = message.notification?.title ?: message.data["title"],
@@ -33,6 +39,20 @@ class FestiCoreMessagingService :
             data = message.data,
             id = message.messageId,
         )
+    }
+
+    /** 서버 운영 지표 push.received. 제목 · 본문 · 토큰은 보내지 않고 알림 종류와 축제 ID만 쓴다. 앱이 받은 FCM 메시지만 센다. */
+    private fun recordPushReceived(data: Map<String, String>) {
+        // 지표 때문에 알림 표시가 막히면 안 된다.
+        runCatching {
+            metrics.record(
+                MetricEvent(
+                    MetricName.PushReceived,
+                    festivalId = data["festivalId"],
+                    props = mapOf("type" to MetricProperty.Text(data["type"] ?: data["route"] ?: "unknown")),
+                ),
+            )
+        }
     }
 
     override fun onDestroy() {

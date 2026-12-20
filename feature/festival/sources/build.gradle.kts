@@ -13,6 +13,7 @@ dependencies {
     val libs = catalog
     api(project(":feature:festival:interface"))
     implementation(project(":service:analytics:interface"))
+    implementation(project(":service:metrics:interface"))
     implementation(project(":core:location:interface"))
     implementation(project(":domain:festival:interface"))
     implementation(project(":domain:bearer:interface"))
