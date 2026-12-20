@@ -13,7 +13,7 @@ import org.koin.dsl.module
 fun servicePackModule(baseUrl: String): Module = module {
     single { PackCache(File(androidContext().filesDir, PACK_DIRECTORY), get()) }
     // 요청 세대 · 삭제 횟수를 들고 있으므로 하나만 둔다.
-    single<PackSyncService> { NetworkPackSyncService(get(), createFestiCoreWebSocketClient(baseUrl)) }
+    single<PackSyncService> { NetworkPackSyncService(get(), createFestiCoreWebSocketClient(baseUrl), metrics = get()) }
 }
 
 private const val PACK_DIRECTORY = "festicore/packs"

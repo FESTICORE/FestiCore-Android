@@ -4,11 +4,16 @@ import io.festicore.core.network.websocket.FestiCoreWebSocket
 import io.festicore.core.network.websocket.FestiCoreWebSocketClient
 import io.festicore.core.network.websocket.WebSocketError
 import io.festicore.service.api.festival.FestivalApi
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricsRecorder
+import io.festicore.service.metrics.NoopMetricsRecorder
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -30,6 +35,7 @@ class NetworkPackSyncService(
     private val rejectedHandshakeRetry: Duration = 300.seconds,
     private val downloadRetryBudget: Duration = 30.seconds,
     private val newRequestId: () -> String = { UUID.randomUUID().toString().lowercase() },
+    private val metrics: MetricsRecorder = NoopMetricsRecorder,
 ) : PackSyncService {
     private val lock = Mutex()
     private val requestGeneration = HashMap<String, Int>()
@@ -53,6 +59,7 @@ class NetworkPackSyncService(
 
     override fun download(festivalId: String): Flow<PackDownloadEvent> = channelFlow {
         if (!isValidFestivalId(festivalId)) throw PackSyncError.InvalidFestivalId()
+        val startedAt = TimeSource.Monotonic.markNow()
         val socket = connect()
         try {
             var attempts = 0
@@ -69,6 +76,16 @@ class NetworkPackSyncService(
                 )
                 when (result) {
                     is PackSyncResult.Updated, is PackSyncResult.NotModified -> {
+                        // 실제로 받은 팩만 센다. 변경이 없으면 내려받은 것이 없다.
+                        if (result is PackSyncResult.Updated) {
+                            metrics.record(
+                                MetricEvent(
+                                    MetricName.PackDownload,
+                                    festivalId = festivalId,
+                                    value = startedAt.elapsedNow().inWholeMilliseconds,
+                                ),
+                            )
+                        }
                         send(PackDownloadEvent.Finished(result))
                         return@channelFlow
                     }

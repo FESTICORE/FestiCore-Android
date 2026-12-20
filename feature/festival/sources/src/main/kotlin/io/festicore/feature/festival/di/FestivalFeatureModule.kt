@@ -55,6 +55,7 @@ val festivalFeatureModule = module {
             flagUseCase = get(),
             analyticsUseCase = get(),
             bearerUseCase = get(),
+            metrics = get(),
         )
     }
     // 인자: 축제 ID, 목록이 가진 카탈로그(iOS가 목록 상태를 복사해 push하는 것과 같은 자리).
@@ -73,6 +74,7 @@ val festivalFeatureModule = module {
             analyticsUseCase = get(),
             locationClient = get(),
             mapsClient = get(),
+            metrics = get(),
         )
     }
     // 인자: 축제 ID, 처음 고를 존 ID(경로 값, null 가능). 둘 다 문자열이라 순서로 꺼낸다.

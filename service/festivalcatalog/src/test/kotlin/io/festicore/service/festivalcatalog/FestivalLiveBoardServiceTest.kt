@@ -10,6 +10,10 @@ import io.festicore.service.festivalcatalog.endpoint.FestivalOfficialNewsRequest
 import io.festicore.service.festivalcatalog.endpoint.FestivalScheduleRequest
 import io.festicore.service.festivalcatalog.storage.FestivalCatalogCache
 import io.festicore.service.festivalcatalog.url.FestivalImageUrlResolver
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricProperty
+import io.festicore.service.metrics.MetricsRecorder
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -60,11 +64,21 @@ class FestivalLiveBoardServiceTest {
     )
     private val api = FestivalLiveBoardRequest(client)
 
+    private val polls = mutableListOf<MetricEvent>()
+    private val metrics = object : MetricsRecorder {
+        override fun record(event: MetricEvent) {
+            polls += event
+        }
+
+        override suspend fun flush() = Unit
+    }
+
     private val service = NetworkFestivalLiveBoardService(
         api = api,
         deviceId = { "00000000-0000-4000-8000-000000000001" },
         currentSessionId = { sessionId },
         now = { now },
+        metrics = metrics,
     )
 
     private fun MockRequestHandleScope.json(
@@ -114,6 +128,36 @@ class FestivalLiveBoardServiceTest {
         assertEquals(first.board, second.board)
         assertEquals(listOf("flg_a"), second.flags.map { it.id })
         assertEquals(now, second.receivedAt)
+    }
+
+    @Test
+    fun `라이브 조회마다 live poll을 남기고 200 304 외에는 err다`() = runTest {
+        service.refresh("fst_a")
+        live = { json("", HttpStatusCode.NotModified) }
+        service.refresh("fst_a")
+        live = { json("""{"code":"RATE_LIMITED","data":null,"message":"x"}""", HttpStatusCode.TooManyRequests) }
+        failure { service.refresh("fst_a") }
+        now = now.plusSeconds(35)
+        live = { json("""{"code":"X","data":null,"message":"x"}""", HttpStatusCode.InternalServerError) }
+        failure { service.refresh("fst_a") }
+
+        assertTrue(polls.all { it.name == MetricName.LivePoll && it.festivalId == "fst_a" })
+        assertEquals(
+            listOf<MetricProperty>(
+                MetricProperty.Number(200),
+                MetricProperty.Number(304),
+                MetricProperty.Text("err"),
+                MetricProperty.Text("err"),
+            ),
+            polls.map { it.props.getValue("status") },
+        )
+    }
+
+    @Test
+    fun `네트워크 요청 없이 끝난 조회는 live poll을 남기지 않는다`() = runTest {
+        failure { service.refresh("bad id") }
+
+        assertEquals(emptyList<MetricEvent>(), polls)
     }
 
     @Test

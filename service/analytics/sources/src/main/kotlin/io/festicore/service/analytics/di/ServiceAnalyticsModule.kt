@@ -22,6 +22,7 @@ val serviceAnalyticsModule: Module = module {
             firebase = { FestiCoreAnalyticsConfiguration.firebase },
             collectionEnabled = { FestiCoreAnalyticsConfiguration.collectionEnabled },
             updateCollection = FestiCoreAnalyticsConfiguration::setCollectionEnabled,
+            metrics = get(),
         )
     }
 }

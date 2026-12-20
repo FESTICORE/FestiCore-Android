@@ -40,6 +40,7 @@ fun serviceFestivalCatalogModule(baseUrl: String): Module = module {
             api = get(),
             deviceId = get<DeviceInstallationService>()::installationDeviceId,
             currentSessionId = get<AuthSession>()::currentSessionId,
+            metrics = get(),
         )
     }
     single<FestivalOfficialNewsService> { NetworkFestivalOfficialNewsService(get()) }

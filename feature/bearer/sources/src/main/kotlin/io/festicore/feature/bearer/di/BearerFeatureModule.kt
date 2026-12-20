@@ -50,6 +50,7 @@ val bearerFeatureModule = module {
             viewerUserId = params.get<String?>(2),
             bearerUseCase = get(),
             analyticsUseCase = get(),
+            metrics = get(),
         )
     }
     // 인자: 옮길 깃발 id(깃발 상세 메뉴).

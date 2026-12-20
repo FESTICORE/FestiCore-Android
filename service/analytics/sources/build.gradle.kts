@@ -8,6 +8,7 @@ plugins {
 dependencies {
     val libs = catalog
     api(project(":service:analytics:interface"))
+    implementation(project(":service:metrics:interface"))
     implementation(project(":core:logger"))
     implementation(project(":core:storage:interface"))
     implementation(platform(libs.lib("firebase-bom")))

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.festicore.app.application.AppearanceModeProvider
+import io.festicore.app.application.ColdStartMetric
 import io.festicore.app.application.MainActivityProvider
 import io.festicore.app.application.applySystemBarStyle
 import io.festicore.app.deeplink.AppDeeplinkBridge
@@ -19,6 +20,7 @@ import io.festicore.service.ads.NativeAdEnvironment
 import io.festicore.service.ads.NativeAdHost
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.view.LocalAnalyticsUseCase
+import io.festicore.service.metrics.MetricsRecorder
 import io.festicore.ui.designkit.theme.FestiCoreTheme
 import org.koin.android.ext.android.inject
 
@@ -27,6 +29,7 @@ class MainActivity : ComponentActivity() {
     private val deeplinkBridge: AppDeeplinkBridge by inject()
     private val appearanceModeStore: AppearanceModeStore by inject()
     private val analyticsUseCase: AnalyticsUseCase by inject()
+    private val metrics: MetricsRecorder by inject()
 
     /** 첫 화면을 그릴 수 있는지. 그 전까지 시스템 스플래시(staticInk)를 남겨 빈 화면 · 상태바가 보이지 않게 한다. */
     private var isLaunchContentReady = false
@@ -47,7 +50,12 @@ class MainActivity : ComponentActivity() {
                     CompositionLocalProvider(LocalAnalyticsUseCase provides analyticsUseCase) {
                         FestiCoreTheme {
                             NativeAdHost(this@MainActivity, nativeAdEnvironment) {
-                                AppFlow(onLaunchContentReady = { isLaunchContentReady = true })
+                                AppFlow(
+                                    onLaunchContentReady = {
+                                        isLaunchContentReady = true
+                                        ColdStartMetric.recordOnce(metrics)
+                                    },
+                                )
                             }
                         }
                     }

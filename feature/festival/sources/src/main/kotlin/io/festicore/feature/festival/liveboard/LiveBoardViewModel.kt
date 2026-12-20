@@ -34,6 +34,11 @@ import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
 import io.festicore.service.analytics.usecase.journey
+import io.festicore.service.metrics.MetricEvent
+import io.festicore.service.metrics.MetricName
+import io.festicore.service.metrics.MetricProperty
+import io.festicore.service.metrics.MetricsRecorder
+import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
@@ -73,6 +78,7 @@ class LiveBoardViewModel(
     private val mapsClient: MapsClient,
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
+    private val metrics: MetricsRecorder = NoopMetricsRecorder,
 ) : ViewModel(),
     OrbitContainerHost<LiveBoardState, LiveBoardState, LiveBoardSideEffect> {
     // 생성 블록이 자기 상태 흐름을 읽어 타입을 적는다.
@@ -738,6 +744,16 @@ class LiveBoardViewModel(
 
     private suspend fun onPackFailed(festivalId: String) = subIntent {
         if (state.festivalId != festivalId) return@subIntent
+        // 라이브 보드가 오프라인으로 바뀌는 처음 한 번만 서버 운영 지표 offline.open을 남긴다.
+        if (state.connection != LiveBoardConnection.Offline) {
+            metrics.record(
+                MetricEvent(
+                    MetricName.OfflineOpen,
+                    festivalId = festivalId,
+                    props = mapOf("screen" to MetricProperty.Text(AnalyticsScreen.LiveBoard.rawValue)),
+                ),
+            )
+        }
         reduce { state.copy(packWatchFailed = true, connection = LiveBoardConnection.Offline) }
     }
 
