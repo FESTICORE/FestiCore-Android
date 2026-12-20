@@ -132,8 +132,10 @@ fun FestivalListScreen(
         onSearchOpened = viewModel::onSearchOpened,
         onSearchClosed = viewModel::onSearchClosed,
         onSearchQueryChanged = viewModel::onSearchQueryChanged,
+        onRecentSearchSelected = viewModel::onRecentSearchSelected,
         onListFilterChanged = viewModel::onListFilterChanged,
         onRefreshRequested = viewModel::onRefreshRequested,
+        onRetryRequested = viewModel::onRetryTapped,
         onLoadMoreFestivals = viewModel::onLoadMoreFestivals,
         onSelectFestival = viewModel::onSelectFestival,
         onTicketLinkTapped = viewModel::onTicketLinkTapped,
@@ -189,8 +191,10 @@ fun FestivalListContent(
     onSearchOpened: () -> Unit = {},
     onSearchClosed: () -> Unit = {},
     onSearchQueryChanged: (String) -> Unit = {},
+    onRecentSearchSelected: (String) -> Unit = {},
     onListFilterChanged: (FestivalListFilter) -> Unit = {},
     onRefreshRequested: () -> Unit = {},
+    onRetryRequested: () -> Unit = {},
     onLoadMoreFestivals: () -> Unit = {},
     onSelectFestival: (String) -> Unit = {},
     onTicketLinkTapped: (String) -> Unit = {},
@@ -244,7 +248,8 @@ fun FestivalListContent(
                     now = now,
                     onSearchClosed = onSearchClosed,
                     onSearchQueryChanged = onSearchQueryChanged,
-                    onRefreshRequested = onRefreshRequested,
+                    onRecentSearchSelected = onRecentSearchSelected,
+                    onRetryRequested = onRetryRequested,
                     onSelectFestival = onSelectFestival,
                     onRecentSearchSubmitted = onRecentSearchSubmitted,
                     onRecentSearchRemoved = onRecentSearchRemoved,
@@ -257,6 +262,7 @@ fun FestivalListContent(
                     onSearchOpened = onSearchOpened,
                     onListFilterChanged = onListFilterChanged,
                     onRefreshRequested = onRefreshRequested,
+                    onRetryRequested = onRetryRequested,
                     onLoadMoreFestivals = onLoadMoreFestivals,
                     onSelectFestival = onSelectFestival,
                     onTicketLinkTapped = onTicketLinkTapped,
@@ -276,6 +282,7 @@ private fun ListMode(
     onSearchOpened: () -> Unit,
     onListFilterChanged: (FestivalListFilter) -> Unit,
     onRefreshRequested: () -> Unit,
+    onRetryRequested: () -> Unit,
     onLoadMoreFestivals: () -> Unit,
     onSelectFestival: (String) -> Unit,
     onTicketLinkTapped: (String) -> Unit,
@@ -320,7 +327,7 @@ private fun ListMode(
                 when {
                     state.showsListSkeleton -> item(key = "skeleton") { FestivalListSkeleton() }
 
-                    visibleFestivals.isEmpty() -> item(key = "empty") { ListEmptyCard(state, onRefreshRequested, onListFilterChanged) }
+                    visibleFestivals.isEmpty() -> item(key = "empty") { ListEmptyCard(state, onRetryRequested, onListFilterChanged) }
 
                     else -> {
                         itemsIndexed(visibleFestivals, key = { _, festival -> festival.id }) { index, festival ->
@@ -366,7 +373,7 @@ private fun Guide(filter: FestivalListFilter) {
 @Composable
 private fun ListEmptyCard(
     state: FestivalListState,
-    onRefreshRequested: () -> Unit,
+    onRetryRequested: () -> Unit,
     onListFilterChanged: (FestivalListFilter) -> Unit,
 ) {
     if (state.festivals.isEmpty()) {
@@ -374,7 +381,7 @@ private fun ListEmptyCard(
             icon = R.drawable.ic_bell,
             title = "불러온 페스티벌이 없어요",
             message = if (state.hasCatalogFailure) "연결을 확인하고 다시 시도해 주세요." else "새 페스티벌이 등록되면 여기에 표시해요.",
-            action = if (state.hasCatalogFailure) FCCardAction("다시 시도", onClick = onRefreshRequested) else null,
+            action = if (state.hasCatalogFailure) FCCardAction("다시 시도", onClick = onRetryRequested) else null,
         )
     } else {
         FCEmptyCard(
@@ -462,7 +469,8 @@ private fun SearchMode(
     now: Instant,
     onSearchClosed: () -> Unit,
     onSearchQueryChanged: (String) -> Unit,
-    onRefreshRequested: () -> Unit,
+    onRecentSearchSelected: (String) -> Unit,
+    onRetryRequested: () -> Unit,
     onSelectFestival: (String) -> Unit,
     onRecentSearchSubmitted: (String) -> Unit,
     onRecentSearchRemoved: (String) -> Unit,
@@ -503,7 +511,7 @@ private fun SearchMode(
                 query.isEmpty() -> recentAndUpcoming(
                     state,
                     now,
-                    onSearchQueryChanged,
+                    onRecentSearchSelected,
                     onRecentSearchRemoved,
                     onRecentSearchesCleared,
                     onSelectFestival,
@@ -520,7 +528,7 @@ private fun SearchMode(
                             title = "페스티벌을 불러오지 못했어요",
                             message = "연결을 확인하고 다시 시도해 주세요.",
                             modifier = Modifier.padding(FestiCoreSpacing.paddingP16),
-                            action = FCCardAction("다시 시도", onClick = onRefreshRequested),
+                            action = FCCardAction("다시 시도", onClick = onRetryRequested),
                         )
                     }
 
@@ -533,7 +541,7 @@ private fun SearchMode(
 private fun LazyListScope.recentAndUpcoming(
     state: FestivalListState,
     now: Instant,
-    onSearchQueryChanged: (String) -> Unit,
+    onRecentSearchSelected: (String) -> Unit,
     onRecentSearchRemoved: (String) -> Unit,
     onRecentSearchesCleared: () -> Unit,
     onSelectFestival: (String) -> Unit,
@@ -545,7 +553,7 @@ private fun LazyListScope.recentAndUpcoming(
                 state.recentSearches.forEach { keyword ->
                     FCRecentKeyword(
                         keyword = keyword,
-                        onSelect = { onSearchQueryChanged(keyword) },
+                        onSelect = { onRecentSearchSelected(keyword) },
                         onDelete = { onRecentSearchRemoved(keyword) },
                     )
                 }

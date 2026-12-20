@@ -65,7 +65,10 @@ class BearerProfileViewModel(
         load()
     }
 
-    fun onRetryTapped() = onAppear()
+    fun onRetryTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.BearerProfile)
+        onAppear()
+    }
 
     fun onNameChanged(text: String) = intent {
         reduce { state.copy(name = prefix(text, BearerProfileState.NAME_MAX), nameError = null, saveError = null) }
@@ -85,12 +88,12 @@ class BearerProfileViewModel(
     }
 
     fun onZoneTapped(zoneId: String) = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenZone, AnalyticsScreen.BearerProfile)
+        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerProfile)
         reduce { state.copy(homeZoneId = if (state.homeZoneId == zoneId) null else zoneId) }
     }
 
     fun onPlanVisibleChanged(isVisible: Boolean) = intent {
-        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerProfile)
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.BearerProfile)
         reduce { state.copy(planVisible = isVisible) }
     }
 

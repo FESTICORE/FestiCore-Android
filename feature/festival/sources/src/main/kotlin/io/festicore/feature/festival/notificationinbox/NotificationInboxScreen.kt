@@ -112,7 +112,10 @@ fun NotificationInboxScreen(
         state = state,
         now = now,
         modifier = modifier,
-        onBack = onBack,
+        onBack = {
+            viewModel.onBackTapped()
+            onBack()
+        },
         onRetryTapped = viewModel::onRetryTapped,
         onEditTapped = viewModel::onEditTapped,
         onCancelSelectionTapped = viewModel::onCancelSelectionTapped,

@@ -46,7 +46,7 @@ class BearerPlanPickViewModel(
     }
 
     fun onDoneTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.Finish, AnalyticsScreen.BearerPlanPick)
+        analyticsUseCase.action(AnalyticsButton.Save, AnalyticsScreen.BearerPlanPick)
         postSideEffect(BearerPlanPickSideEffect.Picked(setIds = state.orderedPlan))
     }
 

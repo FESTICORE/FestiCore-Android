@@ -189,6 +189,12 @@ class LiveBoardViewModel(
         reduce { state.copy(switcher = items) }
     }
 
+    /** 상단 뒤로 버튼(iOS `backToFestivalList`). 시스템 뒤로는 내비게이션이 맡아 남기지 않는다. */
+    fun onBackTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.LiveBoard)
+        postSideEffect(LiveBoardSideEffect.BackRequested)
+    }
+
     fun onSwitcherDismissed() = intent {
         analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.FestivalSwitcher)
         reduce { state.copy(switcher = null) }
@@ -208,7 +214,7 @@ class LiveBoardViewModel(
 
     /** 시트 "전체 페스티벌 보기"(iOS `seeAllFestivals` → `backToFestivalList`). */
     fun onSeeAllFestivals() = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenFestivalList, AnalyticsScreen.FestivalSwitcher)
+        analyticsUseCase.action(AnalyticsButton.ShowAll, AnalyticsScreen.FestivalSwitcher)
         reduce { state.copy(switcher = null) }
         postSideEffect(LiveBoardSideEffect.BackRequested)
     }
@@ -261,7 +267,7 @@ class LiveBoardViewModel(
     }
 
     fun onOfficialNewsPostTapped(url: String) = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenLink, AnalyticsScreen.LiveBoard)
+        analyticsUseCase.action(AnalyticsButton.OpenNotice, AnalyticsScreen.LiveBoard)
         postSideEffect(LiveBoardSideEffect.OpenUrl(url))
     }
 

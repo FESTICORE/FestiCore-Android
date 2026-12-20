@@ -90,8 +90,13 @@ class FestivalListViewModel(
         reduce { state.copy(packDownloads = emptyMap()) }
     }
 
-    fun onRefreshRequested() = intent {
-        analyticsUseCase.action(AnalyticsButton.FestivalRefresh, AnalyticsScreen.FestivalList)
+    /** 당겨서 새로고침(iOS `refresh`). 오류 카드의 다시 시도는 [onRetryTapped]가 `retry`로 남긴다. */
+    fun onRefreshRequested() = reloadCatalog(AnalyticsButton.Refresh)
+
+    fun onRetryTapped() = reloadCatalog(AnalyticsButton.Retry)
+
+    private fun reloadCatalog(button: AnalyticsButton) = intent {
+        analyticsUseCase.action(button, AnalyticsScreen.FestivalList)
         reduce { state.copy(viewState = FestivalListViewState.Loading, nextCursor = null) }
         refreshCatalog()
     }
@@ -179,6 +184,12 @@ class FestivalListViewModel(
         val userId = state.userId
         val searches = libraryUseCase.addRecentSearch(query, userId)
         if (state.userId == userId) reduce { state.copy(recentSearches = searches) }
+    }
+
+    /** 최근 검색어를 눌러 검색칸에 채운다(iOS `festivalSearch.select`). */
+    fun onRecentSearchSelected(query: String) {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.FestivalSearch)
+        onSearchQueryChanged(query)
     }
 
     fun onRecentSearchRemoved(query: String) = intent {

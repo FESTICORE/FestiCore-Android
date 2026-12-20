@@ -42,6 +42,17 @@ class BlockedListViewModel(
         reduce { state.copy(list = list, loading = false, loadFailed = list == null) }
     }
 
+    /** 상단 뒤로 버튼(iOS `backTapped`). */
+    fun onBackTapped() {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BlockedList)
+    }
+
+    /** 불러오기 실패의 "다시 시도"(iOS `retryTapped`). */
+    fun onRetryTapped() {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.BlockedList)
+        onAppear()
+    }
+
     fun onUnblockTapped(entry: FestivalBlockedEntry) = intent {
         analyticsUseCase.action(AnalyticsButton.Unblock, AnalyticsScreen.BlockedList)
         if (state.unblocking || state.loading) return@intent

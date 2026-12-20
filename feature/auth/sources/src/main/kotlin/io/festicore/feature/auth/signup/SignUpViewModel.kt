@@ -101,7 +101,7 @@ class SignUpViewModel(
 
     /** 뒤로(시스템 뒤로 포함). iOS와 같이 확정된 로그인 세션은 유지하고 흐름에 닫기를 알린다(`AuthCoordinator.swift:184-204`). */
     fun onCloseTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.SignUp)
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.SignUp)
         postSideEffect(SignUpSideEffect.Closed)
     }
 

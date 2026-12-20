@@ -88,8 +88,18 @@ fun FestivalPrepFlagsScreen(
         state = state,
         onTag = viewModel::onTagSelected,
         onFollow = viewModel::onFollowTapped,
-        onNext = { if (!viewModel.hasPendingFollows) onNext() },
-        onLater = { if (!viewModel.hasPendingFollows) onLater() },
+        onNext = {
+            viewModel.onPrepNextTapped()
+            if (!viewModel.hasPendingFollows) onNext()
+        },
+        onSkip = {
+            viewModel.onPrepSkipTapped()
+            if (!viewModel.hasPendingFollows) onNext()
+        },
+        onLater = {
+            viewModel.onPrepSkipTapped()
+            if (!viewModel.hasPendingFollows) onLater()
+        },
     )
 }
 
@@ -100,6 +110,7 @@ fun FestivalPrepFlagsContent(
     onFollow: (String, Boolean, Int?) -> Unit,
     onNext: () -> Unit,
     onLater: () -> Unit,
+    onSkip: () -> Unit = onNext,
 ) {
     val pending = state.directory.pendingFollows.isNotEmpty()
     val snapshot = state.snapshot
@@ -173,7 +184,7 @@ fun FestivalPrepFlagsContent(
                 ).navigationBarsPadding().padding(FestiCoreSpacing.paddingP16),
                 horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
             ) {
-                FCButton("건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !pending, onClick = onNext)
+                FCButton("건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !pending, onClick = onSkip)
                 FCButton(
                     if (pending) {
                         "저장 중…"

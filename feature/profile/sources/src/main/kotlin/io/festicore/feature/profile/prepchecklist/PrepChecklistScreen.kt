@@ -73,8 +73,18 @@ fun PrepChecklistScreen(
         onToggle = viewModel::onItemToggled,
         onTextChanged = viewModel::onNewItemTextChanged,
         onAdd = viewModel::onAddItemTapped,
-        onDone = { if (!viewModel.hasPendingChecklistWrites) onDone() },
-        onLater = { if (!viewModel.hasPendingChecklistWrites) onLater() },
+        onDone = {
+            viewModel.onChecklistDoneTapped()
+            if (!viewModel.hasPendingChecklistWrites) onDone()
+        },
+        onSkip = {
+            viewModel.onChecklistSkipTapped()
+            if (!viewModel.hasPendingChecklistWrites) onDone()
+        },
+        onLater = {
+            viewModel.onChecklistSkipTapped()
+            if (!viewModel.hasPendingChecklistWrites) onLater()
+        },
     )
 }
 
@@ -86,6 +96,7 @@ fun PrepChecklistContent(
     onAdd: () -> Unit,
     onDone: () -> Unit,
     onLater: () -> Unit,
+    onSkip: () -> Unit = onDone,
 ) {
     val pending = state.pendingChecklistWrites > 0
     Column(
@@ -189,7 +200,7 @@ fun PrepChecklistContent(
                 ),
                 horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
             ) {
-                FCButton("건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !pending, onClick = onDone)
+                FCButton("건너뛰기", style = FCButtonStyle.Ghost, isEnabled = !pending, onClick = onSkip)
                 FCButton(
                     if (pending) "저장 중…" else "준비 완료",
                     modifier = Modifier.weight(1f),

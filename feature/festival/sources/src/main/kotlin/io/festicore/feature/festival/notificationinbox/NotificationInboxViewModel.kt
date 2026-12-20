@@ -40,6 +40,11 @@ class NotificationInboxViewModel(
         fetchPage(before = null)
     }
 
+    /** 상단 뒤로 버튼(iOS `backTapped`). 시스템 뒤로는 내비게이션이 맡아 남기지 않는다. */
+    fun onBackTapped() {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.NotificationInbox)
+    }
+
     fun onRetryTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.NotificationInbox)
         if (state.load != NotificationInboxLoad.Failed) return@intent
@@ -81,7 +86,11 @@ class NotificationInboxViewModel(
      * 다른 경로는 "아직 열 수 없는 알림이에요" 팝업.
      */
     fun onRowTapped(id: String) = intent {
-        analyticsUseCase.action(AnalyticsButton.NotificationRowOpen, AnalyticsScreen.NotificationInbox)
+        // 선택 모드의 행 탭은 iOS처럼 `select`, 일반 탭은 `notification_row_open`.
+        analyticsUseCase.action(
+            if (state.isEditing) AnalyticsButton.Select else AnalyticsButton.NotificationRowOpen,
+            AnalyticsScreen.NotificationInbox,
+        )
         if (state.load != NotificationInboxLoad.Loaded) return@intent
         val item = state.items.firstOrNull { it.id == id } ?: return@intent
         if (state.isEditing) {

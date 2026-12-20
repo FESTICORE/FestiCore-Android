@@ -162,7 +162,7 @@ class BearerBoardViewModel(
 
     /** 존 시트에서 골랐다(iOS `zonePicker(.delegate(.picked))`). */
     fun onZonePicked(zoneId: String) = intent {
-        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerZonePicker)
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerZonePicker)
         pickZone(zoneId = zoneId, zoneLabel = null)
     }
 
@@ -170,7 +170,7 @@ class BearerBoardViewModel(
     fun onZoneLabelPicked(text: String) = intent {
         val label = text.trim()
         if (label.isEmpty()) return@intent
-        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerZonePicker)
+        analyticsUseCase.action(AnalyticsButton.Submit, AnalyticsScreen.BearerZonePicker)
         pickZone(zoneId = null, zoneLabel = label)
     }
 

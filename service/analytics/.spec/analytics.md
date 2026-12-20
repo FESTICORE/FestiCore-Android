@@ -39,16 +39,16 @@ iOS 대응: `Projects/Service/FestiCoreAnalytics/{Interface/Event,Interface/UseC
 11. Firebase는 기존 기본 FirebaseApp이 있을 때만 사용한다. `google_app_id` 등 필수 리소스는 기존 flavor 설정 네 값이 모두 있을 때 빌드에서 생성하며 추적 소스에 값을 쓰지 않는다. SDK 자동 화면 이벤트는 끄고 기존 `screen_view`의 `screen`만 `screen_name`으로 매핑한다. Boolean 속성은 1/0 Long으로 변환한다. Firebase의 광고 ID 수집 및 광고 저장/사용자 데이터/개인화 동의는 비활성이다. `AD_ID` 권한은 AdMob 광고(UMP 동의 뒤)용으로만 선언한다. 동의 후 SDK 자체 세션·참여 등 자동 이벤트는 발생할 수 있다.
 12. Firebase identify는 내부 user ID·로그인 제공자만 연결한다. 로그아웃/탈퇴 reset에서 user ID/제공자를 비우고 `resetAnalyticsData` 후 공통 속성을 다시 등록한다. 수집을 켜기 이전 이벤트와 identify는 재생하지 않으므로 이미 로그인한 사용자가 켜면 다음 로그인까지 익명이다.
 
-| 이벤트            | 이름               | 속성                                                           |
-| ----------------- | ------------------ | -------------------------------------------------------------- |
-| `SignUp`          | `sign_up`          | `method`                                                       |
-| `ScreenView`      | `screen_view`      | `screen`, `referrer`(있을 때만)                                |
-| `UiAction`        | `ui_action`        | `action`, `screen`                                             |
-| `FlagFollow`      | `flag_follow`      | `is_following`                                      |
-| `TimetableAction` | `timetable_action` | `action`                   |
-| `PackSync`        | `pack_sync`        | `result`(`updated` · `not_modified` · `failed`) |
+| 이벤트            | 이름               | 속성                                                                                                                                                                                                         |
+| ----------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SignUp`          | `sign_up`          | `method`                                                                                                                                                                                                     |
+| `ScreenView`      | `screen_view`      | `screen`, `referrer`(있을 때만)                                                                                                                                                                              |
+| `UiAction`        | `ui_action`        | `action`, `screen`                                                                                                                                                                                           |
+| `FlagFollow`      | `flag_follow`      | `is_following`                                                                                                                                                                                               |
+| `TimetableAction` | `timetable_action` | `action`                                                                                                                                                                                                     |
+| `PackSync`        | `pack_sync`        | `result`(`updated` · `not_modified` · `failed`)                                                                                                                                                              |
 | `FestivalJourney` | `festival_journey` | `action`(`festival_selected` · `search_submitted` · `festival_bookmarked` · `festival_unbookmarked` · `ticket_opened` · `live_board_opened` · `directions_opened` · `prep_guide_opened` · `login_completed`) |
-| `CrewAction`      | `crew_action`      | `action`(`created` · `joined` · `left` · `status_changed` · `gather_created` · `gather_responded`), `result`(`success` · `failure`) |
+| `CrewAction`      | `crew_action`      | `action`(`created` · `joined` · `left` · `status_changed` · `gather_created` · `gather_responded`), `result`(`success` · `failure`)                                                                          |
 
 ### 허용 속성 목록 (개인정보 · 토큰 금지)
 
@@ -58,29 +58,29 @@ iOS 대응: `Projects/Service/FestiCoreAnalytics/{Interface/Event,Interface/UseC
 
 ### 호출처 (iOS file:line → Android)
 
-| iOS                                                         | Android                                                                                                               |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `AppDelegate+Configuration.swift:17-18`                     | `FestiCoreApplication.onCreate`                                                                                       |
-| `AuthCoordinator.swift:469-476` identify · sign_up          | `LaunchLoginViewModel.acceptLogin`(로그인 성공 직후, 계정 확인 전)                                                    |
-| `AccountCoordinator.swift:205,213` reset                    | `AppCoordinator.forgetCurrentUser`(계정 작업 끝 · 세션 만료 · 재확인 401 · 로그인 직후 401, 규칙 6)                                              |
-| `LoginFeature.swift:119` ui_action login                    | `LaunchLoginViewModel.onSignInTapped`(바로 로그인 `onSignInRequested`는 남기지 않음, iOS `AuthCoordinator.swift:181`) |
-| `WebFeature.swift:72`                                       | `WebViewModel.onAppear`(첫 로드만)                                                                                    |
-| `AccountSettingsFeature.swift:122,130`                      | `AccountSettingsViewModel.onWithdrawTapped` · `onLogoutTapped`                                                        |
-| `ProfileFeature.swift:226`                                  | `ProfileViewModel.onAppear`                                                                                           |
-| `FestivalFlagFeature.swift:142`                             | `FlagViewModel.onAppeared`                                                                                            |
-| `FestivalFlagDirectory.swift:270`                           | `FlagViewModel.onFollowResponse` 성공                                                                                 |
-| `FestivalFlagDetailFeature.swift:528`                       | `FlagDetailViewModel` 팔로우 성공                                                                                     |
-| `FestivalFeature.swift:882,895`                             | `FestivalListViewModel.onAppear` · `LiveBoardViewModel.onAppear`                                                      |
-| `FestivalFeature.swift:1685,1723`                           | `FestivalListViewModel.onPackDownloadFinished` · `onPackDownloadFailed`                                               |
-| `TimetableFeature.swift:355,376,394` · `+Schedule.swift:73` | `TimetableViewModel.onClockStarted` · `onDaySelected` · `onMineOnlyToggled` · `onScheduleToggled`                     |
-| `AuthCoordinator.swift:479` journey login_completed         | `LaunchLoginViewModel.acceptLogin`(identify 직후)                                                                     |
-| `FestivalFeature.swift:805` journey festival_selected        | `FestivalListViewModel.onSelectFestival`(목록에 있을 때) · `LiveBoardViewModel.onSwitcherFestivalChosen`(시트 목록에 있을 때) |
-| `FestivalFeature.swift:856,864` bookmarked · search_submitted | `FestivalListViewModel.onToggleBookedFestival`(저장 성공 · 같은 사용자) · `onRecentSearchSubmitted`                  |
+| iOS                                                                    | Android                                                                                                                                      |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AppDelegate+Configuration.swift:17-18`                                | `FestiCoreApplication.onCreate`                                                                                                              |
+| `AuthCoordinator.swift:469-476` identify · sign_up                     | `LaunchLoginViewModel.acceptLogin`(로그인 성공 직후, 계정 확인 전)                                                                           |
+| `AccountCoordinator.swift:205,213` reset                               | `AppCoordinator.forgetCurrentUser`(계정 작업 끝 · 세션 만료 · 재확인 401 · 로그인 직후 401, 규칙 6)                                          |
+| `LoginFeature.swift:119` ui_action login                               | `LaunchLoginViewModel.onSignInTapped`(바로 로그인 `onSignInRequested`는 남기지 않음, iOS `AuthCoordinator.swift:181`)                        |
+| `WebFeature.swift:72`                                                  | `WebViewModel.onAppear`(첫 로드만)                                                                                                           |
+| `AccountSettingsFeature.swift:122,130`                                 | `AccountSettingsViewModel.onWithdrawTapped` · `onLogoutTapped`                                                                               |
+| `ProfileFeature.swift:226`                                             | `ProfileViewModel.onAppear`                                                                                                                  |
+| `FestivalFlagFeature.swift:142`                                        | `FlagViewModel.onAppeared`                                                                                                                   |
+| `FestivalFlagDirectory.swift:270`                                      | `FlagViewModel.onFollowResponse` 성공                                                                                                        |
+| `FestivalFlagDetailFeature.swift:528`                                  | `FlagDetailViewModel` 팔로우 성공                                                                                                            |
+| `FestivalFeature.swift:882,895`                                        | `FestivalListViewModel.onAppear` · `LiveBoardViewModel.onAppear`                                                                             |
+| `FestivalFeature.swift:1685,1723`                                      | `FestivalListViewModel.onPackDownloadFinished` · `onPackDownloadFailed`                                                                      |
+| `TimetableFeature.swift:355,376,394` · `+Schedule.swift:73`            | `TimetableViewModel.onClockStarted` · `onDaySelected` · `onMineOnlyToggled` · `onScheduleToggled`                                            |
+| `AuthCoordinator.swift:479` journey login_completed                    | `LaunchLoginViewModel.acceptLogin`(identify 직후)                                                                                            |
+| `FestivalFeature.swift:805` journey festival_selected                  | `FestivalListViewModel.onSelectFestival`(목록에 있을 때) · `LiveBoardViewModel.onSwitcherFestivalChosen`(시트 목록에 있을 때)                |
+| `FestivalFeature.swift:856,864` bookmarked · search_submitted          | `FestivalListViewModel.onToggleBookedFestival`(저장 성공 · 같은 사용자) · `onRecentSearchSubmitted`                                          |
 | `FestivalFeature.swift:929,1091,1157` live_board · directions · ticket | `LiveBoardViewModel.onAppear` · `onHomeDirectionsTapped`(선택 축제가 있을 때) · `FestivalListViewModel.onTicketLinkTapped`(예매처가 있을 때) |
-| `FestivalCoordinator.swift:308` prep_guide_opened            | `FestivalCoordinator.onPrepRequested`(준비 화면 경로를 실제로 쌓을 때)                                               |
-| `FestivalCrewCreateFeature.swift:189,193` crew created       | `CrewCreateViewModel.onCreateSucceeded` · `onCreateFailed`                                                            |
-| `FestivalCrewJoinFeature.swift:212,240,246` left · joined    | `CrewJoinViewModel.leaveAndJoin`(나감 성공) · `onJoined` · `onJoinFailed`                                             |
-| `FestivalCrewFeature.swift:576-598,736` status · gather       | `CrewViewModel.updateStatus` · `onGatherResponded` · `onGatherResponseFailed` · `onGathered`                          |
+| `FestivalCoordinator.swift:308` prep_guide_opened                      | `FestivalCoordinator.onPrepRequested`(준비 화면 경로를 실제로 쌓을 때)                                                                       |
+| `FestivalCrewCreateFeature.swift:189,193` crew created                 | `CrewCreateViewModel.onCreateSucceeded` · `onCreateFailed`                                                                                   |
+| `FestivalCrewJoinFeature.swift:212,240,246` left · joined              | `CrewJoinViewModel.leaveAndJoin`(나감 성공) · `onJoined` · `onJoinFailed`                                                                    |
+| `FestivalCrewFeature.swift:576-598,736` status · gather                | `CrewViewModel.updateStatus` · `onGatherResponded` · `onGatherResponseFailed` · `onGathered`                                                 |
 
 ### 화면 · 상호작용 계측 (2026-12-02, #250)
 
@@ -88,6 +88,9 @@ iOS 대응: `Projects/Service/FestiCoreAnalytics/{Interface/Event,Interface/UseC
 - `ui_action`: 사용자가 누르거나 바꾼 곳의 ViewModel `onXxxTapped` 함수 첫 줄에서 `analyticsUseCase.action(AnalyticsButton.X, AnalyticsScreen.Y)`를 부른다. 자유 입력 텍스트 변경 · 생명주기 · 내부 콜백 · 화면이 대신 부른 결과 처리에서는 보내지 않는다. 하단 탭은 `MainTabCoordinator.onTabSelected`(탭 바를 누를 때만, 다른 흐름의 `onTabRequested`는 제외)가 `main_tab`으로 보낸다.
 - rawValue는 iOS `AnalyticsScreen` · `AnalyticsButton`과 같다. Android에만 있는 값: 화면 `home_widget_settings`, 버튼 `share` · `open_home_widget`.
 - iOS와 같은 버튼 값(2026-12-15): 설정 법률 문서는 문서별 `open_sources` · `open_terms` · `open_privacy` · `open_location_terms`, 보드 알림 `notification_open`, 보드 깃발 찾기 `flag_discovery`, 목록 팩 받기 `download`, 크루 초대 링크 `crew_invite_link`, 깃발 기수 등록 완료의 둘째 버튼 `alternate`, 설정 홈 · 깃발 상세의 차단 목록 열기 `open_blocked_list`.
+
+- iOS와 같은 화면 · 버튼 값(2026-12-20, Mixpanel 플랫폼 합산용): 목록 당겨서 새로고침 `refresh` · 오류 카드 `retry`(`festival_refresh`는 더 쓰지 않음), 최근 검색어 `festivalSearch.select`, 전환 시트 `festivalSwitcher.show_all`, 보드 상단 뒤로 `liveBoard.back` · 공식 소식 `open_notice`, 깃발 목록 당겨서 새로고침 `refresh`, 깃발 상세 뒤로 `back` · 위젯 고정 `change_preference`, 알림함 뒤로 `back` · 선택 모드 행 `select`, 가입 뒤로 `cancel`, 로그인 시트 `cancel`, 준비 안내 `prepGuide`(`select_tag` · `skip` · `next`), 준비물 `prepChecklist`(`select` · `add` · `skip` · `finish`), 기수 등록 · 프로필 존 `select_zone` · 일정 공개 `change_preference`, 존 시트 `select` · `submit`, 일정 고르기 `save`, 타임테이블 변경 배너 `open_notice`, 계정 다시 확인 `retry`, 알림 설정 · 차단 목록 `back` · `retry`(알림 `open_system_settings`).
+- iOS에만 있는 화면(`auth_migration` · `auth_retry` · `pinned_flag_picker`)과 잠금화면 설정의 `stop` · `open_pinned_flag`는 Android에 해당 UI가 없어 남기지 않는다.
 
 ## 엣지 케이스
 
@@ -103,13 +106,13 @@ iOS 대응: `Projects/Service/FestiCoreAnalytics/{Interface/Event,Interface/UseC
 
 ## 작업 모듈
 
-| 모듈                                                    | 계층    | 변경 내용                                                    |
-| ------------------------------------------------------- | ------- | ------------------------------------------------------------ |
-| `service/analytics/interface`                           | service | 이벤트 타입 · `AnalyticsUseCase` · `PreviewAnalyticsUseCase` |
-| `service/analytics/sources`                             | service | `configuration/` · `usecase/` · `di/serviceAnalyticsModule`  |
-| `service/serviceassembly`                               | service | Koin 목록에 추가                                             |
-| `app` · `build-logic`                                   | app     | 시작 순서 · `BuildConfig.MIXPANEL_TOKEN` · `BuildConfig.SENTRY_DSN` · 계정 reset        |
-| `feature/{auth,festival,profile,timetable,web}/sources` | feature | 호출처 이식                                                  |
+| 모듈                                                    | 계층    | 변경 내용                                                                        |
+| ------------------------------------------------------- | ------- | -------------------------------------------------------------------------------- |
+| `service/analytics/interface`                           | service | 이벤트 타입 · `AnalyticsUseCase` · `PreviewAnalyticsUseCase`                     |
+| `service/analytics/sources`                             | service | `configuration/` · `usecase/` · `di/serviceAnalyticsModule`                      |
+| `service/serviceassembly`                               | service | Koin 목록에 추가                                                                 |
+| `app` · `build-logic`                                   | app     | 시작 순서 · `BuildConfig.MIXPANEL_TOKEN` · `BuildConfig.SENTRY_DSN` · 계정 reset |
+| `feature/{auth,festival,profile,timetable,web}/sources` | feature | 호출처 이식                                                                      |
 
 ## 영향 범위
 

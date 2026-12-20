@@ -8,6 +8,9 @@ import io.festicore.domain.festival.entity.FestivalPackDetail
 import io.festicore.domain.festival.entity.FestivalPackError
 import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.domain.festival.packdetail.FestivalPackDetailUseCase
+import io.festicore.feature.profile.RecordingAnalyticsUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -68,6 +71,7 @@ class PackDetailViewModelTest {
         mapAppClient: MapAppClient = MapAppClient { false },
         title: String = "원더리벳 2026",
         tracksChecklistWrites: Boolean = false,
+        analytics: RecordingAnalyticsUseCase = RecordingAnalyticsUseCase(),
     ) = PackDetailViewModel(
         festivalId = "fst_a",
         title = title,
@@ -75,6 +79,7 @@ class PackDetailViewModelTest {
         mapAppClient = mapAppClient,
         newId = { "00000000-0000-0000-0000-000000000000" },
         tracksChecklistWrites = tracksChecklistWrites,
+        analyticsUseCase = analytics,
     )
 
     private fun sampleDetail(version: Int, latest: Int) = FestivalPackDetail(
@@ -112,6 +117,25 @@ class PackDetailViewModelTest {
             expectState { copy(pendingChecklistWrites = 0) }
         }
         assertEquals(setOf("ticket", "earplug"), useCase.saved.last().checkedIds)
+    }
+
+    @Test
+    fun prepChecklistTracksItsOwnScreenAndSkipFinishLikeIos() = runTest {
+        val analytics = RecordingAnalyticsUseCase()
+        val viewModel = viewModel(FakePackDetailUseCase(), tracksChecklistWrites = true, analytics = analytics)
+        viewModel.test(this, initialState = loaded(12, 12)) {
+            containerHost.onItemToggled("ticket")
+            expectState { copy(checklist = checklist.copy(checkedIds = setOf("ticket"))) }
+            expectState { copy(pendingChecklistWrites = 1) }
+            expectState { copy(pendingChecklistWrites = 0) }
+            containerHost.onChecklistSkipTapped()
+            containerHost.onChecklistDoneTapped()
+        }
+        assertEquals(
+            listOf(AnalyticsButton.Select, AnalyticsButton.Skip, AnalyticsButton.Finish),
+            analytics.actions(AnalyticsScreen.PrepChecklist),
+        )
+        assertEquals(emptyList<AnalyticsButton>(), analytics.actions(AnalyticsScreen.PackDetail))
     }
 
     @Test
