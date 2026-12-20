@@ -27,7 +27,9 @@ import org.orbitmvi.orbit.test.test
  */
 class FlagDetailMenuTest {
     private val bearerDetail = FlagDetailFixtures.detail().copy(isBearer = true)
-    private val eligibleState = FlagDetailFixtures.loaded(bearerDetail).copy(canTransferFestival = true, canDeleteFlag = true)
+    private val eligibleState = FlagDetailFixtures.loaded(
+        bearerDetail,
+    ).copy(canTransferFestival = true, canDeleteFlag = true, bearerFestivalId = "fst_1")
 
     private val profile = BearerFlagProfile(id = "flg_1", name = "호락호락")
 
@@ -71,7 +73,7 @@ class FlagDetailMenuTest {
             containerHost.onAppeared()
             expectState { copy(loadGeneration = 1) }
             expectState { copy(content = FlagDetailContent.Loaded(bearerDetail), lastLoadedAt = NOW) }
-            expectState { copy(canTransferFestival = true, canDeleteFlag = true) }
+            expectState { copy(canTransferFestival = true, canDeleteFlag = true, bearerFestivalId = "fst_1") }
             containerHost.onDisappeared()
             expectState { copy(loadGeneration = 2) }
         }
@@ -81,7 +83,6 @@ class FlagDetailMenuTest {
     @Test
     fun noMenuUnlessOwnerWithoutCoBearers() = runTest {
         listOf(
-            bearerDetail to bearerUseCase(isOwner = false),
             bearerDetail to FakeBearerUseCase(onFetchBearerFlags = { throw BearerError.Offline() }),
             FlagDetailFixtures.detail() to FakeBearerUseCase(),
         ).forEach { (detail, useCase) ->
@@ -96,6 +97,32 @@ class FlagDetailMenuTest {
         }
     }
 
+    /** 공동 기수는 옮기기 · 삭제는 없고 기수 보드 버튼만 얻는다. */
+    @Test
+    fun coBearerGetsOnlyBearerBoard() = runTest {
+        viewModel(bearerUseCase = bearerUseCase(isOwner = false)).test(this, initialState = FlagDetailFixtures.state()) {
+            containerHost.onAppeared()
+            expectState { copy(loadGeneration = 1) }
+            expectState { copy(content = FlagDetailContent.Loaded(bearerDetail), lastLoadedAt = NOW) }
+            expectState { copy(bearerFestivalId = "fst_1") }
+            containerHost.onTransferTapped()
+            containerHost.onDisappeared()
+            expectState { copy(loadGeneration = 2) }
+        }
+    }
+
+    /** 기수 깃발이면 누르는 즉시 그 깃발의 축제와 깃발로 기수 보드를 요청한다. 기수가 아니거나 오프라인이면 아무 일도 없다. */
+    @Test
+    fun bearerBoardTappedRequestsBoardOnlyForBearerOnline() = runTest {
+        viewModel().test(this, initialState = eligibleState) {
+            containerHost.onBearerBoardTapped()
+            expectSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId = "fst_1", flagId = "flg_1"))
+        }
+        listOf(eligibleState.copy(bearerFestivalId = null), eligibleState.copy(isOffline = true)).forEach { initial ->
+            viewModel().test(this, initialState = initial) { containerHost.onBearerBoardTapped() }
+        }
+    }
+
     /** 공동 기수가 있는 원래 기수는 지울 수만 있다. */
     @Test
     fun ownerWithCoBearersCanDeleteButNotTransfer() = runTest {
@@ -103,7 +130,7 @@ class FlagDetailMenuTest {
             containerHost.onAppeared()
             expectState { copy(loadGeneration = 1) }
             expectState { copy(content = FlagDetailContent.Loaded(bearerDetail), lastLoadedAt = NOW) }
-            expectState { copy(canDeleteFlag = true) }
+            expectState { copy(canDeleteFlag = true, bearerFestivalId = "fst_1") }
             containerHost.onTransferTapped()
             containerHost.onDisappeared()
             expectState { copy(loadGeneration = 2) }

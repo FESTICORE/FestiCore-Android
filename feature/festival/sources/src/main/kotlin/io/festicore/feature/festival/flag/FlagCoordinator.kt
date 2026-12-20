@@ -58,6 +58,11 @@ class FlagCoordinator :
         reduce { state.copy(routes = state.routes.filterNot { it is FlagRoute.FestivalTransfer } + FlagRoute.FestivalTransfer(flagId)) }
     }
 
+    /** 상세 '기수 보드 열기'. 상세 위에 기수 보드를 하나만 쌓는다. */
+    fun openBearerBoard(festivalId: String, flagId: String) = intent {
+        reduce { state.copy(routes = state.routes.filterNot { it is FlagRoute.BearerBoard } + FlagRoute.BearerBoard(festivalId, flagId)) }
+    }
+
     /** 이동 화면에서 옮겼다. 이동 화면을 닫고 상세가 다시 불러오게 알린다. */
     fun onFestivalTransferred(flagId: String) = intent {
         reduce { state.copy(routes = state.routes.filterNot { it is FlagRoute.FestivalTransfer }, transferredFlagId = flagId) }
