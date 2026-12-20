@@ -123,6 +123,7 @@ fun FlagDetailScreen(
     onPinChanged: () -> Unit = {},
     modifier: Modifier = Modifier,
     onFestivalTransferRequested: (flagId: String) -> Unit = {},
+    onBearerBoardRequested: (festivalId: String, flagId: String) -> Unit = { _, _ -> },
     onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
     onBlockedListRequested: () -> Unit = {},
     onFlagDeleted: () -> Unit = { onBack() },
@@ -145,6 +146,8 @@ fun FlagDetailScreen(
             is FlagDetailSideEffect.FollowChanged -> onFollowChanged(sideEffect)
 
             is FlagDetailSideEffect.FestivalTransferRequested -> onFestivalTransferRequested(sideEffect.flagId)
+
+            is FlagDetailSideEffect.BearerBoardRequested -> onBearerBoardRequested(sideEffect.festivalId, sideEffect.flagId)
 
             FlagDetailSideEffect.BlockedListRequested -> onBlockedListRequested()
 
@@ -184,6 +187,7 @@ fun FlagDetailScreen(
         onDeleteFlagTapped = viewModel::onDeleteFlagTapped,
         onDeleteFlagConfirmed = viewModel::onDeleteFlagConfirmed,
         onInviteTapped = viewModel::onInviteTapped,
+        onBearerBoardTapped = viewModel::onBearerBoardTapped,
         onInviteAlertDismissed = viewModel::onInviteAlertDismissed,
     )
 }
@@ -211,6 +215,7 @@ fun FlagDetailContent(
     onDeleteFlagTapped: () -> Unit = {},
     onDeleteFlagConfirmed: () -> Unit = {},
     onInviteTapped: () -> Unit = {},
+    onBearerBoardTapped: () -> Unit = {},
     onInviteAlertDismissed: () -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
@@ -297,6 +302,7 @@ fun FlagDetailContent(
                             onTransferTapped = onTransferTapped,
                             onDeleteFlagTapped = onDeleteFlagTapped,
                             onInviteTapped = onInviteTapped,
+                            onBearerBoardTapped = onBearerBoardTapped,
                         )
                     }
                 }
@@ -411,6 +417,7 @@ private fun Loaded(
     onTransferTapped: () -> Unit,
     onDeleteFlagTapped: () -> Unit,
     onInviteTapped: () -> Unit,
+    onBearerBoardTapped: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().testTag(
@@ -444,6 +451,9 @@ private fun Loaded(
                 ),
             verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP20),
         ) {
+            if (state.bearerFestivalId != null && !state.isOffline) {
+                FCButton(title = "기수 보드 열기", isFullWidth = true, onClick = onBearerBoardTapped)
+            }
             NowCard(FlagDetailPresentation.nowCard(state))
             if (state.showsWidgetPin) {
                 val enabled = !state.isPinPending && !state.isFollowPending && !state.isOffline

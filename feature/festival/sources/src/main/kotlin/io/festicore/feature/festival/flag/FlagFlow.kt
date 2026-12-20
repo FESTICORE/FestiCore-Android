@@ -82,6 +82,7 @@ fun rememberFlagFlowEntries(
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
     festivalTransferContent: @Composable (flagId: String, onTransferred: () -> Unit, onClose: () -> Unit) -> Unit = { _, _, _ -> },
+    bearerBoardContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit) -> Unit = { _, _, _ -> },
 ): List<NavEntry<NavKey>> {
     val state by coordinator.collectAsState()
     val context by detailContext.collectAsState()
@@ -137,6 +138,7 @@ fun rememberFlagFlowEntries(
                                 flagViewModel.container.stateFlow.value.snapshot,
                             )
                         },
+                        onBearerBoardRequested = coordinator::openBearerBoard,
                         onFestivalTransferRequested = coordinator::openFestivalTransfer,
                         onBlockedListRequested = {
                             coordinator.goBack()
@@ -147,6 +149,9 @@ fun rememberFlagFlowEntries(
                             coordinator.goBack()
                         },
                     )
+                }
+                entry<FlagRoute.BearerBoard> { key ->
+                    bearerBoardContent(key.festivalId, key.flagId, coordinator::goBack)
                 }
                 entry<FlagRoute.FestivalTransfer> { key ->
                     festivalTransferContent(key.flagId, { coordinator.onFestivalTransferred(key.flagId) }, coordinator::goBack)

@@ -88,6 +88,8 @@ data class FlagDetailState(
     val canTransferFestival: Boolean = false,
     /** 내 깃발 · 원래 기수. 이때만 '깃발 삭제하기'를 둔다. 공동 기수에게는 숨긴다(백엔드 #531). */
     val canDeleteFlag: Boolean = false,
+    /** 내가 원래 기수 또는 공동 기수인 깃발의 축제. 있으면 히어로 아래 '기수 보드 열기'를 둔다(iOS와 같다). */
+    val bearerFestivalId: String? = null,
     val isDeletePending: Boolean = false,
     /** 원래 기수만 '공동 기수 초대하기'를 쓴다(백엔드 invite는 원래 기수만 허용). 보임 여부는 [canDeleteFlag]를 따른다. */
     val isInvitePending: Boolean = false,
@@ -138,6 +140,12 @@ sealed interface FlagDetailSideEffect {
 
     /** 메뉴에서 '다른 페스티벌로 옮기기'를 눌렀다. 부모가 이동 화면을 연다. */
     data class FestivalTransferRequested(val flagId: String) : FlagDetailSideEffect
+
+    /** '기수 보드 열기'를 눌렀다. 부모가 기수 보드를 연다. */
+    data class BearerBoardRequested(
+        val festivalId: String,
+        val flagId: String,
+    ) : FlagDetailSideEffect
 
     /** 깃발을 지웠다. 부모가 화면을 닫고 깃발 목록을 다시 불러온다. */
     data object FlagDeleted : FlagDetailSideEffect

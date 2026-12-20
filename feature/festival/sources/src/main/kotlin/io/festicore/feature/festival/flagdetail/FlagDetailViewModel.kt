@@ -3,6 +3,7 @@ package io.festicore.feature.festival.flagdetail
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerError
+import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalFlagBlockError
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagDetailError
@@ -220,6 +221,7 @@ class FlagDetailViewModel(
                 reportSheet = null,
                 canTransferFestival = false,
                 canDeleteFlag = false,
+                bearerFestivalId = null,
                 isDeletePending = false,
                 isInvitePending = false,
                 inviteAlert = null,
@@ -236,6 +238,14 @@ class FlagDetailViewModel(
         analyticsUseCase.action(AnalyticsButton.OpenTransfer, AnalyticsScreen.FlagDetail)
         if (!state.canTransferFestival || state.isOffline) return@intent
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
+    }
+
+    /** 히어로 아래 '기수 보드 열기'. 내 깃발이 아니거나 오프라인이면 열지 않는다. */
+    fun onBearerBoardTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.FlagDetail)
+        val festivalId = state.bearerFestivalId ?: return@intent
+        if (state.isOffline || state.detail == null) return@intent
+        postSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId = festivalId, flagId = state.flagId))
     }
 
     /** 본문 아래 '공동 기수 초대하기'. 원래 기수만 초대 코드를 만든다. */
@@ -342,7 +352,12 @@ class FlagDetailViewModel(
                     try {
                         val detail = detailUseCase.detail(flagId)
                         onLoaded(generation, detail, clock.instant())
-                        if (detail.isBearer == true && isOwner(flagId)) onOwned(generation, canTransfer = hasNoCoBearers(flagId))
+                        val mine = if (detail.isBearer == true) ownedFlag(flagId) else null
+                        if (mine !=
+                            null
+                        ) {
+                            onOwned(generation, mine.festivalId, mine.isOwner, canTransfer = mine.isOwner && hasNoCoBearers(flagId))
+                        }
                         return@intent
                     } catch (cancellation: CancellationException) {
                         throw cancellation
@@ -426,13 +441,13 @@ class FlagDetailViewModel(
         reportJob.getAndSet(job)?.cancel()
     }
 
-    /** 원래 기수만 지우고 옮길 수 있다(서버도 403 `FLAG_NOT_OWNER`로 거절). 읽지 못하면 메뉴를 두지 않는다. */
-    private suspend fun isOwner(flagId: String): Boolean = try {
-        bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }?.isOwner == true
+    /** 내가 기수인 깃발 목록에서 이 깃발을 찾는다. 원래 기수만 지우고 옮길 수 있다(서버도 403 `FLAG_NOT_OWNER`로 거절). 읽지 못하면 메뉴를 두지 않는다. */
+    private suspend fun ownedFlag(flagId: String): BearerOwnedFlag? = try {
+        bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {
-        false
+        null
     }
 
     /** 공동 기수가 없어야 옮길 수 있다(서버도 409 `FLAG_HAS_CO_BEARERS`로 거절). 읽지 못하면 옮기기를 두지 않는다. */
@@ -487,8 +502,19 @@ class FlagDetailViewModel(
         }
     }
 
-    private fun onOwned(generation: Int, canTransfer: Boolean) = intent {
-        reduce { if (generation != state.loadGeneration) state else state.copy(canDeleteFlag = true, canTransferFestival = canTransfer) }
+    private fun onOwned(
+        generation: Int,
+        festivalId: String,
+        isOwner: Boolean,
+        canTransfer: Boolean,
+    ) = intent {
+        reduce {
+            if (generation != state.loadGeneration) {
+                state
+            } else {
+                state.copy(bearerFestivalId = festivalId, canDeleteFlag = isOwner, canTransferFestival = canTransfer)
+            }
+        }
     }
 
     internal fun onLoadFailed(generation: Int, error: FestivalFlagDetailError) = intent {

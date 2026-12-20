@@ -339,6 +339,9 @@ private fun HomeWithCovers(
             festivalTransferContent = { flagId, onTransferred, onClose ->
                 BearerFestivalTransferScreen(flagId = flagId, onTransferred = { onTransferred() }, onClose = onClose)
             },
+            bearerBoardContent = { festivalId, flagId, onClose ->
+                BearerBoardScreen(route = BearerRoute.Board(festivalId, flagId), viewerUserId = accountId, onClose = onClose)
+            },
         )
     val profileEntries =
         rememberProfileFlowEntries(
