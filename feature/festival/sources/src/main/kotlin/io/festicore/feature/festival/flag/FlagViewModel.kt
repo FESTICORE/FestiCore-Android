@@ -69,7 +69,10 @@ class FlagViewModel(
     }
 
     /** 당겨서 새로고침. */
-    fun refresh() = intent { load() }
+    fun refresh() = intent {
+        analyticsUseCase.action(AnalyticsButton.Refresh, AnalyticsScreen.FestivalFlag)
+        load()
+    }
 
     fun onFlagsBlocked(ids: Set<String>, flagName: String) = intent {
         val blockedFollows = followJobs.filterKeys { it in ids }
@@ -130,8 +133,22 @@ class FlagViewModel(
         reduce { state.copy(directory = state.directory.copy(zoneNames = zoneNames)) }
     }
 
+    /** 준비 안내 "다음"(iOS `nextTapped`). */
+    fun onPrepNextTapped() {
+        analyticsUseCase.action(AnalyticsButton.Next, AnalyticsScreen.PrepGuide)
+    }
+
+    /** 준비 안내 "건너뛰기" · "나중에 할게요"(iOS `skipTapped` · `laterTapped`). */
+    fun onPrepSkipTapped() {
+        analyticsUseCase.action(AnalyticsButton.Skip, AnalyticsScreen.PrepGuide)
+    }
+
     fun onTagSelected(tag: FlagTag?) = intent {
-        analyticsUseCase.action(AnalyticsButton.SelectTag, AnalyticsScreen.FestivalFlag)
+        // 준비 안내 안의 깃발 목록(`tracksScreenView = false`)은 iOS처럼 `prepGuide`로 남긴다.
+        analyticsUseCase.action(
+            AnalyticsButton.SelectTag,
+            if (tracksScreenView) AnalyticsScreen.FestivalFlag else AnalyticsScreen.PrepGuide,
+        )
         reduce { state.copy(directory = state.directory.copy(tag = tag, isSortMenuPresented = false)) }
     }
 

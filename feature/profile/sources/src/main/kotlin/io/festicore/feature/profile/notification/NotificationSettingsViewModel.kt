@@ -70,6 +70,22 @@ class NotificationSettingsViewModel(
         }
     }
 
+    /** 상단 뒤로 버튼(iOS `backTapped`). */
+    fun onBackTapped() {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.NotificationSettings)
+    }
+
+    /** 불러오기 실패의 "다시 시도"(iOS `retryTapped`). */
+    fun onRetryTapped() {
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.NotificationSettings)
+        onResume()
+    }
+
+    /** 기기 알림이 꺼졌다는 배너의 "설정 열기"(iOS `openSystemSettings`). */
+    fun onOpenSystemSettingsTapped() {
+        analyticsUseCase.action(AnalyticsButton.OpenSystemSettings, AnalyticsScreen.NotificationSettings)
+    }
+
     fun onToggle(key: NotificationSetting, value: Boolean) = intent {
         analyticsUseCase.action(AnalyticsButton.NotificationPreferenceChange, AnalyticsScreen.NotificationSettings)
         var ownsSave = false

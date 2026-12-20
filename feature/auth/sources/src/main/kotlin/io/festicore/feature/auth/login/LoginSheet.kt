@@ -88,7 +88,10 @@ fun LoginSheet(
             context = shown,
             state = state,
             onSignInTapped = viewModel::onSignInTapped,
-            onCloseTapped = dismiss,
+            onCloseTapped = {
+                viewModel.onCloseTapped()
+                dismiss()
+            },
         )
     }
 }

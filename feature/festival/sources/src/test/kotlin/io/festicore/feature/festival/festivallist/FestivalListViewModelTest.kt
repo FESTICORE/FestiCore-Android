@@ -8,6 +8,7 @@ import io.festicore.domain.festival.entity.FestivalCatalogPage
 import io.festicore.domain.festival.entity.FestivalTicketLink
 import io.festicore.domain.festival.library.FestivalLibraryUseCase
 import io.festicore.feature.festival.RecordingAnalyticsUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsFestivalAction
 import io.festicore.service.analytics.event.AnalyticsScreen
@@ -189,6 +190,29 @@ class FestivalListViewModelTest {
                 copy(viewState = FestivalListViewState.Loaded, catalogRefreshFailed = false, imageRetryPending = false, imageRevision = 1)
             }
         }
+    }
+
+    @Test
+    fun `당겨서 새로고침은 refresh, 오류 카드의 다시 시도는 retry로 iOS와 같게 남긴다`() = runTest {
+        val catalog = FakeCatalogUseCase(page = { _, _ -> FestivalCatalogPage(listOf(first), null) })
+        viewModel(catalog).test(this, initialState = loaded.copy(catalog = listOf(first))) {
+            containerHost.onRefreshRequested()
+            expectState { copy(viewState = FestivalListViewState.Loading) }
+            expectState { copy(viewState = FestivalListViewState.Loaded) }
+            containerHost.onRetryTapped()
+            expectState { copy(viewState = FestivalListViewState.Loading) }
+            expectState { copy(viewState = FestivalListViewState.Loaded) }
+        }
+        assertEquals(listOf(AnalyticsButton.Refresh, AnalyticsButton.Retry), analytics.actions(AnalyticsScreen.FestivalList))
+    }
+
+    @Test
+    fun `최근 검색어를 누르면 festival_search select를 남긴다`() = runTest {
+        viewModel().test(this, initialState = loaded.copy(isSearching = true)) {
+            containerHost.onRecentSearchSelected("펜타")
+            expectState { copy(query = "펜타") }
+        }
+        assertEquals(listOf(AnalyticsButton.Select), analytics.actions(AnalyticsScreen.FestivalSearch))
     }
 
     @Test

@@ -100,6 +100,11 @@ class FlagDetailViewModel(
         }
     }
 
+    /** 상단 뒤로 버튼(iOS `backTapped`). 시스템 뒤로는 내비게이션이 맡아 남기지 않는다. */
+    fun onBackTapped() {
+        analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.FlagDetail)
+    }
+
     fun onRetryTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.FlagDetail)
         reduce {
@@ -125,7 +130,7 @@ class FlagDetailViewModel(
     }
 
     fun onWidgetPinChanged(isOn: Boolean) = intent {
-        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.FlagDetail)
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.FlagDetail)
         if (!state.showsWidgetPin || state.isPinPending || state.isFollowPending || state.isOffline || isOn == state.isPinned) return@intent
         val generation = ++pinGeneration
         loadJob.getAndSet(null)?.cancel()

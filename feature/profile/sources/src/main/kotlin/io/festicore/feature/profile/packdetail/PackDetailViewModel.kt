@@ -42,6 +42,9 @@ class PackDetailViewModel(
 
     private val checklistSaveLock = Mutex()
 
+    /** 준비물 체크리스트 단계(`tracksChecklistWrites`)는 iOS `prepChecklist`, 받은 팩 상세는 `packDetail`로 남긴다. */
+    private val checklistScreen = if (tracksChecklistWrites) AnalyticsScreen.PrepChecklist else AnalyticsScreen.PackDetail
+
     /** 진행 중 업데이트. 삭제를 확인하면 멈춘다(iOS `CancelID.update`). */
     private val updateJob = AtomicReference<Job?>(null)
 
@@ -95,11 +98,21 @@ class PackDetailViewModel(
 
     fun onItemToggled(id: String) = trackedChecklistIntent {
         intent {
-            analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.PackDetail)
+            analyticsUseCase.action(AnalyticsButton.Select, checklistScreen)
             val checked = state.checklist.checkedIds
             reduce { state.copy(checklist = state.checklist.copy(checkedIds = if (id in checked) checked - id else checked + id)) }
             saveChecklist()
         }
+    }
+
+    /** 준비물 단계 "준비 완료"(iOS `doneTapped`). */
+    fun onChecklistDoneTapped() {
+        analyticsUseCase.action(AnalyticsButton.Finish, AnalyticsScreen.PrepChecklist)
+    }
+
+    /** 준비물 단계 "건너뛰기" · "나중에 할게요"(iOS `skipTapped` · `laterTapped`). */
+    fun onChecklistSkipTapped() {
+        analyticsUseCase.action(AnalyticsButton.Skip, AnalyticsScreen.PrepChecklist)
     }
 
     fun onEditTapped() = intent {
@@ -134,7 +147,7 @@ class PackDetailViewModel(
 
     fun onAddItemTapped() = trackedChecklistIntent {
         intent {
-            analyticsUseCase.action(AnalyticsButton.Add, AnalyticsScreen.PackDetail)
+            analyticsUseCase.action(AnalyticsButton.Add, checklistScreen)
             val label = state.newItemText.trim()
             if (label.isEmpty()) return@intent
             val item = FestivalChecklist.CustomItem(id = "custom-${newId().lowercase()}", label = label)

@@ -152,7 +152,7 @@ fun LiveBoardScreen(
         state = state,
         deviceNow = deviceNow,
         modifier = modifier,
-        onBack = onBack,
+        onBack = viewModel::onBackTapped,
         onNotificationTapped = viewModel::onNotificationTapped,
         onBearerTapped = viewModel::onBearerTapped,
         onSwitchTapped = viewModel::onSwitchTapped,

@@ -105,12 +105,12 @@ class BearerRegisterViewModel(
     }
 
     fun onZoneTapped(zoneId: String) = intent {
-        analyticsUseCase.action(AnalyticsButton.OpenZone, AnalyticsScreen.BearerRegister)
+        analyticsUseCase.action(AnalyticsButton.SelectZone, AnalyticsScreen.BearerRegister)
         reduce { state.copy(form = state.form.copy(homeZoneId = if (state.form.homeZoneId == zoneId) null else zoneId)) }
     }
 
     fun onPlanVisibleChanged(isVisible: Boolean) = intent {
-        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerRegister)
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.BearerRegister)
         reduce { state.copy(form = state.form.copy(planVisible = isVisible)) }
     }
 

@@ -45,6 +45,11 @@ class LaunchLoginViewModel(
     /** 탭 없이 바로 로그인을 시작한다(iOS `AuthCoordinator`가 보내는 `signIn`, 마이 Google 바로 로그인). 탭 이벤트를 남기지 않는다. */
     fun onSignInRequested() = intent { startSignIn() }
 
+    /** 로그인 시트 "나중에 할게요"(iOS `loginSheet.cancel`). */
+    fun onCloseTapped() {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.LoginSheet)
+    }
+
     private suspend fun startSignIn() = subIntent {
         if (state.isSigningIn) return@subIntent
         val attemptId = state.attemptId + 1

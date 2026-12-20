@@ -68,7 +68,7 @@ class AccountSettingsViewModel(
     }
 
     fun onRefreshTapped() = intent {
-        analyticsUseCase.action(AnalyticsButton.Refresh, AnalyticsScreen.AccountSettings)
+        analyticsUseCase.action(AnalyticsButton.Retry, AnalyticsScreen.AccountSettings)
         postSideEffect(AccountSettingsSideEffect.RefreshRequested)
     }
 

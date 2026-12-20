@@ -2,6 +2,9 @@ package io.festicore.feature.profile.notification
 import io.festicore.domain.festival.notificationsettings.FestivalNotificationSettingsUseCase
 import io.festicore.domain.festival.notificationsettings.NotificationRegistrationUnavailable
 import io.festicore.domain.festival.notificationsettings.NotificationSetting
+import io.festicore.feature.profile.RecordingAnalyticsUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
+import io.festicore.service.analytics.event.AnalyticsScreen
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,6 +32,21 @@ class NotificationSettingsViewModelTest {
             if (loseSaveResponse) kotlinx.coroutines.awaitCancellation()
             return values
         }
+    }
+
+    @Test fun backRetryAndSystemSettingsAreTrackedLikeIos() = runTest {
+        val analytics = RecordingAnalyticsUseCase()
+        NotificationSettingsViewModel(Fake(), analytics).test(this) {
+            containerHost.onBackTapped()
+            containerHost.onOpenSystemSettingsTapped()
+            containerHost.onRetryTapped()
+            testScheduler.advanceUntilIdle()
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(
+            listOf(AnalyticsButton.Back, AnalyticsButton.OpenSystemSettings, AnalyticsButton.Retry),
+            analytics.actions(AnalyticsScreen.NotificationSettings),
+        )
     }
 
     @Test fun loadsConfirmedSettingsAndSendsOnlyChangedKey() = runTest {

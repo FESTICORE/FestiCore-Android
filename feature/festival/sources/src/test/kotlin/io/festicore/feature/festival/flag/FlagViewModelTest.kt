@@ -5,6 +5,7 @@ import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.feature.festival.RecordingAnalyticsUseCase
 import io.festicore.feature.festival.liveboard.FakeFlagUseCase
 import io.festicore.feature.festival.liveboard.FakeLiveBoardUseCase
+import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsScreen
 import kotlinx.coroutines.CompletableDeferred
@@ -62,6 +63,30 @@ class FlagViewModelTest {
             cancelAndIgnoreRemainingItems()
         }
         org.junit.Assert.assertTrue(analytics.events.none { it is AnalyticsEvent.ScreenView })
+    }
+
+    @Test
+    fun prepGuideTracksTagSkipAndNextOnItsOwnScreenLikeIos() = runTest {
+        val vm = FlagViewModel(
+            liveBoardUseCase = FakeLiveBoardUseCase(liveBoard = { awaitCancellation() }),
+            flagUseCase = FakeFlagUseCase(),
+            analyticsUseCase = analytics,
+            festivalId = "festival",
+            tracksScreenView = false,
+            sleep = { awaitCancellation() },
+        )
+        vm.test(this) {
+            containerHost.onTagSelected(FlagTag.Slam)
+            awaitState()
+            containerHost.onPrepSkipTapped()
+            containerHost.onPrepNextTapped()
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(
+            listOf(AnalyticsButton.SelectTag, AnalyticsButton.Skip, AnalyticsButton.Next),
+            analytics.actions(AnalyticsScreen.PrepGuide),
+        )
+        assertEquals(emptyList<AnalyticsButton>(), analytics.actions(AnalyticsScreen.FestivalFlag))
     }
 
     @Test

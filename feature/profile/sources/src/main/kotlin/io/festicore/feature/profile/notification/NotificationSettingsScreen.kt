@@ -89,10 +89,14 @@ fun NotificationSettingsScreen(viewModel: NotificationSettingsViewModel, onBack:
         state = state.copy(error = settingsError ?: state.error),
         notificationsEnabled = enabled,
         systemSettingsAvailable = systemSettingsAvailable,
-        onBack = onBack,
-        onRetry = { viewModel.onResume() },
+        onBack = {
+            viewModel.onBackTapped()
+            onBack()
+        },
+        onRetry = viewModel::onRetryTapped,
         onToggle = { key, value -> viewModel.onToggle(key, value) },
         onOpenSystemSettings = {
+            viewModel.onOpenSystemSettingsTapped()
             settingsError = null
             val opened = runCatching {
                 context.startActivity(

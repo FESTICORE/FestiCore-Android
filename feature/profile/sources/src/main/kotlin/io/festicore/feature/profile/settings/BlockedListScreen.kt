@@ -47,7 +47,17 @@ fun BlockedListScreen(viewModel: BlockedListViewModel, onBack: () -> Unit) {
     TrackScreen(AnalyticsScreen.BlockedList)
     val state by viewModel.collectAsState()
     LaunchedEffect(viewModel) { viewModel.onAppear() }
-    BlockedListContent(state, onBack, viewModel::onAppear, viewModel::onUnblockTapped, viewModel::onCancel, viewModel::onConfirm)
+    BlockedListContent(
+        state,
+        {
+            viewModel.onBackTapped()
+            onBack()
+        },
+        viewModel::onRetryTapped,
+        viewModel::onUnblockTapped,
+        viewModel::onCancel,
+        viewModel::onConfirm,
+    )
 }
 
 @Composable

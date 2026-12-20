@@ -146,7 +146,7 @@ class TimetableViewModel(
     }
 
     fun onChangeBannerClicked() = intent {
-        analyticsUseCase.action(AnalyticsButton.ShowAll, AnalyticsScreen.Timetable)
+        analyticsUseCase.action(AnalyticsButton.OpenNotice, AnalyticsScreen.Timetable)
         postSideEffect(TimetableSideEffect.ShowChanges)
     }
 

@@ -170,7 +170,10 @@ fun FlagDetailScreen(
     FlagDetailContent(
         state = state,
         modifier = modifier,
-        onBack = onBack,
+        onBack = {
+            viewModel.onBackTapped()
+            onBack()
+        },
         onShareTapped = viewModel::onShareTapped,
         onRetryTapped = viewModel::onRetryTapped,
         onFollowTapped = viewModel::onFollowTapped,
