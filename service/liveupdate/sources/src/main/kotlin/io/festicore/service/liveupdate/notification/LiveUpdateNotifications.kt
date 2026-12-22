@@ -24,6 +24,9 @@ internal interface LiveUpdateSurface {
     fun post(content: LiveUpdateContent)
 
     fun cancel()
+
+    /** 알림 창에 지금 떠 있는 Live Update의 페스티벌 이름. 없으면 null. */
+    fun shownFestivalName(): String?
 }
 
 /**
@@ -111,4 +114,9 @@ internal class NotificationLiveUpdateSurface(private val context: Context) : Liv
     override fun cancel() {
         NotificationManagerCompat.from(context).cancel(LiveUpdateNotifications.NOTIFICATION_ID)
     }
+
+    override fun shownFestivalName(): String? = NotificationManagerCompat.from(context)
+        .activeNotifications
+        .firstOrNull { it.id == LiveUpdateNotifications.NOTIFICATION_ID }
+        ?.let { it.notification.extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString().orEmpty() }
 }

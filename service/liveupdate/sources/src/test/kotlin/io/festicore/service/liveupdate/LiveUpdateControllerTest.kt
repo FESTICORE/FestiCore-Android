@@ -41,6 +41,10 @@ class LiveUpdateControllerTest {
     }
 
     private class FakeSurface(var allowed: Boolean = true) : LiveUpdateSurface {
+        var shown: String? = null
+
+        override fun shownFestivalName(): String? = shown
+
         val events = mutableListOf<String>()
         var posted: LiveUpdateContent? = null
 

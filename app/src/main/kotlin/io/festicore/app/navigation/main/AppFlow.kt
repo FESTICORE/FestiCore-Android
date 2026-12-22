@@ -487,6 +487,11 @@ private fun HomeWithCovers(
                         onSettledChange = onSettledChange,
                         onHidesTabBarChanged = onHidesTabBarChanged,
                         onFlagTabRequested = onFlagTabRequested,
+                        onTimetableRequested = { mainTab.onTabRequested(FCTabBarTab.Timetable) },
+                        onLockScreenSettingsRequested = {
+                            profileCoordinator.onOpenLockScreen()
+                            mainTab.onTabRequested(FCTabBarTab.My)
+                        },
                         onLoginRequested = { context ->
                             coordinator.onLoginRequested(mainTabState.liveLoginContext(context))
                         },

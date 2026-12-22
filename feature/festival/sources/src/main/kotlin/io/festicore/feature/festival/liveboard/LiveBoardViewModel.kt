@@ -80,6 +80,7 @@ class LiveBoardViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
     private val metrics: MetricsRecorder = NoopMetricsRecorder,
+    private val lockScreen: LiveBoardLockScreen? = null,
 ) : ViewModel(),
     OrbitContainerHost<LiveBoardState, LiveBoardState, LiveBoardSideEffect> {
     // 생성 블록이 자기 상태 흐름을 읽어 타입을 적는다.
@@ -146,6 +147,7 @@ class LiveBoardViewModel(
         }
         loadOnlineDetail()
         loadNotificationUnreadCount()
+        syncLockScreen()
     }
 
     /** 보드가 화면에서 빠졌다(iOS `liveBoardOnDisappear`). 폴링 · 공식 소식 · 상세를 멈춘다. 팩 감시는 그대로 둔다. */
@@ -172,6 +174,7 @@ class LiveBoardViewModel(
         watchSelectedPack()
         watchLiveBoard()
         loadMySchedule()
+        syncLockScreen()
     }
 
     /** 헤더의 축제 이름(iOS `festivalSwitchTapped`). 전환 목록은 이 기기에 받은 팩 기준이다. */
@@ -223,6 +226,26 @@ class LiveBoardViewModel(
                 reduce { state.copy(showsSwitcherRemovedToast = false) }
             }
         switcherToastJob.getAndSet(job)?.cancel()
+    }
+
+    /** 켜기 · 일정 넣기 배너. 내 일정이 없으면 타임테이블로, 있으면 바로 켠다. */
+    fun onLockScreenBannerTapped() = intent {
+        val controller = lockScreen ?: return@intent
+        if (state.mySetIds.isEmpty()) {
+            analyticsUseCase.action(AnalyticsButton.TimetableSchedulePick, AnalyticsScreen.LiveBoard)
+            postSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.Timetable))
+            return@intent
+        }
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.LiveBoard)
+        val isShown = attempt { controller.turnOn() } == true
+        reduce { state.copy(isOnLockScreen = isShown) }
+        if (!isShown) postSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.LockScreenSettings))
+    }
+
+    private suspend fun syncLockScreen() = subIntent {
+        val controller = lockScreen ?: return@subIntent
+        val isShown = attempt { controller.isShowing() }
+        reduce { state.copy(isOnLockScreen = isShown) }
     }
 
     /** 상단 뒤로 버튼(iOS `backToFestivalList`). 시스템 뒤로는 내비게이션이 맡아 남기지 않는다. */

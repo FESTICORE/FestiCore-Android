@@ -164,6 +164,7 @@ fun LiveBoardScreen(
         onSwitcherDismissed = viewModel::onSwitcherDismissed,
         onSwitcherFestivalChosen = viewModel::onSwitcherFestivalChosen,
         onSwitcherFestivalDeleted = viewModel::onSwitcherFestivalDeleted,
+        onLockScreenBannerTapped = viewModel::onLockScreenBannerTapped,
         onSeeAllFestivals = viewModel::onSeeAllFestivals,
         onRetryLiveBoard = viewModel::onRetryLiveBoard,
         onRetryMySchedule = viewModel::onRetryMySchedule,
@@ -266,6 +267,7 @@ fun LiveBoardContent(
     onSwitcherDismissed: () -> Unit = {},
     onSwitcherFestivalChosen: (String) -> Unit = {},
     onSwitcherFestivalDeleted: (String) -> Unit = {},
+    onLockScreenBannerTapped: () -> Unit = {},
     onSeeAllFestivals: () -> Unit = {},
     onRetryLiveBoard: () -> Unit = {},
     onRetryMySchedule: () -> Unit = {},
@@ -331,6 +333,7 @@ fun LiveBoardContent(
                     onHomeRideAppeared = onHomeRideAppeared,
                     onHomeDirectionsTapped = onHomeDirectionsTapped,
                     onHomeTogetherTapped = onHomeTogetherTapped,
+                    onLockScreenBannerTapped = onLockScreenBannerTapped,
                 )
             }
         }
@@ -412,6 +415,7 @@ private fun Board(
     onHomeRideAppeared: () -> Unit,
     onHomeDirectionsTapped: () -> Unit,
     onHomeTogetherTapped: () -> Unit,
+    onLockScreenBannerTapped: () -> Unit,
 ) {
     val model = LiveBoardScreenModel(state)
     val pack = model.pack
@@ -527,7 +531,7 @@ private fun Board(
                 if (state.isPackLoading) {
                     LiveBoardSkeleton()
                 } else {
-                    ScheduleCards(state, festival, now, deviceNow, onRetryOnlineDetail)
+                    ScheduleCards(state, festival, now, deviceNow, onRetryOnlineDetail, onLockScreenBannerTapped)
                 }
                 if (state.myScheduleUnavailable) MyScheduleFailedLine(onRetryMySchedule)
                 if (!state.isPackLoading && LiveBoardPresentation.countdown(pack, festival, now) == null) {
@@ -634,21 +638,37 @@ private fun ScheduleCards(
     now: Instant,
     deviceNow: Instant,
     onRetryOnlineDetail: () -> Unit,
+    onLockScreenBannerTapped: () -> Unit,
 ) {
     val pack = state.displayDocument
     val countdown = LiveBoardPresentation.countdown(pack, festival, now)
     countdown?.let { FCCountdownCard(label = "개장까지", time = it.time, sub = it.sub) }
     val card = LiveBoardPresentation.setCard(pack, state.mySetIds, isBeforeOpening = countdown != null, now = now)
     when {
-        card != null ->
+        card != null -> {
+            val isMine = card.label.startsWith("내")
             FCNextSetCard(
                 artist = card.artist,
                 meta = card.meta,
                 remain = card.remain,
-                updated = LiveBoardPresentation.updatedText(state.receivedAt, deviceNow),
+                // Figma S01 시안 3: 떠 있으면 갱신 시각 자리에 표시 중만 둔다.
+                updated =
+                    if (isMine && state.isOnLockScreen == true) {
+                        "● 잠금화면 표시 중"
+                    } else {
+                        LiveBoardPresentation.updatedText(state.receivedAt, deviceNow)
+                    },
                 progress = card.progress,
                 label = card.label,
             )
+            // 시안 4(꺼짐 · 아직 안 뜸) · 시안 5(내 일정 없음)
+            if (state.isOnLockScreen != null) {
+                when {
+                    state.mySetIds.isEmpty() -> LockScreenBanner("내 일정을 넣으면 잠금화면에 남은 시간이 떠요", onLockScreenBannerTapped)
+                    isMine && state.isOnLockScreen == false -> LockScreenBanner("잠금화면에도 지금 무대를 띄울 수 있어요", onLockScreenBannerTapped)
+                }
+            }
+        }
 
         pack == null && state.onlineDetailFailed ->
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
@@ -666,6 +686,33 @@ private fun ScheduleCards(
                 message = if (pack == null) "시간표를 불러오면 다음 공연을 볼 수 있어요." else "공식 시간표에 예정된 공연이 없습니다.",
                 icon = R.drawable.ic_music_24,
             )
+    }
+}
+
+@Composable
+private fun LockScreenBanner(message: String, onClick: () -> Unit) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(FestiCoreRadius.r12))
+                .background(FestiCoreSemanticColor.backgroundElevated.color)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(FestiCoreSpacing.paddingP12),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.weight(1f),
+            style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
+            color = FestiCoreSemanticColor.labelNormal.color,
+        )
+        Image(
+            painter = painterResource(R.drawable.ic_chevron_right_16),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(FestiCoreSemanticColor.labelAssistive.color),
+        )
     }
 }
 

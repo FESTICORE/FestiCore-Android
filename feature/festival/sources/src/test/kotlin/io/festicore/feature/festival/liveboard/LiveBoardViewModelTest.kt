@@ -70,6 +70,7 @@ class LiveBoardViewModelTest {
         catalog: List<FestivalCatalogItem> = listOf(item, other),
         badge: FakeNotificationBadgeUseCase = FakeNotificationBadgeUseCase(),
         selection: FakeBoardSelectionUseCase = FakeBoardSelectionUseCase(),
+        lockScreen: LiveBoardLockScreen? = null,
     ) = LiveBoardViewModel(
         festivalId = "fst",
         initialCatalog = catalog,
@@ -86,6 +87,7 @@ class LiveBoardViewModelTest {
         mapsClient = FakeMapsClient(),
         clock = clock,
         sleep = sleeper::sleep,
+        lockScreen = lockScreen,
     )
 
     // MARK: - 공식 소식 (iOS FestivalLiveBoardOfficialNewsTests)
@@ -488,6 +490,31 @@ class LiveBoardViewModelTest {
             cancelAndIgnoreRemainingItems()
         }
         assertEquals(setOf("fst_b"), preference.excluded)
+    }
+
+    @Test
+    fun `잠금화면 배너는 내 일정이 없으면 타임테이블로, 있으면 켜고 안 뜨면 설정으로 보낸다`() = runTest {
+        var turnOns = 0
+        val lockScreen =
+            object : LiveBoardLockScreen {
+                override suspend fun isShowing() = false
+
+                override suspend fun turnOn(): Boolean {
+                    turnOns++
+                    return false
+                }
+            }
+        viewModel(lockScreen = lockScreen).test(this, initialState = LiveBoardState(festivalId = "fst")) {
+            containerHost.onLockScreenBannerTapped()
+            expectSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.Timetable))
+        }
+        val saved = LiveBoardState(festivalId = "fst", mySchedule = LiveBoardMySchedule("fst", setOf("set_1")))
+        viewModel(lockScreen = lockScreen).test(this, initialState = saved) {
+            containerHost.onLockScreenBannerTapped()
+            expectState { copy(isOnLockScreen = false) }
+            expectSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.LockScreenSettings))
+        }
+        assertEquals(1, turnOns)
     }
 
     @Test

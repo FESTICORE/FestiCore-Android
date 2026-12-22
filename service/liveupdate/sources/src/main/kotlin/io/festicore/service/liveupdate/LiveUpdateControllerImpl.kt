@@ -5,6 +5,7 @@ import io.festicore.domain.festival.widget.FestivalWidgetRead
 import io.festicore.domain.festival.widget.FestivalWidgetUseCase
 import io.festicore.service.liveupdate.content.LiveUpdateDecision
 import io.festicore.service.liveupdate.content.decideLiveUpdate
+import io.festicore.service.liveupdate.content.liveUpdateKey
 import io.festicore.service.liveupdate.notification.LiveUpdateSurface
 import io.festicore.service.liveupdate.work.LiveUpdateScheduler
 import kotlin.coroutines.cancellation.CancellationException
@@ -62,6 +63,23 @@ internal class LiveUpdateControllerImpl(
     override suspend fun onDismissed(key: String) {
         settings.saveDismissedKey(key)
         refresh()
+    }
+
+    override fun shownFestivalName(): String? = surface.shownFestivalName()
+
+    override suspend fun turnOn(): Boolean {
+        settings.saveAutoStart(true)
+        refresh()
+        return surface.shownFestivalName() != null
+    }
+
+    override suspend fun turnOffToday() {
+        val snapshot = widgetUseCase.read().snapshot
+        if (snapshot == null) {
+            surface.cancel()
+            return
+        }
+        onDismissed(liveUpdateKey(snapshot, now()))
     }
 
     private suspend fun safely(block: suspend () -> Unit) {

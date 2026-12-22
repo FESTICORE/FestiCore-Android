@@ -11,6 +11,12 @@ interface LiveUpdateSettings {
     val autoStart: Flow<Boolean>
 
     suspend fun saveAutoStart(enabled: Boolean)
+
+    /** 지금 잠금화면에 떠 있는 페스티벌 이름. 떠 있지 않으면 null(저장한 설정이 아니라 실제 알림). */
+    fun shownFestivalName(): String? = null
+
+    /** 오늘은 다시 뜨지 않게 내린다. */
+    suspend fun turnOffToday() = Unit
 }
 
 /** Android 16 승격(Live Update) 가능 여부. API 36 미만은 [Unsupported]로 일반 알림이다. */
@@ -31,6 +37,8 @@ data class LockScreenSystemStatus(
 data class LockScreenSettingsState(
     val isAutoStartOn: Boolean = false,
     val system: LockScreenSystemStatus? = null,
+    /** 지금 떠 있는 페스티벌 이름. 없으면 null */
+    val shownFestivalName: String? = null,
 ) {
     /** 알림 권한이 없으면 켤 수 없다. 끄기는 언제든 된다. */
     val canTurnOn: Boolean get() = system?.notificationsEnabled == true

@@ -24,7 +24,14 @@ class LockScreenSettingsViewModel(
 
     /** 최초 표시와 foreground 복귀 때 시스템 알림 · 승격 상태를 다시 읽는다(iOS scenePhase active). */
     fun onSystemStatusChanged(status: LockScreenSystemStatus) = intent {
-        reduce { state.copy(system = status) }
+        reduce { state.copy(system = status, shownFestivalName = settings.shownFestivalName()) }
+    }
+
+    /** "잠금화면에서 끄기" */
+    fun onTurnOffTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.LockScreenSettings)
+        settings.turnOffToday()
+        reduce { state.copy(shownFestivalName = settings.shownFestivalName()) }
     }
 
     fun onBackTapped() = intent {
