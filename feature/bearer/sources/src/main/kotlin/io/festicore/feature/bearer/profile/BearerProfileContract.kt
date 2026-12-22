@@ -38,6 +38,8 @@ data class BearerProfileState(
     val isOwner: Boolean = false,
     val addSheet: BearerAddFestivalSheet? = null,
     val isRemovingFestival: Boolean = false,
+    /** 응답을 받지 못한 마지막 추가. 같은 선택을 다시 보내면 같은 멱등키를 쓴다. */
+    val pendingAdd: BearerPendingAdd? = null,
     val bio: String = "",
     val tags: List<BearerFlagTag> = emptyList(),
     val homeZoneId: String? = null,
@@ -199,4 +201,9 @@ data class BearerAddFestivalSheet(
     val selectedIds: List<String> = emptyList(),
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
+)
+
+data class BearerPendingAdd(
+    val festivalIds: List<String>,
+    val idempotencyKey: String,
 )

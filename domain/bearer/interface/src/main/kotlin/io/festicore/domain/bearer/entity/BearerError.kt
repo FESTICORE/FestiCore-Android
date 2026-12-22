@@ -77,6 +77,12 @@ sealed class BearerError : Exception() {
     /** 숨김 처리된 페스티벌은 뺄 수 없다(409 `FLAG_HIDDEN`). */
     class FlagHidden : BearerError()
 
+    /** 여러 페스티벌 등록 · 추가에서 [festivalId] 때문에 [reason]으로 거부됐다(응답 `data.festivalId`). */
+    data class FestivalRejected(
+        val reason: BearerError,
+        val festivalId: String,
+    ) : BearerError()
+
     class InvalidRequest : BearerError()
 
     /** 네트워크에 연결하지 못했다. */

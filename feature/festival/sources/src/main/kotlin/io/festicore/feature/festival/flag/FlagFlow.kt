@@ -85,7 +85,8 @@ fun rememberFlagFlowEntries(
     flagViewModel: FlagViewModel = koinViewModel(),
     festivalTransferContent: @Composable (flagId: String, onTransferred: () -> Unit, onClose: () -> Unit) -> Unit = { _, _, _ -> },
     bearerBoardContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit) -> Unit = { _, _, _ -> },
-    bearerProfileContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit) -> Unit = { _, _, _ -> },
+    bearerProfileContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit, onDeleted: () -> Unit) -> Unit =
+        { _, _, _, _ -> },
 ): List<NavEntry<NavKey>> {
     val state by coordinator.collectAsState()
     val context by detailContext.collectAsState()
@@ -157,7 +158,12 @@ fun rememberFlagFlowEntries(
                     )
                 }
                 entry<FlagRoute.BearerProfile> { key ->
-                    bearerProfileContent(key.festivalId, key.flagId, coordinator::goBack)
+                    bearerProfileContent(key.festivalId, key.flagId, coordinator::goBack) {
+                        // 지운 깃발의 상세로 돌아가지 않게 목록까지 내리고 마이로 보낸다.
+                        flagViewModel.refresh()
+                        coordinator.goBackToRoot()
+                        onFlagDeleted()
+                    }
                 }
                 entry<FlagRoute.BearerBoard> { key ->
                     bearerBoardContent(key.festivalId, key.flagId, coordinator::goBack)

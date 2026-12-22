@@ -40,11 +40,13 @@ import io.festicore.domain.bearer.sources.model.mapper.toDomain
 import io.festicore.domain.bearer.sources.outbox.BearerServerClock
 import io.festicore.service.apiendpoint.flag.BearerClaimBody
 import io.festicore.service.apiendpoint.flag.FlagFestivalsBody
+import io.festicore.service.apiendpoint.flag.FlagRawResponse
 import io.festicore.service.apiendpoint.flag.FlagRequest
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 
 /**
@@ -81,9 +83,9 @@ internal class BearerRepositoryImpl(
 
     override suspend fun register(request: BearerRegisterRequest): BearerClaim {
         val sessionId = sessionId()
-        return mapErrors {
-            api.register<BearerClaimDataDto>(request.toBody(), request.idempotencyKey, sessionId).toDomain(imageUrl)
-        }
+        val response = mapErrors { api.register(request.toBody(), request.idempotencyKey, sessionId) }
+        // 첫 페스티벌 때문이면 지금처럼 그 오류만 알린다.
+        return response.data(BearerClaimDataDto.serializer(), primaryFestivalId = request.festivalId).toDomain(imageUrl)
     }
 
     override suspend fun fetchBearerFlags(festivalId: String?): List<BearerOwnedFlag> {
@@ -171,11 +173,19 @@ internal class BearerRepositoryImpl(
         idempotencyKey: String,
     ): List<BearerFlagFestival> {
         val sessionId = sessionId()
-        return mapErrors {
-            api.addFestivals<BearerFlagFestivalsDataDto>(flagId, FlagFestivalsBody(festivalIds), idempotencyKey, sessionId)
-                .festivals
-                .map { it.toDomain() }
+        val response = mapErrors { api.addFestivals(flagId, FlagFestivalsBody(festivalIds), idempotencyKey, sessionId) }
+        return response.data(BearerFlagFestivalsDataDto.serializer()).festivals.map { it.toDomain() }
+    }
+
+    /** 성공이면 `data`를, 실패면 기수 오류를 낸다. [primaryFestivalId]가 아닌 페스티벌이 원인이면 어느 곳인지 담는다. */
+    private fun <T> FlagRawResponse.data(serializer: KSerializer<T>, primaryFestivalId: String? = null): T {
+        if (status !in SUCCESS_STATUS) {
+            val error = body.decodeOrNull(BearerErrorBodyDto.serializer())
+            val reason = bearerError(status, error?.code)
+            val festivalId = error?.data?.festivalId?.takeIf { it != primaryFestivalId }
+            throw if (festivalId == null) reason else BearerError.FestivalRejected(reason, festivalId)
         }
+        return body.decodeOrNull(BearerEnvelopeDto.serializer(serializer))?.data ?: throw BearerError.InvalidResponse()
     }
 
     override suspend fun removeFestival(flagId: String, festivalId: String) {

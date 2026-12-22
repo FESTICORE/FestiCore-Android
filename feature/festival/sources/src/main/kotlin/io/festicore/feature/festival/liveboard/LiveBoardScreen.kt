@@ -86,6 +86,7 @@ import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
+private val BearerFabSpace = 72.dp
 private val ChevronSize = 20.dp
 private val CardShape = RoundedCornerShape(FestiCoreRadius.r16)
 private val DoneSkeletonHeight = 164.dp
@@ -455,7 +456,9 @@ private fun Board(
                     end = FestiCoreSpacing.paddingP16,
                     top = if (notificationBanner == null) FestiCoreSpacing.paddingP16 else 0.dp,
                 )
-                .fcScrollBottomInset(),
+                .fcScrollBottomInset()
+                // 떠 있는 "기수 보드" 버튼이 마지막 내용을 가리지 않게 한다.
+                .padding(bottom = if (state.bearerFlagId != null) BearerFabSpace else 0.dp),
         verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP24),
     ) {
         if (notificationBanner == null) {

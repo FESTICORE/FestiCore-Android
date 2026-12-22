@@ -87,10 +87,17 @@ interface BearerUseCase {
 
     suspend fun removeCoBearer(flagId: String, userId: String)
 
-    /** 원래 기수가 깃발을 지운다. 공동 기수는 [io.festicore.domain.bearer.entity.BearerError.NotOwner]. */
-    suspend fun addFestivals(flagId: String, festivalIds: List<String>): List<BearerFlagFestival>
+    /** 같은 선택을 다시 보낼 때는 같은 [idempotencyKey]를 쓴다([makeFestivalsKey]). */
+    suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival>
+
+    fun makeFestivalsKey(): String
 
     suspend fun removeFestival(flagId: String, festivalId: String)
 
+    /** 원래 기수가 깃발을 지운다. 공동 기수는 [io.festicore.domain.bearer.entity.BearerError.NotOwner]. */
     suspend fun deleteFlag(flagId: String)
 }

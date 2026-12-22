@@ -1,5 +1,6 @@
 package io.festicore.feature.festival.flagdetail
 
+import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagReportReason
@@ -91,6 +92,8 @@ data class FlagDetailState(
     val canDeleteFlag: Boolean = false,
     /** 내가 원래 기수 또는 공동 기수인 깃발의 축제. 있으면 히어로 아래 '기수 보드 열기'를 둔다(iOS와 같다). */
     val bearerFestivalId: String? = null,
+    /** 내 깃발이 보드와 다른 페스티벌이면 그 페스티벌 팩의 존 · 공연. 마이에서 열 때 쓴다. */
+    val ownFestival: BearerFestival? = null,
     /** 내 깃발이 참여하는 페스티벌(Figma S05 J "참여 페스티벌") */
     val myFestivals: List<BearerFlagFestival> = emptyList(),
     /** 묶음 전체 팔로워 수. 서버가 주지 않으면 null */
@@ -102,6 +105,21 @@ data class FlagDetailState(
     val followOverride: FlagDetailFollowOverride? = null,
     val loadGeneration: Int = 0,
 ) {
+    /** 화면에 쓰는 문맥. 다른 페스티벌 깃발이면 존 · 공연을 그 페스티벌 것으로 바꾸고 보드의 내 일정은 섞지 않는다. */
+    val displayContext: FlagDetailContext
+        get() {
+            val own = ownFestival?.takeIf { it.id != context.festivalId } ?: return context
+            return context.copy(
+                zoneNames = own.zones.associate { it.id to it.name },
+                performances =
+                    own.sets.associate {
+                        it.id to FlagDetailContext.Performance(it.artist, it.stageName ?: "무대 미정", it.startsAt, it.endsAt)
+                    },
+                mySetIds = emptySet(),
+                festivalId = own.id,
+            )
+        }
+
     val detail: FestivalFlagDetail? get() = (content as? FlagDetailContent.Loaded)?.detail
 
     val isFollowing: Boolean get() = followOverride?.isFollowing ?: detail?.isFollowing ?: false

@@ -31,7 +31,8 @@ class LockScreenSettingsViewModel(
     fun onTurnOffTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.LockScreenSettings)
         settings.turnOffToday()
-        reduce { state.copy(shownFestivalName = settings.shownFestivalName()) }
+        // 취소 직후의 알림 목록은 아직 남아 있을 수 있어 다시 읽지 않는다.
+        reduce { state.copy(shownFestivalName = null) }
     }
 
     fun onBackTapped() = intent {
@@ -44,6 +45,8 @@ class LockScreenSettingsViewModel(
         if (isOn && !state.canTurnOn) return@intent
         reduce { state.copy(isAutoStartOn = isOn) }
         settings.saveAutoStart(isOn)
+        val shown = settings.refreshShown()
+        reduce { state.copy(shownFestivalName = shown) }
     }
 
     fun onOpenSystemSettingsTapped() = intent {

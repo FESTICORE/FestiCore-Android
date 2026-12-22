@@ -343,13 +343,14 @@ private fun HomeWithCovers(
                 BearerBoardScreen(route = BearerRoute.Board(festivalId, flagId), viewerUserId = accountId, onClose = onClose)
             },
             onFlagDeleted = { mainTab.onTabRequested(FCTabBarTab.My) },
-            bearerProfileContent = { festivalId, flagId, onClose ->
+            bearerProfileContent = { festivalId, flagId, onClose, onDeleted ->
                 BearerEntryHost(
                     startRoute = BearerRoute.Profile(festivalId, flagId, isEditMode = true),
                     viewerUserId = accountId,
                     onRegistered = {},
                     onPackRequested = {},
                     onClose = onClose,
+                    onFlagDeleted = onDeleted,
                 )
             },
         )

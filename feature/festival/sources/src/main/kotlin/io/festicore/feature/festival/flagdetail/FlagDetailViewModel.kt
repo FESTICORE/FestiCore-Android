@@ -3,6 +3,7 @@ package io.festicore.feature.festival.flagdetail
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerError
+import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalFlagBlockError
@@ -235,6 +236,7 @@ class FlagDetailViewModel(
                 canDeleteFlag = false,
                 bearerFestivalId = null,
                 myFestivals = emptyList(),
+                ownFestival = null,
                 myGroupFollowerCount = null,
                 isDeletePending = false,
                 isInvitePending = false,
@@ -387,6 +389,7 @@ class FlagDetailViewModel(
                         ) {
                             onOwned(generation, mine.festivalId, mine.isOwner, canTransfer = mine.isOwner && hasNoCoBearers(flagId))
                             onMyFestivals(generation, mine.profile.groupFollowerCount, myFestivals(mine))
+                            if (mine.festivalId != state.context.festivalId) loadOwnFestival(generation, mine.festivalId)
                         }
                         return@intent
                     } catch (cancellation: CancellationException) {
@@ -557,6 +560,22 @@ class FlagDetailViewModel(
         } catch (_: Exception) {
             emptyList()
         }
+    }
+
+    private suspend fun loadOwnFestival(generation: Int, festivalId: String) {
+        val festival =
+            try {
+                bearerUseCase.fetchFestival(festivalId = festivalId)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                return
+            }
+        onOwnFestival(generation, festival)
+    }
+
+    private fun onOwnFestival(generation: Int, festival: BearerFestival) = intent {
+        if (generation == state.loadGeneration) reduce { state.copy(ownFestival = festival) }
     }
 
     private fun onMyFestivals(

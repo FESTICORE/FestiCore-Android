@@ -183,10 +183,24 @@ class BearerProfileViewModel(
         val options =
             receivedPackUseCase?.let { packs ->
                 val today = LocalDate.now().toString()
-                loadBearerFestivalOptions(packs, catalogUseCase, today).options.received.filterNot { it.id in joined }
+                val received = loadBearerFestivalOptions(packs, catalogUseCase, today).options.received
+                val ended = endedFestivalIds(today)
+                received.filterNot { it.id in joined || it.id in ended }
             }.orEmpty()
         if (state.addSheet == null) return@intent
         reduce { state.copy(addSheet = state.addSheet?.copy(options = options)) }
+    }
+
+    /** 저장한 페스티벌 목록으로 본 끝난 페스티벌. 목록에 없으면 끝난 것으로 보지 않는다. */
+    private suspend fun endedFestivalIds(today: String): Set<String> = try {
+        catalogUseCase.cachedFestivals()
+            .filter { item -> (item.lastDate ?: item.firstDate)?.take(DATE_LENGTH)?.let { it < today } == true }
+            .map { it.id }
+            .toSet()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        emptySet()
     }
 
     fun onAddOptionTapped(festivalId: String) = intent {
@@ -205,14 +219,36 @@ class BearerProfileViewModel(
         analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BearerProfile)
         val sheet = state.addSheet ?: return@intent
         if (sheet.isSaving || sheet.selectedIds.isEmpty()) return@intent
-        reduce { state.copy(addSheet = sheet.copy(isSaving = true, errorMessage = null)) }
+        val pending =
+            state.pendingAdd?.takeIf { it.festivalIds == sheet.selectedIds }
+                ?: BearerPendingAdd(sheet.selectedIds, bearerUseCase.makeFestivalsKey())
+        reduce { state.copy(addSheet = sheet.copy(isSaving = true, errorMessage = null), pendingAdd = pending) }
         try {
-            val festivals = bearerUseCase.addFestivals(flagId = state.flagId, festivalIds = sheet.selectedIds)
-            reduce { state.copy(addSheet = null, festivals = festivals) }
+            val festivals =
+                bearerUseCase.addFestivals(
+                    flagId = state.flagId,
+                    festivalIds = pending.festivalIds,
+                    idempotencyKey = pending.idempotencyKey,
+                )
+            reduce { state.copy(addSheet = null, festivals = festivals, pendingAdd = null) }
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            reduce { state.copy(addSheet = state.addSheet?.copy(isSaving = false, errorMessage = festivalMessage(error))) }
+            val name = (error as? BearerError.FestivalRejected)?.let { rejected ->
+                state.addSheet?.options?.firstOrNull { it.id == rejected.festivalId }?.name
+            }
+            val reason = (error as? BearerError.FestivalRejected)?.reason ?: error
+            reduce {
+                state.copy(
+                    addSheet =
+                        state.addSheet?.copy(
+                            isSaving = false,
+                            errorMessage = listOfNotNull(name, festivalMessage(reason)).joinToString(": "),
+                        ),
+                    // 응답을 못 받았을 때만 같은 키를 남긴다.
+                    pendingAdd = if (error is BearerError.Offline) state.pendingAdd else null,
+                )
+            }
         }
     }
 
@@ -469,6 +505,7 @@ class BearerProfileViewModel(
 
     internal companion object {
         private const val ADD_LIMIT = 10
+        private const val DATE_LENGTH = 10
 
         fun festivalMessage(error: Exception): String = when (error) {
             is BearerError.Offline -> "인터넷에 연결되지 않았어요. 연결한 뒤 다시 시도해 주세요"

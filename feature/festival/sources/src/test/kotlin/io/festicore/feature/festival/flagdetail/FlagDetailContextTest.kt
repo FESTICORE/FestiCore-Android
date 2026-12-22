@@ -87,7 +87,7 @@ class FlagDetailContextTest {
                 selectedPack = pack.copy(id = "other"),
                 mySchedule = LiveBoardMySchedule("other", setOf("set_1")),
             )
-        assertEquals(FlagDetailContext(), FlagDetailContext.board(board, snapshot("other")))
+        assertEquals(FlagDetailContext(festivalId = "festival"), FlagDetailContext.board(board, snapshot("other")))
         assertEquals(FlagDetailContext(), FlagDetailContext.board(null, null))
     }
 }

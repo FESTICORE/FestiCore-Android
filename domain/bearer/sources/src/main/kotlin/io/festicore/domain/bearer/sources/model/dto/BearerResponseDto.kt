@@ -156,6 +156,8 @@ internal data class BearerErrorBodyDto(
     data class Detail(
         val retryAfter: Int? = null,
         val remainingAttempts: Int? = null,
+        /** 여러 페스티벌 등록 · 추가에서 원인이 된 페스티벌 */
+        val festivalId: String? = null,
     )
 }
 

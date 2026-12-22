@@ -253,9 +253,11 @@ class TimetableViewModel(
                     state = state.copy(isScheduleLimitReached = true)
                     return@plan
                 }
+                // 이미 내 일정이 있던 사용자는 첫 일정이 아니라 안내 없이 본 것으로만 남긴다.
+                val isFirst = state.mySetIds.isEmpty()
                 state = state.copy(mySetIds = state.mySetIds + id)
                 effects += ScheduleEffect.ShowToast(id)
-                effects += ScheduleEffect.LockScreenGuide
+                effects += ScheduleEffect.LockScreenGuide(isFirst)
             }
             state.festivalId?.let { festivalId ->
                 val data = TimetableActionData(AnalyticsTimetableAction.ScheduleToggle, festivalId, setId = id)
@@ -273,7 +275,7 @@ class TimetableViewModel(
     }
 
     /** 첫 내 일정이면 공연 시트를 내리고 잠금화면 안내를 띄운다. */
-    private suspend fun showLockScreenGuideIfFirst(): Unit = subIntent {
+    private suspend fun showLockScreenGuideIfFirst(isFirstSchedule: Boolean): Unit = subIntent {
         val isFirst =
             try {
                 takeLockScreenGuide()
@@ -282,7 +284,7 @@ class TimetableViewModel(
             } catch (_: Exception) {
                 false
             }
-        if (isFirst) {
+        if (isFirst && isFirstSchedule) {
             update { it.copy(setDetail = null, showsLockScreenGuide = true) }
         }
     }
@@ -613,7 +615,7 @@ class TimetableViewModel(
 
         data object CancelSave : ScheduleEffect
 
-        data object LockScreenGuide : ScheduleEffect
+        data class LockScreenGuide(val isFirstSchedule: Boolean) : ScheduleEffect
     }
 
     /**
@@ -635,7 +637,7 @@ class TimetableViewModel(
                 is ScheduleEffect.Save -> replaceSchedule(effect.festivalId, effect.save)
                 is ScheduleEffect.Notify -> scheduleUseCase.notifyMyScheduleSaved(effect.saved)
                 is ScheduleEffect.ShowToast -> showScheduleToast(effect.setId)
-                ScheduleEffect.LockScreenGuide -> showLockScreenGuideIfFirst()
+                is ScheduleEffect.LockScreenGuide -> showLockScreenGuideIfFirst(effect.isFirstSchedule)
                 is ScheduleEffect.Track -> analyticsUseCase.track(effect.event)
                 is ScheduleEffect.OpenPick -> postSideEffect(TimetableSideEffect.SchedulePick(effect.route))
                 ScheduleEffect.ClosePick -> postSideEffect(TimetableSideEffect.CloseSchedulePick)

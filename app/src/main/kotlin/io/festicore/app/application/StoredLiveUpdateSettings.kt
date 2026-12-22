@@ -12,6 +12,8 @@ internal class StoredLiveUpdateSettings(
 ) : LiveUpdateSettings {
     override fun shownFestivalName(): String? = controller().shownFestivalName()
 
+    override suspend fun refreshShown(): String? = controller().refreshShown()
+
     override suspend fun turnOffToday() = controller().turnOffToday()
 
     override val autoStart: Flow<Boolean> = store.autoStart

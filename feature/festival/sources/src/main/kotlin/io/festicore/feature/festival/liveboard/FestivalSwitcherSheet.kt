@@ -190,7 +190,7 @@ private fun SwipeToDeleteRow(onDelete: (() -> Unit)?, content: @Composable (Modi
                     .width(DeleteWidth)
                     .height(RowHeight)
                     .background(FestiCoreSemanticColor.statusNegative.color)
-                    .clickable(enabled = isOpen, role = Role.Button, onClick = onDelete),
+                    .then(if (isOpen) Modifier.clickable(role = Role.Button, onClick = onDelete) else Modifier.clearAndSetSemantics {}),
             contentAlignment = Alignment.Center,
         ) {
             if (offset < 0f) {

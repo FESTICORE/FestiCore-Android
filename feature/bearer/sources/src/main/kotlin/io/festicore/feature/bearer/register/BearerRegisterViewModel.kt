@@ -367,6 +367,21 @@ class BearerRegisterViewModel(
                         pendingRequest = null,
                     )
 
+                is BearerError.FestivalRejected -> {
+                    val name = state.festivals.option(error.festivalId)?.name
+                    state.copy(
+                        isSaving = false,
+                        saveError = listOfNotNull(name, BearerProfileViewModel.festivalMessage(error.reason)).joinToString(": "),
+                        pendingRequest = null,
+                    )
+                }
+
+                is BearerError.FestivalEnded, is BearerError.NotFound, is BearerError.BearerModeOff -> state.copy(
+                    isSaving = false,
+                    saveError = BearerProfileViewModel.festivalMessage(error),
+                    pendingRequest = null,
+                )
+
                 is BearerError.BearerLimit ->
                     state.copy(
                         isSaving = false,

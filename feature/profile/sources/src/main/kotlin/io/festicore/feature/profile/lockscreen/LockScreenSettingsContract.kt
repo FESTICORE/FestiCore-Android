@@ -15,6 +15,9 @@ interface LiveUpdateSettings {
     /** 지금 잠금화면에 떠 있는 페스티벌 이름. 떠 있지 않으면 null(저장한 설정이 아니라 실제 알림). */
     fun shownFestivalName(): String? = null
 
+    /** 저장한 설정대로 갱신을 마친 뒤 떠 있어야 하는 페스티벌 이름. 없으면 null. */
+    suspend fun refreshShown(): String? = shownFestivalName()
+
     /** 오늘은 다시 뜨지 않게 내린다. */
     suspend fun turnOffToday() = Unit
 }

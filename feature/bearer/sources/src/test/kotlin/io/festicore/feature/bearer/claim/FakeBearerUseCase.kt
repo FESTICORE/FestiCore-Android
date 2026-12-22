@@ -61,8 +61,17 @@ internal class FakeBearerUseCase(
     private val onAddFestivals: suspend (String, List<String>) -> List<BearerFlagFestival> = { _, _ -> emptyList() },
     private val onRemoveFestival: suspend (String, String) -> Unit = { _, _ -> },
 ) : BearerUseCase {
-    override suspend fun addFestivals(flagId: String, festivalIds: List<String>): List<BearerFlagFestival> =
-        onAddFestivals(flagId, festivalIds)
+    override suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival> = onAddFestivals(flagId, festivalIds).also { festivalKeys += idempotencyKey }
+
+    /** 추가 요청에 실린 멱등키 */
+    val festivalKeys = mutableListOf<String>()
+    private var festivalKeyCount = 0
+
+    override fun makeFestivalsKey(): String = "festivals-${++festivalKeyCount}"
 
     override suspend fun removeFestival(flagId: String, festivalId: String) = onRemoveFestival(flagId, festivalId)
 

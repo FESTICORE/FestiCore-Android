@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LiveUpdateControllerTest {
@@ -146,5 +147,15 @@ class LiveUpdateControllerTest {
         LiveUpdateControllerImpl(failing, settings, surface, scheduler, backgroundScope) { now }.refresh()
 
         assertEquals(listOf("cancel"), surface.events)
+    }
+
+    @Test
+    fun `오늘 끄면 내리고 다시 켜면 같은 날에도 올린다`() = runTest {
+        val controller = controller(backgroundScope)
+        controller.turnOffToday()
+        assertNull(surface.posted)
+
+        assertTrue(controller.turnOn())
+        assertEquals("아티스트A", surface.posted?.title)
     }
 }

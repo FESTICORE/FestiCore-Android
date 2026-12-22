@@ -55,7 +55,7 @@ internal object FlagDetailPresentation {
         val detail = state.detail ?: return null
         if (detail.status == FestivalFlagDetail.Status.Ended) return FlagDetailNow.Ended
         val zone =
-            detail.zoneLabel ?: (detail.zoneId ?: detail.homeZoneId)?.let { state.context.zoneNames[it] } ?: "위치를 아직 알리지 않았어요"
+            detail.zoneLabel ?: (detail.zoneId ?: detail.homeZoneId)?.let { state.displayContext.zoneNames[it] } ?: "위치를 아직 알리지 않았어요"
         val isStale = Duration.between(detail.statusUpdatedAt, state.now) >= STALE_INTERVAL
         return FlagDetailNow.Located(
             zone = zone,
@@ -69,7 +69,7 @@ internal object FlagDetailPresentation {
     /** 내 깃발 지금 카드의 (위치, 설명). 상세를 받기 전이면 null. */
     fun myNowTexts(state: FlagDetailState): Pair<String, String>? {
         val detail = state.detail ?: return null
-        val zone = detail.zoneLabel ?: (detail.zoneId ?: detail.homeZoneId)?.let { state.context.zoneNames[it] }
+        val zone = detail.zoneLabel ?: (detail.zoneId ?: detail.homeZoneId)?.let { state.displayContext.zoneNames[it] }
         val minutes = Duration.between(detail.statusUpdatedAt, state.now).toMinutes().coerceAtLeast(0)
         val time =
             when {
@@ -90,14 +90,14 @@ internal object FlagDetailPresentation {
         val detail = state.detail ?: return emptyList()
         val isEnded = detail.status == FestivalFlagDetail.Status.Ended
         return detail.planSetIds.mapNotNull { id ->
-            val performance = state.context.performances[id] ?: return@mapNotNull null
+            val performance = state.displayContext.performances[id] ?: return@mapNotNull null
             FlagDetailPlanRow(
                 id = id,
                 time = timeFormatter.format(performance.startsAt),
                 artist = performance.artist,
                 stage = performance.stageName,
                 timing = timing(performance, isEnded, state),
-                isMine = state.context.mySetIds.contains(id),
+                isMine = state.displayContext.mySetIds.contains(id),
             )
         }
     }

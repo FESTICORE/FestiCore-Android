@@ -150,8 +150,13 @@ internal class BearerUseCaseImpl(
 
     override suspend fun deleteFlag(flagId: String) = repository.deleteFlag(flagId)
 
-    override suspend fun addFestivals(flagId: String, festivalIds: List<String>): List<BearerFlagFestival> =
-        repository.addFestivals(flagId, festivalIds, idempotencyKey = "festivals-${newUuid().lowercase(Locale.ROOT)}")
+    override suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival> = repository.addFestivals(flagId, festivalIds, idempotencyKey)
+
+    override fun makeFestivalsKey(): String = "festivals-${newUuid().lowercase(Locale.ROOT)}"
 
     override suspend fun removeFestival(flagId: String, festivalId: String) = repository.removeFestival(flagId, festivalId)
 
