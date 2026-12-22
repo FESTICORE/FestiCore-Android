@@ -4,6 +4,8 @@ import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.feature.profile.AccountState
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * 마이 화면 상태. iOS `ProfileFeature.State`(기수 · 내 깃발 · 검색 제외, 설계 쟁점 M7).
@@ -34,14 +36,25 @@ data class ProfileState(
     val isBearerMode: Boolean
         get() = account.profile?.bearerMode == true && bearerFlags.any { it.isOwner }
 
-    /** 마이의 "내 깃발" 목록. 깃발(묶음) 하나에 한 줄이고, 활동 중인 페스티벌의 것을 대표로 둔다. 기수 모드를 끄면 원래 기수 깃발은 뺀다. */
+    /** 마이의 "내 깃발" 목록. 깃발(묶음) 하나에 한 줄이고, 대표는 [representative]가 고른다. 기수 모드를 끄면 원래 기수 깃발은 뺀다. */
     val visibleBearerFlags: List<BearerOwnedFlag>
         get() =
             bearerFlags
                 .filter { account.profile?.bearerMode != false || !it.isOwner }
                 .groupBy { it.groupId }
                 .values
-                .map { group -> group.firstOrNull { it.lifecycle == BearerFlagLifecycle.Active } ?: group.first() }
+                .map(::representative)
+
+    /** 활동 · 쉬는 중인 줄, 없으면 끝나지 않은 페스티벌 중 시작일이 가장 빠른 줄. 서버는 최근 추가 순으로 준다. */
+    private fun representative(group: List<BearerOwnedFlag>): BearerOwnedFlag {
+        group.firstOrNull { it.lifecycle == BearerFlagLifecycle.Active || it.lifecycle == BearerFlagLifecycle.Resting }?.let { return it }
+        val today = LocalDate.now(ZoneId.of("Asia/Seoul")).toString()
+        return group
+            .map { flag -> flag to flag.profile.festivals.firstOrNull { it.festivalId == flag.festivalId } }
+            .filter { (_, festival) -> (festival?.endDate ?: festival?.startDate)?.let { it >= today } != false }
+            .minByOrNull { (_, festival) -> festival?.startDate ?: "9999" }
+            ?.first ?: group.first()
+    }
 
     /** 그 깃발이 참여하는 페스티벌 수. 배포 전 서버는 목록이 없어 내 줄 수로 센다. */
     fun festivalCount(flag: BearerOwnedFlag): Int = maxOf(flag.profile.festivals.size, bearerFlags.count { it.groupId == flag.groupId })

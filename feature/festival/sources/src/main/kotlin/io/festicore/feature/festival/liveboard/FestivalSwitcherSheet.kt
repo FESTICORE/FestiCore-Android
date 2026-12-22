@@ -166,7 +166,7 @@ internal fun FestivalSwitcherSheet(
                 }
             }
             FCToastOverlay(visible = showsRemovedToast, modifier = Modifier.align(Alignment.TopCenter)) {
-                FCToast(FCToastItem(icon = R.drawable.ic_check, message = "내가 예매한 페스티벌에서 제외했어요"), iconColor = Color.White)
+                FCToast(FCToastItem(icon = R.drawable.ic_bookmark_16, message = "내가 예매한 페스티벌에서 제외했어요"))
             }
         }
     }

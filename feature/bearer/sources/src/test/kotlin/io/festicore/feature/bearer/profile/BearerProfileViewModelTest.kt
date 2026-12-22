@@ -54,6 +54,12 @@ class BearerProfileViewModelTest {
     )
 
     @Test
+    fun `페스티벌 추가 저장 중에는 시트를 닫지 않는다`() = runTest {
+        val saving = newState().copy(addSheet = BearerAddFestivalSheet(selectedIds = listOf("fst_2"), isSaving = true))
+        viewModel().test(this, initialState = saving) { containerHost.onAddSheetDismissed() }
+    }
+
+    @Test
     fun `편집 저장은 완료 화면 없이 닫고 닫힘 전 재요청을 막는다`() = runTest {
         val saved = SampleProfile.copy(name = "호락호락")
         val response = CompletableDeferred<BearerFlagProfile>()

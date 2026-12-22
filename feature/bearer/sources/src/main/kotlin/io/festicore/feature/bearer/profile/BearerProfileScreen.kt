@@ -87,6 +87,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import io.festicore.ui.sharedui.remoteimage.FCRemoteImage
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -409,7 +411,7 @@ private fun FestivalSection(state: BearerProfileState, callbacks: BearerProfileC
 /** Figma S10 F-2: 참여할 페스티벌 추가 시트. */
 @Composable
 private fun AddFestivalSheet(sheet: BearerAddFestivalSheet?, callbacks: BearerProfileCallbacks) {
-    FCSheet(item = sheet, onDismissRequest = callbacks.onAddSheetDismissed) { item ->
+    FCSheet(item = sheet, onDismissRequest = callbacks.onAddSheetDismissed, isDismissible = sheet?.isSaving != true) { item ->
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(FestiCoreSpacing.paddingP16),
             verticalArrangement = Arrangement.spacedBy(GroupSpacing),
@@ -613,7 +615,7 @@ private fun PreviewCard(state: BearerProfileState, profile: BearerFlagProfile) {
         zone = zone?.name ?: "",
         context =
             FCFlagCardContext.Directory(
-                followers = "팔로워 ${profile.followerCount}",
+                followers = "팔로워 ${NumberFormat.getIntegerInstance(Locale.KOREA).format(profile.followerCount)}",
                 tags = profile.tags.map { it.title },
                 isFollowing = false,
                 onFollow = {},
@@ -736,7 +738,7 @@ private fun ProfileAlert(
                 BearerProfileAlert.ConfirmDeleteFlag ->
                     FCDialogItem(
                         title = "$flagName 깃발을 삭제할까요?",
-                        message = "팔로워 ${followerCount}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
+                        message = "팔로워 ${NumberFormat.getIntegerInstance(Locale.KOREA).format(followerCount)}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
                         confirmTitle = "삭제",
                         onConfirm = onDeleteFlagConfirmed,
                     )

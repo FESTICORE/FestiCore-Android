@@ -8,6 +8,7 @@ import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
+import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerOutboxEvent
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
@@ -103,6 +104,18 @@ class BearerBoardViewModelTest {
     }
 
     // 기수 보드를 열면 대기열을 먼저 구독한 뒤 상태·존·팔로워 수를 읽고, 닫으면 구독을 끝낸다
+    @Test
+    fun startActivityPrefersHistoryThenTagThenSlam() {
+        val scheduled = loaded(board(BearerFlagLifecycle.Scheduled))
+        fun tagged(vararg tags: BearerFlagTag) = scheduled.copy(
+            lastActivity = null,
+            board = scheduled.board!!.copy(profile = scheduled.board!!.profile.copy(tags = tags.toList())),
+        )
+        assertEquals(BearerActivity.Sing, tagged(BearerFlagTag.Newbie, BearerFlagTag.Sing, BearerFlagTag.Calm).startActivity)
+        assertEquals(BearerActivity.Slam, tagged(BearerFlagTag.Newbie).startActivity)
+        assertEquals(BearerActivity.Train, tagged(BearerFlagTag.Sing).copy(lastActivity = BearerActivity.Train).startActivity)
+    }
+
     @Test
     fun loads() = runTest {
         val board = board(BearerFlagLifecycle.Active)

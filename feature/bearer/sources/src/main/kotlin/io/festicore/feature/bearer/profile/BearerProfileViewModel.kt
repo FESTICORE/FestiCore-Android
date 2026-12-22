@@ -211,6 +211,8 @@ class BearerProfileViewModel(
     }
 
     fun onAddSheetDismissed() = intent {
+        // 저장 결과(실패 안내)를 잃지 않게 저장 중에는 닫지 않는다.
+        if (state.addSheet?.isSaving == true) return@intent
         analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.BearerProfile)
         reduce { state.copy(addSheet = null) }
     }

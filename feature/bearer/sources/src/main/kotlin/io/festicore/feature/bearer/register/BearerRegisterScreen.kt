@@ -71,6 +71,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreSpacing
 import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -443,7 +445,7 @@ private fun PreviewCard(state: BearerRegisterState, completion: BearerRegisterCo
         zone = zone?.name ?: "",
         context =
             FCFlagCardContext.Directory(
-                followers = "팔로워 ${profile.followerCount}",
+                followers = "팔로워 ${NumberFormat.getIntegerInstance(Locale.KOREA).format(profile.followerCount)}",
                 tags = profile.tags.map { it.title },
                 isFollowing = false,
                 onFollow = {},

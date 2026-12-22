@@ -34,9 +34,6 @@ import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 
-// 올려 본 적이 없을 때 시작에 쓰는 활동(iOS `BearerBoardFeature.defaultActivity`)
-private val DefaultActivity = BearerActivity.Slam
-
 /**
  * iOS `BearerBoardFeature`(Figma S09 A~J 기수 보드). 누르면 바로 화면에 반영하고, 보내지 못한 변경은 앱 범위 대기열이 순서대로 다시 보낸다.
  * 읽기 · 대기열 구독 · 확인 오버레이는 각각 하나만 돈다(iOS `cancelInFlight`).
@@ -162,8 +159,7 @@ class BearerBoardViewModel(
         val last = state.board?.status
         val zoneLabel = last?.zoneLabel
         val zoneId = if (zoneLabel != null) null else last?.zoneId ?: state.board?.profile?.homeZoneId
-        val activity = state.lastActivity ?: DefaultActivity
-        enqueue(BearerStatusChange.Restart(zoneId = zoneId, activity = activity, zoneLabel = zoneLabel))
+        enqueue(BearerStatusChange.Restart(zoneId = zoneId, activity = state.startActivity, zoneLabel = zoneLabel))
     }
 
     // MARK: - Destination
@@ -192,8 +188,7 @@ class BearerBoardViewModel(
 
             BearerBoardSheet.StartZone -> {
                 reduce { state.copy(sheet = null, destination = null) }
-                val activity = state.lastActivity ?: DefaultActivity
-                enqueue(BearerStatusChange.Start(zoneId = zoneId, activity = activity, zoneLabel = zoneLabel))
+                enqueue(BearerStatusChange.Start(zoneId = zoneId, activity = state.startActivity, zoneLabel = zoneLabel))
             }
 
             else -> reduce { state.copy(sheet = null, destination = null) }

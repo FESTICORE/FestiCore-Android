@@ -46,6 +46,10 @@ data class BearerBoardState(
 ) {
     val zones: List<BearerZone> get() = festival?.zones.orEmpty()
 
+    /** 활동을 고르지 않고 시작할 때 쓴다. 고른 적 없는 활동이 팔로워에게 보이지 않게 깃발 성향을 먼저 본다. */
+    val startActivity: BearerActivity
+        get() = lastActivity ?: board?.profile?.tags?.firstNotNullOfOrNull { BearerActivity.from(it.value) } ?: BearerActivity.Slam
+
     fun zoneName(zoneId: String?): String? = festival?.zoneName(zoneId)
 
     /** 직접 쓴 위치가 있으면 그 글자, 없으면 존 이름 */

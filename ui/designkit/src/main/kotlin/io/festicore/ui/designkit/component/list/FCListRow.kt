@@ -46,10 +46,15 @@ fun FCListRow(
     modifier: Modifier = Modifier,
     value: String? = null,
     isSelected: Boolean? = null,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) {
+    // [onClick]이 null이면 누를 수 없는 줄이다(지금 보고 있는 항목).
     val clickModifier =
-        modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
+        if (onClick == null) {
+            modifier.semantics(mergeDescendants = true) {}
+        } else {
+            modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
+        }
     if (isSelected == null) {
         FCListRowContent(label, clickModifier) {
             if (value != null) {

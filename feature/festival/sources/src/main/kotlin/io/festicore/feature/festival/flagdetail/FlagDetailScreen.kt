@@ -100,8 +100,10 @@ import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import io.festicore.ui.sharedui.remoteimage.FCRemoteImage
 import io.festicore.ui.sharedui.sheet.FCReportSheet
 import io.festicore.ui.sharedui.toast.FCToastItems
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -415,7 +417,9 @@ fun FlagDetailContent(
             FlagModerationDialog.ConfirmDeleteFlag -> FCDialog(
                 item = FCDialogItem(
                     title = "${detail.name} 깃발을 삭제할까요?",
-                    message = "팔로워 ${state.myGroupFollowerCount ?: state.followerCount}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
+                    message = "팔로워 ${NumberFormat.getIntegerInstance(
+                        Locale.KOREA,
+                    ).format(state.myGroupFollowerCount ?: state.followerCount)}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
                     confirmTitle = "삭제",
                     onConfirm = onDeleteFlagConfirmed,
                 ),
@@ -653,7 +657,12 @@ private fun MyFestivalSection(state: FlagDetailState, onTapped: (BearerFlagFesti
                     .background(FestiCoreSemanticColor.backgroundElevated.color),
         ) {
             state.myFestivals.forEach { festival ->
-                FCListRow(label = festival.displayTitle(today), onClick = { onTapped(festival) })
+                val isCurrent = festival.festivalId == state.displayContext.festivalId
+                FCListRow(
+                    label = festival.displayTitle(today),
+                    isSelected = true.takeIf { isCurrent },
+                    onClick = { onTapped(festival) }.takeUnless { isCurrent },
+                )
             }
         }
     }
