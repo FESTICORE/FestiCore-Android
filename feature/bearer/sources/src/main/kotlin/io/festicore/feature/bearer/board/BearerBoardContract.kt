@@ -142,8 +142,6 @@ sealed interface BearerBoardSheet {
         val zoneLabel: String? = null,
     ) : BearerBoardSheet
 
-    data object RestartZone : BearerBoardSheet
-
     data class RestartActivity(
         val zoneId: String?,
         val zoneLabel: String? = null,

@@ -155,7 +155,22 @@ class BearerBoardViewModel(
     fun onRestartTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Restart, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Ended || state.restartUsedToday) return@intent
-        presentZonePicker(sheet = BearerBoardSheet.RestartZone, selected = state.board?.profile?.homeZoneId)
+        // Figma S09 G: 누르면 마지막 위치 · 활동으로 바로 활동 중이 된다.
+        val last = state.board?.status
+        val zoneLabel = last?.zoneLabel
+        val zoneId = if (zoneLabel != null) null else last?.zoneId ?: state.board?.profile?.homeZoneId
+        val activity = state.lastActivity
+        if (activity != null) {
+            enqueue(BearerStatusChange.Restart(zoneId = zoneId, activity = activity, zoneLabel = zoneLabel))
+        } else {
+            // 마지막 활동을 모르면 활동만 고른다.
+            reduce {
+                state.copy(
+                    sheet = BearerBoardSheet.RestartActivity(zoneId, zoneLabel),
+                    destination = BearerBoardDestination.ActivityPicker(selected = null),
+                )
+            }
+        }
     }
 
     // MARK: - Destination
@@ -185,13 +200,6 @@ class BearerBoardViewModel(
             BearerBoardSheet.StartZone -> reduce {
                 state.copy(
                     sheet = BearerBoardSheet.StartActivity(zoneId, zoneLabel),
-                    destination = BearerBoardDestination.ActivityPicker(selected = state.lastActivity),
-                )
-            }
-
-            BearerBoardSheet.RestartZone -> reduce {
-                state.copy(
-                    sheet = BearerBoardSheet.RestartActivity(zoneId, zoneLabel),
                     destination = BearerBoardDestination.ActivityPicker(selected = state.lastActivity),
                 )
             }

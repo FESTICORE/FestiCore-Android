@@ -435,6 +435,20 @@ class BearerBoardViewModelTest {
         }
     }
 
+    // 오늘 종료에서 다시 시작하면 시트 없이 마지막 위치 · 활동으로 바로 활동 중이 된다
+    @Test
+    fun restartGoesStraightToActive() = runTest {
+        val useCase = FakeBearerUseCase(onMakeStatusRequest = requests(), onEnqueueStatus = { _, _, _ -> })
+        val initial = loaded(board(BearerFlagLifecycle.Ended)).copy(lastActivity = BearerActivity.Train)
+        viewModel(useCase).test(this, initialState = initial) {
+            containerHost.onRestartTapped()
+            testScheduler.runCurrent()
+            assertEquals(BearerFlagLifecycle.Active, state.current?.lifecycle)
+            assertNull(state.destination)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
     // 쉬는 중에서 다시 시작하면 마지막 활동으로 돌아간다
     @Test
     fun resume() = runTest {
