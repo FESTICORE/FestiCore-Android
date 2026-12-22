@@ -66,7 +66,7 @@ build-logic/  Gradle convention plugin
 | `FESTICORE_MIXPANEL_TOKEN`                                                    | `service/analytics` Mixpanel(stage · prod 같은 이름)                        | Mixpanel을 만들지 않고 아무것도 보내지 않음        |
 | `FESTICORE_SENTRY_DSN` | `service/analytics` 오류 · 성능 수집 | 유효한 HTTPS DSN이 없으면 시작하지 않음 |
 | `FESTICORE_GOOGLE_ROUTES_API_KEY`                                             | `core/location` 라이브 보드 귀가 카드 도보 · 자동차 시간(Google Routes API) | 직선거리로 도보 시간만 어림, 자동차 시간은 안 보임 |
-| `FESTICORE_ADMOB_ANDROID_APP_ID` · `_NATIVE_UNIT` · `_ENABLED` · `_STAGE_TEST` | `service/ads` 네이티브 광고(`_STAGE_TEST`는 Stage 전용) | `config/{flavor}.properties`의 공개 값을 쓴다 |
+| `FESTICORE_ADMOB_ANDROID_APP_ID` · `_NATIVE_UNIT` · `_ENABLED` · `_STAGE_TEST` | `service/ads` 네이티브 광고(`_STAGE_TEST`는 Stage 전용) | `app/config/{flavor}.properties`의 공개 값을 쓴다 |
 | `FESTICORE_UPLOAD_STORE_FILE` · `_STORE_PASSWORD` · `_KEY_ALIAS` · `_KEY_PASSWORD` | release 빌드 서명 | 서명하지 않은 AAB가 만들어진다 |
 
 `local.properties` 예시(값은 직접 채운다):
