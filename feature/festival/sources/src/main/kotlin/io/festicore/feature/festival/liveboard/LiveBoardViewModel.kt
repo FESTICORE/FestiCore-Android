@@ -191,6 +191,7 @@ class LiveBoardViewModel(
                             festival.id == state.festivalId ||
                                 (
                                     festival.id !in excluded &&
+                                        !LiveBoardPresentation.isPast(festival, now) &&
                                         LiveBoardPresentation.phase(
                                             state.pack(festival.id),
                                             festival,

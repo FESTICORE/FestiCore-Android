@@ -182,8 +182,7 @@ class BearerBoardViewModel(
         when (state.sheet) {
             BearerBoardSheet.Move -> {
                 reduce { state.copy(sheet = null, destination = null) }
-                val current = state.current
-                if (zoneId != current?.zoneId || zoneLabel != current?.zoneLabel) enqueue(BearerStatusChange.Move(zoneId, zoneLabel))
+                enqueue(BearerStatusChange.Move(zoneId, zoneLabel))
             }
 
             BearerBoardSheet.StartZone -> {

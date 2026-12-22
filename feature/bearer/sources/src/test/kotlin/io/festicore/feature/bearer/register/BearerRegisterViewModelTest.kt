@@ -112,6 +112,19 @@ class BearerRegisterViewModelTest {
         assertEquals("1/10", options.upcoming.last().dateText)
     }
 
+    // 받은 팩은 자정을 넘기는 공연을 위해 다음 날까지 남기고 그 뒤에는 뺀다. 날짜를 모르는 팩은 남긴다
+    @Test
+    fun endedPackIsExcluded() {
+        fun received(today: String) = BearerRegisterViewModel.options(
+            packs = listOf("fst_past", "fst_wonder", "fst_unknown").map { FestivalReceivedPack(id = it, name = it, packVersion = 1) },
+            catalog = catalog,
+            today = today,
+        ).received.map { it.id }
+
+        assertEquals(listOf("fst_wonder", "fst_unknown"), received("2026-11-23"))
+        assertEquals(listOf("fst_unknown"), received("2026-11-24"))
+    }
+
     // 케이스 1: 받은 팩이 없으면 앞으로 열리는 페스티벌 3개를 보이고 라이브에서 연 페스티벌을 먼저 고른다
     @Test
     fun loadsUpcomingAndSelectsPreferred() = runTest {

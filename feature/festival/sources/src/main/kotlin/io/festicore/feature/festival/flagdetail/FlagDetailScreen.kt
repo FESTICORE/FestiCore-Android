@@ -538,7 +538,7 @@ private fun Loaded(
             }
             PlanSection(detail, FlagDetailPresentation.planRows(state))
             if (state.myFestivals.isNotEmpty()) MyFestivalSection(state, onMyFestivalTapped)
-            if (!state.isOffline) FestiCoreAdSlot(FestiCoreAdPlacement.FlagDetail)
+            if (!state.isOffline && !state.isMine) FestiCoreAdSlot(FestiCoreAdPlacement.FlagDetail)
             // iOS: 옮기기 · 신고 줄을 간격 12로 쌓고 위 패딩 8을 둔다(Figma 신고 줄 위 패딩 8).
             // iOS는 광고가 그려지면 이 8을 빼지만, Android 광고 칸은 비어 있는지 알 수 없어 늘 둔다(오프라인 전환 때 본문 높이가 튀지 않게).
             Column(

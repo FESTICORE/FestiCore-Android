@@ -41,7 +41,7 @@ private val ZoneGridMaxHeight = 420.dp
 private val ActivityTileHeight = 96.dp
 
 // iOS `GridItem(.flexible())` 기본 열 간격(시스템 기본 8pt, `BZV:69` · `BAV:29`)
-private val ColumnSpacing = FestiCoreSpacing.marginM8
+private val ColumnSpacing = FestiCoreSpacing.marginM12
 
 private const val COLUMNS = 2
 

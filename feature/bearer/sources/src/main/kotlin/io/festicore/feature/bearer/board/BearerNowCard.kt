@@ -151,7 +151,7 @@ internal fun BearerNowCard(
         }
         when (current.lifecycle) {
             BearerFlagLifecycle.Active, BearerFlagLifecycle.Resting -> {
-                PostButton(onClick = callbacks.onZoneTapped)
+                PostButton(isAnimated = current.lifecycle == BearerFlagLifecycle.Active, onClick = callbacks.onZoneTapped)
                 // 원 버튼의 읽기 라벨과 같아 따로 읽지 않는다.
                 CardText("위치 올리기", FestiCoreTextStyle.baseBodyBold, FestiCoreSemanticColor.labelStrong, Modifier.clearAndSetSemantics {})
                 CardText("누르면 존을 고르고 바로 팔로워에게 알려요", FestiCoreTextStyle.baseFootnoteRegular, FestiCoreSemanticColor.labelAssistive)
@@ -198,9 +198,9 @@ private fun CardText(
     BasicText(text = text, modifier = modifier, style = style.textStyle.copy(color = color.color, textAlign = TextAlign.Center))
 }
 
-/** 큰 원형 "위치 올리기". 시스템 애니메이션을 끄면 파장은 움직이지 않는다. */
+/** 큰 원형 "위치 올리기". 파장은 활동 중에만 움직이고, 시스템 애니메이션을 끄면 움직이지 않는다. */
 @Composable
-private fun PostButton(onClick: () -> Unit) {
+private fun PostButton(isAnimated: Boolean, onClick: () -> Unit) {
     val lime = FestiCoreSemanticColor.staticLime.color
     val reduceMotion = rememberReduceMotion()
     Box(
@@ -212,7 +212,7 @@ private fun PostButton(onClick: () -> Unit) {
                 .semantics { contentDescription = "위치 올리기" },
         contentAlignment = Alignment.Center,
     ) {
-        if (!reduceMotion) Ripple()
+        if (isAnimated && !reduceMotion) Ripple()
         Box(Modifier.size(ButtonArea).background(lime.copy(alpha = OUTER_ALPHA), CircleShape))
         Box(Modifier.size(MiddleRing).background(lime.copy(alpha = MIDDLE_ALPHA), CircleShape))
         Box(Modifier.size(InnerRing).background(lime.copy(alpha = INNER_ALPHA), CircleShape))

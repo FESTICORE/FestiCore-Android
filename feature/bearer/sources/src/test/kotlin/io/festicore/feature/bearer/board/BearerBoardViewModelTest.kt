@@ -402,6 +402,15 @@ class BearerBoardViewModelTest {
             assertEquals("2층 매점 앞", state.current?.let(state::zoneName))
             assertEquals(BearerStatusChange.Move(zoneId = null, zoneLabel = "2층 매점 앞"), state.pending.single().change)
             assertEquals("2층 매점 앞으로 바뀌었어요", state.check?.title)
+
+            // 같은 위치를 다시 올려도 보내고 체크를 보인다.
+            val checkId = state.check?.id
+            containerHost.onZoneTapped()
+            testScheduler.runCurrent()
+            containerHost.onZoneLabelPicked("2층 매점 앞")
+            testScheduler.runCurrent()
+            assertEquals(2, state.pending.size)
+            assertTrue(state.check != null && state.check?.id != checkId)
             cancelAndIgnoreRemainingItems()
         }
     }
