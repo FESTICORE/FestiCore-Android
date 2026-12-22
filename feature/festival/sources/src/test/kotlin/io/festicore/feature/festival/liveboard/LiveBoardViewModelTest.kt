@@ -469,6 +469,28 @@ class LiveBoardViewModelTest {
     }
 
     @Test
+    fun `시트에서 지운 축제는 다시 열어도 빠지고 지금 보는 축제는 지워지지 않는다`() = runTest {
+        val packs = FakeBoardPackUseCase(FestivalPackState(packs = mapOf("fst" to cached("fst"), "fst_b" to cached("fst_b"))))
+        val preference = FakePreferenceUseCase()
+        viewModel(packs = packs, preference = preference).test(this) {
+            containerHost.onAppear()
+            awaitBoard { it.snapshot != null }
+            containerHost.onSwitchTapped()
+            awaitBoard { it.switcher?.size == 2 }
+            containerHost.onSwitcherFestivalDeleted("fst")
+            containerHost.onSwitcherFestivalDeleted("fst_b")
+            val deleted = awaitBoard { it.showsSwitcherRemovedToast }
+            assertEquals(listOf("fst"), deleted.switcher?.map { it.id })
+            containerHost.onSwitcherDismissed()
+            containerHost.onSwitchTapped()
+            val reopened = awaitBoard { it.switcher != null }
+            assertEquals(listOf("fst"), reopened.switcher?.map { it.id })
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(setOf("fst_b"), preference.excluded)
+    }
+
+    @Test
     fun `시트의 전체 페스티벌 보기는 시트를 닫고 목록으로 돌아간다`() = runTest {
         viewModel().test(this, initialState = LiveBoardState(festivalId = "fst", switcher = emptyList())) {
             containerHost.onSeeAllFestivals()

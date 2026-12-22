@@ -83,6 +83,8 @@ data class LiveBoardState(
     val isFollowedFlagGuideHidden: Boolean = false,
     /** 축제 바꾸기 시트. null이면 닫힘. */
     val switcher: List<LiveBoardSwitcherItem>? = null,
+    /** 전환 시트에서 축제를 지운 뒤 잠깐 보이는 안내 */
+    val showsSwitcherRemovedToast: Boolean = false,
     /** 팔로우 안내 숨김 확인 다이얼로그. */
     val isFollowGuideDialogPresented: Boolean = false,
     /** "모여!" 시트(iOS `crewGather`). null이면 닫힘. 탭 바 숨김 대상이 아니다(iOS `shouldHideTabBar`). */

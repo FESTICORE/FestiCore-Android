@@ -11,7 +11,17 @@ internal class DataStoreLiveBoardPreferenceStore(private val dataStore: DataStor
     override suspend fun selectedFestivalId(): String? = dataStore.data.first()[SELECTED_FESTIVAL]
 
     override suspend fun saveSelectedFestivalId(festivalId: String) {
-        dataStore.edit { it[SELECTED_FESTIVAL] = festivalId }
+        dataStore.edit {
+            it[SELECTED_FESTIVAL] = festivalId
+            it[EXCLUDED_SWITCHER_FESTIVALS] = it[EXCLUDED_SWITCHER_FESTIVALS].orEmpty() - festivalId
+        }
+    }
+
+    override suspend fun excludedSwitcherFestivalIds(): Set<String> = dataStore.data.first()[EXCLUDED_SWITCHER_FESTIVALS].orEmpty()
+
+    override suspend fun excludeSwitcherFestival(festivalId: String) {
+        if (festivalId.isEmpty()) return
+        dataStore.edit { it[EXCLUDED_SWITCHER_FESTIVALS] = it[EXCLUDED_SWITCHER_FESTIVALS].orEmpty() + festivalId }
     }
 
     override suspend fun isFollowedFlagGuideHidden(festivalId: String): Boolean =
@@ -24,6 +34,7 @@ internal class DataStoreLiveBoardPreferenceStore(private val dataStore: DataStor
 
     private companion object {
         val SELECTED_FESTIVAL = stringPreferencesKey("FestiCore.selectedFestivalID")
+        val EXCLUDED_SWITCHER_FESTIVALS = stringSetPreferencesKey("FestiCore.excludedSwitcherFestivals")
         val HIDDEN_FOLLOWED_FLAG_GUIDES = stringSetPreferencesKey("FestiCore.hiddenFollowedFlagGuides")
     }
 }

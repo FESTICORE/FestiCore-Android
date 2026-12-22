@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -150,7 +152,7 @@ fun NotificationInboxContent(
                 state.load == NotificationInboxLoad.Idle || state.load == NotificationInboxLoad.Loading -> LoadingContent()
                 state.load == NotificationInboxLoad.Failed -> MessageContent("알림을 불러오지 못했어요", retry = true, onRetryTapped)
                 state.items.isEmpty() -> MessageContent("새로운 알림이 없어요", retry = false, onRetryTapped)
-                else -> NotificationList(state, now, onRowTapped, onLoadMoreTapped)
+                else -> NotificationList(state, now, onRowTapped, onLoadMoreTapped, onSelectAllTapped)
             }
         }
         AnimatedVisibility(
@@ -162,7 +164,7 @@ fun NotificationInboxContent(
                 fadeOut(tween(SELECTION_ANIMATION_MILLIS, easing = FastOutSlowInEasing)) +
                     shrinkVertically(tween(SELECTION_ANIMATION_MILLIS)),
         ) {
-            SelectionBar(state, onSelectAllTapped, onDeleteTapped)
+            SelectionBar(state, onDeleteTapped)
         }
     }
     state.dialog?.let { dialog ->
@@ -224,6 +226,7 @@ private fun NotificationList(
     now: Instant,
     onRowTapped: (String) -> Unit,
     onLoadMoreTapped: () -> Unit,
+    onSelectAllTapped: () -> Unit,
 ) {
     val lastId = state.items.lastOrNull()?.id
     LazyColumn(
@@ -231,12 +234,9 @@ private fun NotificationList(
         // iOS `fcScrollBottomInset()`. Lazy 목록은 contentPadding으로 같은 값을 준다.
         contentPadding = PaddingValues(bottom = FestiCoreSpacing.paddingP20),
     ) {
-        NotificationInboxPresentation.sections(state.items, now).forEach { section ->
+        NotificationInboxPresentation.sections(state.items, now).forEachIndexed { index, section ->
             item(key = "section-${section.id}") {
-                Text(
-                    text = section.title,
-                    style = FestiCoreTextStyle.baseCaption1Bold.textStyle,
-                    color = FestiCoreSemanticColor.labelNeutral.color,
+                Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -245,8 +245,28 @@ private fun NotificationList(
                                 end = FestiCoreSpacing.paddingP16,
                                 top = FestiCoreSpacing.paddingP20,
                                 bottom = FestiCoreSpacing.paddingP8,
-                            ).semantics { heading() },
-                )
+                            ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = section.title,
+                        style = FestiCoreTextStyle.baseCaption1Bold.textStyle,
+                        color = FestiCoreSemanticColor.labelNeutral.color,
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                    )
+                    // Figma S01-1: 선택 모드에서는 첫 날짜 줄 오른쪽에 전체 선택을 둔다.
+                    if (index == 0 && state.isEditing) {
+                        Text(
+                            text = if (state.allLoadedSelected) "전체 해제" else "전체 선택",
+                            style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
+                            color = FestiCoreSemanticColor.labelNeutral.color,
+                            modifier = Modifier.minimumInteractiveComponentSize().clickable(
+                                role = Role.Button,
+                                onClick = onSelectAllTapped,
+                            ),
+                        )
+                    }
+                }
             }
             items(section.items, key = { it.id }) { item ->
                 NotificationRow(item, state, now, onRowTapped)
@@ -363,36 +383,19 @@ private fun MessageContent(
 }
 
 @Composable
-private fun SelectionBar(
-    state: NotificationInboxState,
-    onSelectAllTapped: () -> Unit,
-    onDeleteTapped: () -> Unit,
-) {
+private fun SelectionBar(state: NotificationInboxState, onDeleteTapped: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().background(FestiCoreSemanticColor.backgroundElevated.color)) {
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(FestiCoreSemanticColor.lineNormal.color))
-        Row(
+        FCButton(
+            title = "삭제 (${state.selectedIds.size})",
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(FestiCoreSpacing.paddingP16)
                     .windowInsetsPadding(WindowInsets.navigationBars),
-            horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
-        ) {
-            FCButton(
-                title = if (state.allLoadedSelected) "선택 해제" else "전체 선택",
-                modifier = Modifier.weight(1f),
-                style = FCButtonStyle.Secondary,
-                isFullWidth = true,
-                onClick = onSelectAllTapped,
-            )
-            FCButton(
-                title = "삭제 (${state.selectedIds.size})",
-                modifier = Modifier.weight(1f),
-                style = FCButtonStyle.Accent,
-                isEnabled = state.selectedIds.isNotEmpty() && !state.isDeleting,
-                isFullWidth = true,
-                onClick = onDeleteTapped,
-            )
-        }
+            isEnabled = state.selectedIds.isNotEmpty() && !state.isDeleting,
+            isFullWidth = true,
+            onClick = onDeleteTapped,
+        )
     }
 }

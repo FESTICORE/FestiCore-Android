@@ -42,6 +42,7 @@ import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -114,6 +115,7 @@ class LiveBoardViewModel(
     private val myScheduleJob = AtomicReference<Job?>(null)
     private val notificationUnreadCountJob = AtomicReference<Job?>(null)
     private val homeWalkJob = AtomicReference<Job?>(null)
+    private val switcherToastJob = AtomicReference<Job?>(null)
 
     /** 마지막으로 계산을 시작한 목적지. 팩이 바뀌어 목적지가 달라지면 다시 계산한다(점검 R6-LOC-002). */
     private val homeWalkPlaces = AtomicReference<HomeWalkPlaces?>(null)
@@ -176,7 +178,26 @@ class LiveBoardViewModel(
     fun onSwitchTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.OpenSwitcher, AnalyticsScreen.LiveBoard)
         val now = clock.instant()
-        val downloaded = FestivalListPresentation.sorted(state.festivals.filter { it.isCached }, now)
+        val excluded = attempt { preferenceUseCase.excludedSwitcherFestivalIds() }.orEmpty()
+        // 끝난 축제와 지운 축제는 뺀다. 지금 보는 축제는 늘 남긴다(Figma S01-A4).
+        val downloaded =
+            FestivalListPresentation.sorted(
+                state.festivals.filter { festival ->
+                    festival.isCached &&
+                        (
+                            festival.id == state.festivalId ||
+                                (
+                                    festival.id !in excluded &&
+                                        LiveBoardPresentation.phase(
+                                            state.pack(festival.id),
+                                            festival,
+                                            now,
+                                        ) != LiveBoardPresentation.Phase.Ended
+                                    )
+                            )
+                },
+                now,
+            )
         val items =
             downloaded.map { festival ->
                 LiveBoardSwitcherItem(
@@ -187,6 +208,21 @@ class LiveBoardViewModel(
                 )
             }
         reduce { state.copy(switcher = items) }
+    }
+
+    /** 시트에서 밀어서 삭제. 전환 목록에서만 빼고 받은 팩 파일은 지우지 않는다. 지금 보는 축제는 지우지 않는다. */
+    fun onSwitcherFestivalDeleted(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.FestivalSwitcher)
+        val items = state.switcher ?: return@intent
+        if (festivalId == state.festivalId) return@intent
+        attempt { preferenceUseCase.excludeSwitcherFestival(festivalId) }
+        reduce { state.copy(switcher = items.filterNot { it.id == festivalId }, showsSwitcherRemovedToast = true) }
+        val job =
+            intent {
+                delay(SWITCHER_TOAST_DURATION)
+                reduce { state.copy(showsSwitcherRemovedToast = false) }
+            }
+        switcherToastJob.getAndSet(job)?.cancel()
     }
 
     /** 상단 뒤로 버튼(iOS `backToFestivalList`). 시스템 뒤로는 내비게이션이 맡아 남기지 않는다. */
@@ -890,6 +926,8 @@ class LiveBoardViewModel(
     ) = this.festivalId == festivalId && myScheduleRequestId == requestId && accountGeneration == generation && hasSession
 
     private companion object {
+        private val SWITCHER_TOAST_DURATION = 2.seconds
+
         /** 받은 팩이 있으면 그 문서를 보이고, 없으면 감시할 것이 없다(iOS `showCachedPack`). */
         fun showCachedPack(state: LiveBoardState): LiveBoardState {
             val pack = state.cachedPacks[state.festivalId]

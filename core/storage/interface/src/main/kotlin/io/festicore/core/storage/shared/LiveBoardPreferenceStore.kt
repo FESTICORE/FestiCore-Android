@@ -7,6 +7,11 @@ package io.festicore.core.storage.shared
 interface LiveBoardPreferenceStore {
     suspend fun selectedFestivalId(): String?
 
+    /** 축제 전환 시트에서 사용자가 지운 축제. 다시 고르면([saveSelectedFestivalId]) 빠진다. */
+    suspend fun excludedSwitcherFestivalIds(): Set<String>
+
+    suspend fun excludeSwitcherFestival(festivalId: String)
+
     suspend fun saveSelectedFestivalId(festivalId: String)
 
     suspend fun isFollowedFlagGuideHidden(festivalId: String): Boolean

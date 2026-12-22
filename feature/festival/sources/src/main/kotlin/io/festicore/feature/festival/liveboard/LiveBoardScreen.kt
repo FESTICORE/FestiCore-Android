@@ -163,6 +163,7 @@ fun LiveBoardScreen(
         onSwitchTapped = viewModel::onSwitchTapped,
         onSwitcherDismissed = viewModel::onSwitcherDismissed,
         onSwitcherFestivalChosen = viewModel::onSwitcherFestivalChosen,
+        onSwitcherFestivalDeleted = viewModel::onSwitcherFestivalDeleted,
         onSeeAllFestivals = viewModel::onSeeAllFestivals,
         onRetryLiveBoard = viewModel::onRetryLiveBoard,
         onRetryMySchedule = viewModel::onRetryMySchedule,
@@ -264,6 +265,7 @@ fun LiveBoardContent(
     onSwitchTapped: () -> Unit = {},
     onSwitcherDismissed: () -> Unit = {},
     onSwitcherFestivalChosen: (String) -> Unit = {},
+    onSwitcherFestivalDeleted: (String) -> Unit = {},
     onSeeAllFestivals: () -> Unit = {},
     onRetryLiveBoard: () -> Unit = {},
     onRetryMySchedule: () -> Unit = {},
@@ -343,6 +345,8 @@ fun LiveBoardContent(
         selectedFestivalId = state.festivalId,
         onDismissRequest = onSwitcherDismissed,
         onFestivalChosen = onSwitcherFestivalChosen,
+        onFestivalDeleted = onSwitcherFestivalDeleted,
+        showsRemovedToast = state.showsSwitcherRemovedToast,
         onSeeAllFestivals = onSeeAllFestivals,
     )
     if (state.isFollowGuideDialogPresented) {

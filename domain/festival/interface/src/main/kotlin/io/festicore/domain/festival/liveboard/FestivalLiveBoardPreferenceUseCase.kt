@@ -14,4 +14,9 @@ interface FestivalLiveBoardPreferenceUseCase {
     suspend fun isFollowedFlagGuideHidden(festivalId: String): Boolean
 
     suspend fun hideFollowedFlagGuide(festivalId: String)
+
+    /** 축제 전환 시트에서 지운 축제 */
+    suspend fun excludedSwitcherFestivalIds(): Set<String>
+
+    suspend fun excludeSwitcherFestival(festivalId: String)
 }
