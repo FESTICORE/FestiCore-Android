@@ -182,6 +182,7 @@ fun ProfileContent(
                 if (state.visibleBearerFlags.isNotEmpty()) {
                     BearerSection(
                         flags = state.visibleBearerFlags,
+                        festivalCount = state::festivalCount,
                         onEntryTapped = onBearerEntryTapped,
                         onFlagTapped = onBearerFlagTapped,
                     )
@@ -249,6 +250,7 @@ private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> U
 @Composable
 private fun BearerSection(
     flags: List<BearerOwnedFlag>,
+    festivalCount: (BearerOwnedFlag) -> Int,
     onEntryTapped: () -> Unit,
     onFlagTapped: (String, Boolean) -> Unit,
 ) {
@@ -270,7 +272,11 @@ private fun BearerSection(
                 .background(FestiCoreSemanticColor.backgroundElevated.color),
         ) {
             flags.forEach { flag ->
-                val meta = listOfNotNull("팔로워 ${flag.profile.followerCount}", flag.lifecycle?.profileTitle).joinToString(" · ")
+                val meta = listOfNotNull(
+                    "팔로워 ${flag.profile.groupFollowerCount ?: flag.profile.followerCount}",
+                    flag.lifecycle?.profileTitle,
+                    "참여 페스티벌 ${festivalCount(flag)}",
+                ).joinToString(" · ")
                 Box {
                     FCPackRow(name = flag.profile.name, meta = meta, onClick = { onFlagTapped(flag.id, false) })
                     (flag.profile.thumbnailUrl ?: flag.profile.photoUrl)?.let { url ->

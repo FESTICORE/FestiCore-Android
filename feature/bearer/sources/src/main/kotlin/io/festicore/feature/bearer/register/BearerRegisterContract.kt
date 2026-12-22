@@ -21,6 +21,8 @@ data class BearerRegisterState(
     val preferredFestivalId: String? = null,
     val festivals: BearerFestivalList = BearerFestivalList(),
     val selectedFestivalId: String? = null,
+    /** [selectedFestivalId] 말고 함께 고른 페스티벌. 존 · 팩은 첫 페스티벌을 따른다. */
+    val additionalFestivalIds: List<String> = emptyList(),
     val zones: List<BearerZone> = emptyList(),
     val form: BearerRegisterForm = BearerRegisterForm(),
     val photoData: ByteArray? = null,
@@ -33,6 +35,8 @@ data class BearerRegisterState(
     val alert: BearerRegisterAlert? = null,
 ) {
     internal val trimmedName: String get() = form.name.trim()
+
+    val selectedIds: Set<String> get() = setOfNotNull(selectedFestivalId) + additionalFestivalIds
 
     val selectedFestival: BearerFestivalOption? get() = festivals.option(selectedFestivalId)
 
@@ -59,6 +63,9 @@ data class BearerRegisterState(
     companion object {
         /** 처음에 보이는 '앞으로 열리는 페스티벌' 수 */
         const val UPCOMING_PREVIEW_COUNT = 3
+
+        /** 첫 페스티벌 말고 함께 고를 수 있는 수(서버 `additionalFestivalIds` 0~9) */
+        const val ADDITIONAL_FESTIVAL_LIMIT = 9
     }
 }
 

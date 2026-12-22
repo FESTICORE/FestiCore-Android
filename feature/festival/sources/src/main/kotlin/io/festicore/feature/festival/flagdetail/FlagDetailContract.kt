@@ -1,5 +1,6 @@
 package io.festicore.feature.festival.flagdetail
 
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagReportReason
 import java.time.Instant
@@ -90,6 +91,10 @@ data class FlagDetailState(
     val canDeleteFlag: Boolean = false,
     /** 내가 원래 기수 또는 공동 기수인 깃발의 축제. 있으면 히어로 아래 '기수 보드 열기'를 둔다(iOS와 같다). */
     val bearerFestivalId: String? = null,
+    /** 내 깃발이 참여하는 페스티벌(Figma S05 J "참여 페스티벌") */
+    val myFestivals: List<BearerFlagFestival> = emptyList(),
+    /** 묶음 전체 팔로워 수. 서버가 주지 않으면 null */
+    val myGroupFollowerCount: Int? = null,
     val isDeletePending: Boolean = false,
     /** 원래 기수만 '공동 기수 초대하기'를 쓴다(백엔드 invite는 원래 기수만 허용). 보임 여부는 [canDeleteFlag]를 따른다. */
     val isInvitePending: Boolean = false,

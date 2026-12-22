@@ -4,6 +4,7 @@ import io.festicore.domain.bearer.entity.BearerBoard
 import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagPhoto
 import io.festicore.domain.bearer.entity.BearerFlagProfile
@@ -198,7 +199,15 @@ class BearerProfileViewModelTest {
         val useCase = FakeBearerUseCase(onFetchFestival = { festival }, onFetchBoard = { board })
         viewModel(useCase).test(this) {
             containerHost.onAppear()
-            expectState { copy(festivalName = "원더리벳 2026", zones = festival.zones, bearerCount = 2) }
+            expectState {
+                copy(
+                    festivalName = "원더리벳 2026",
+                    zones = festival.zones,
+                    bearerCount = 2,
+                    // 서버가 묶음을 주지 않으면 지금 페스티벌 하나로 본다.
+                    festivals = listOf(BearerFlagFestival("fst_1", "flg_1", "원더리벳 2026")),
+                )
+            }
         }
     }
 
@@ -229,7 +238,13 @@ class BearerProfileViewModelTest {
         )
             .test(this, initialState = newState().copy(isEditMode = true, isLoading = false)) {
                 containerHost.onAppear()
-                expectState { copy(festivalName = "원더리벳 2026", festivalDateText = "11/20-22") }
+                expectState {
+                    copy(
+                        festivalName = "원더리벳 2026",
+                        festivalDateText = "11/20-22",
+                        festivals = listOf(BearerFlagFestival("fst_1", "flg_1", "원더리벳 2026")),
+                    )
+                }
                 assertEquals("원더리벳 2026 · 11/20–22", containerHost.container.stateFlow.value.festivalDisplayTitle)
             }
     }
@@ -444,17 +459,21 @@ class BearerProfileViewModelTest {
     fun deleteShownOnlyToOwnerInEditMode() = runTest {
         viewModel(loadingUseCase(isOwner = true), isEditMode = true).test(this, initialState = editState) {
             containerHost.onAppear()
-            expectState { copy(canDeleteFlag = true) }
+            expectState {
+                copy(canDeleteFlag = true, isOwner = true, festivals = listOf(BearerFlagFestival("fst_1", "flg_1", "")))
+            }
         }
         viewModel(loadingUseCase(isOwner = false), isEditMode = true).test(this, initialState = editState) {
             containerHost.onAppear()
             testScheduler.runCurrent()
             assertFalse(containerHost.container.stateFlow.value.canDeleteFlag)
+            cancelAndIgnoreRemainingItems()
         }
         viewModel(loadingUseCase(isOwner = true)).test(this, initialState = newState()) {
             containerHost.onAppear()
             testScheduler.runCurrent()
             assertFalse(containerHost.container.stateFlow.value.canDeleteFlag)
+            cancelAndIgnoreRemainingItems()
         }
     }
 
@@ -502,5 +521,37 @@ class BearerProfileViewModelTest {
             expectState { copy(alert = null, isDeletePending = true) }
             expectState { copy(isDeletePending = false, alert = BearerProfileAlert.DeleteFailed("원래 기수만 깃발을 지울 수 있어요")) }
         }
+    }
+
+    // 참여 페스티벌이 둘 이상이면 공동 기수는 이름 · 소개 · 태그를 고치지 못하고 요청에도 넣지 않는다
+    @Test
+    fun coBearerCannotEditIdentityOfMultiFestivalFlag() {
+        val two = listOf(BearerFlagFestival("fst_1", "flg_1", "원더리벳"), BearerFlagFestival("fst_2", "flg_2", "펜타포트"))
+        val state = newState().copy(festivals = two, isOwner = false)
+
+        assertFalse(state.canEditIdentity)
+        assertFalse(state.change.includesIdentity)
+        assertTrue(state.canSave)
+        assertTrue(state.copy(isOwner = true).canEditIdentity)
+        assertTrue(state.copy(festivals = two.take(1)).canEditIdentity)
+    }
+
+    // 원래 기수만, 둘 이상일 때만 페스티벌을 뺀다
+    @Test
+    fun ownerRemovesFestivalOnlyWhenTwoOrMore() = runTest {
+        val two = listOf(BearerFlagFestival("fst_1", "flg_1", "원더리벳"), BearerFlagFestival("fst_2", "flg_2", "펜타포트"))
+        val removed = mutableListOf<String>()
+        val useCase = FakeBearerUseCase(onRemoveFestival = { _, festivalId -> removed += festivalId })
+        val initial = editState.copy(festivals = two, isOwner = true)
+        viewModel(useCase, isEditMode = true).test(this, initialState = initial) {
+            containerHost.onFestivalChipTapped("fst_2")
+            expectState { copy(alert = BearerProfileAlert.ConfirmRemoveFestival(two[1])) }
+            containerHost.onRemoveFestivalConfirmed()
+            expectState { copy(alert = null, isRemovingFestival = true) }
+            expectState { copy(isRemovingFestival = false, festivals = two.take(1)) }
+            containerHost.onFestivalChipTapped("fst_1")
+            testScheduler.runCurrent()
+        }
+        assertEquals(listOf("fst_2"), removed)
     }
 }

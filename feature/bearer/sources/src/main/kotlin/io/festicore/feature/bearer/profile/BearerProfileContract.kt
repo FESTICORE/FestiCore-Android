@@ -1,6 +1,7 @@
 package io.festicore.feature.bearer.profile
 
 import io.festicore.domain.bearer.entity.BearerFestivalOption
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerProfileChange
@@ -31,6 +32,12 @@ data class BearerProfileState(
     val name: String = "",
     /** 삭제 확인 문구에 쓰는 팔로워 수 */
     val followerCount: Int = 0,
+    /** 이 깃발(묶음)이 참여하는 페스티벌 */
+    val festivals: List<BearerFlagFestival> = emptyList(),
+    /** 원래 기수인지. 페스티벌 추가 · 빼기와 (여러 페스티벌이면) 이름 · 사진 · 태그 수정은 원래 기수만 한다. */
+    val isOwner: Boolean = false,
+    val addSheet: BearerAddFestivalSheet? = null,
+    val isRemovingFestival: Boolean = false,
     val bio: String = "",
     val tags: List<BearerFlagTag> = emptyList(),
     val homeZoneId: String? = null,
@@ -51,6 +58,9 @@ data class BearerProfileState(
     val savedProfile: BearerFlagProfile? = null,
     val alert: BearerProfileAlert? = null,
 ) {
+    /** 참여 페스티벌이 둘 이상이면 원래 기수만 이름 · 소개 · 태그 · 사진을 고친다. */
+    val canEditIdentity: Boolean get() = isOwner || festivals.size < 2
+
     /** 참여 페스티벌 칸 문구. 수정 모드에서는 날짜를 붙인다(iOS `festivalDisplayTitle`). */
     val festivalDisplayTitle: String
         get() {
@@ -68,10 +78,15 @@ data class BearerProfileState(
 
     val canSave: Boolean
         get() =
-            trimmedName.codePointCount(0, trimmedName.length) in NAME_MIN..NAME_MAX &&
-                bio.codePointCount(0, bio.length) <= BIO_LIMIT &&
-                tags.size in 1..TAG_LIMIT &&
-                nameError == null &&
+            (
+                !canEditIdentity ||
+                    (
+                        trimmedName.codePointCount(0, trimmedName.length) in NAME_MIN..NAME_MAX &&
+                            bio.codePointCount(0, bio.length) <= BIO_LIMIT &&
+                            tags.size in 1..TAG_LIMIT &&
+                            nameError == null
+                        )
+                ) &&
                 !isUploadingPhoto &&
                 !isSaving &&
                 !isLoading
@@ -85,6 +100,7 @@ data class BearerProfileState(
                 planVisible = planVisible,
                 homeZoneId = homeZoneId,
                 plan = if (isPlanEdited) plan else null,
+                includesIdentity = canEditIdentity,
             )
 
     /** 코드 등록 직후 서버가 붙인 임시 이름(`새 깃발 …`)과 기본 태그는 빈 입력으로 보여 준다. iOS `apply(_:)`. */
@@ -156,6 +172,10 @@ sealed interface BearerProfileAlert {
     data object ConfirmDeleteFlag : BearerProfileAlert
 
     data class DeleteFailed(val message: String) : BearerProfileAlert
+
+    data class ConfirmRemoveFestival(val festival: BearerFlagFestival) : BearerProfileAlert
+
+    data class FestivalChangeFailed(val message: String) : BearerProfileAlert
 }
 
 /** iOS `BearerProfileDelegate`. */
@@ -172,3 +192,11 @@ sealed interface BearerProfileSideEffect {
     /** "오늘 계획"을 눌렀다. 부모는 계획 고르기를 열고 결과를 [BearerProfileViewModel.onPlanChanged]로 넘긴다. */
     data class PlanRequested(val festivalId: String) : BearerProfileSideEffect
 }
+
+/** 참여 페스티벌 추가 시트(Figma S10 F-2). 예매함(받은 팩)의 페스티벌 중 아직 참여하지 않은 곳을 고른다. */
+data class BearerAddFestivalSheet(
+    val options: List<BearerFestivalOption>? = null,
+    val selectedIds: List<String> = emptyList(),
+    val isSaving: Boolean = false,
+    val errorMessage: String? = null,
+)

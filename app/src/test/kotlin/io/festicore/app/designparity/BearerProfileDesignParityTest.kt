@@ -5,14 +5,10 @@ import android.graphics.Bitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -21,7 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTouchInput
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.feature.bearer.profile.BearerPhotoUpload
@@ -67,11 +63,11 @@ class BearerProfileDesignParityTest {
         composeRule.onNodeWithText("깃발 프로필 수정").assertIsDisplayed()
         composeRule.onNodeWithText("팔로워에게 보이는 내 깃발이에요.\n고친 내용은 저장하면 바로 반영돼요.").assertIsDisplayed()
         val tile = composeRule.onNode(hasText("원더리벳 2026") and isSelected())
+        // 참여 페스티벌이 하나면 뺄 수 없어 누르지 못한다.
         tile.assertIsNotEnabled().assertIsSelected()
-        tile.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "참여 페스티벌은 바꿀 수 없어요"))
-        // Figma S10 F: 참여 페스티벌은 구분선 아래 맨 끝에 있다.
-        tile.performScrollTo().performTouchInput { click() }
-        composeRule.onNodeWithText("참여 페스티벌은 바꿀 수 없어요. 다른 페스티벌 깃발은 마이 > '다른 페스티벌 깃발 만들기'에서 새로 만들어요.")
+        composeRule.onNodeWithText("이 깃발로 참여하는 페스티벌").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("+ 페스티벌 추가").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("깃발 이름·사진이 다르면 마이 > 새 깃발 등록하기에서 따로 만들어요.")
             .performScrollTo()
             .assertIsDisplayed()
         val header = composeRule.onNodeWithText("깃발 프로필 수정").getUnclippedBoundsInRoot()
@@ -121,6 +117,8 @@ class BearerProfileDesignParityTest {
         flagId = "flag",
         isLoading = false,
         isEditMode = true,
+        isOwner = true,
+        festivals = listOf(BearerFlagFestival("festival", "flag", "원더리벳 2026")),
         name = "호락호락",
         festivalName = "원더리벳 2026",
         tags = listOf(BearerFlagTag.Slam),

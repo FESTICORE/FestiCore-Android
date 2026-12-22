@@ -295,7 +295,8 @@ private fun FestivalSection(state: BearerRegisterState, callbacks: BearerRegiste
     BearerFestivalPicker(
         title = "이 깃발로 어느 페스티벌에 참여 예정인가요?",
         festivals = state.festivals,
-        selectedFestivalId = state.selectedFestivalId,
+        selectedFestivalIds = state.selectedIds,
+        subtitle = "여러 개 선택할 수 있어요",
         failedMessage = "깃발을 만들 수 있는 페스티벌을 불러오지 못했어요.",
         helper = { "내 팩 최신 3개, 다른 페스티벌 최신 3개까지 보여요. 나중에 프로필 수정에서 더 추가할 수 있어요." },
         onFestivalTapped = callbacks.onFestivalTapped,

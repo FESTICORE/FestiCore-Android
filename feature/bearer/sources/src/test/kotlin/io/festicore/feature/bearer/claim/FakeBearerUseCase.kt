@@ -6,6 +6,7 @@ import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFlagTag
@@ -57,11 +58,21 @@ internal class FakeBearerUseCase(
     private val onFetchBearerFlags: (suspend (festivalId: String?) -> List<BearerOwnedFlag>)? = null,
     private val onTransferFestival: (suspend (request: BearerFestivalTransferRequest) -> BearerFestivalTransfer)? = null,
     private val onDeleteFlag: (suspend (flagId: String) -> Unit)? = null,
+    private val onAddFestivals: suspend (String, List<String>) -> List<BearerFlagFestival> = { _, _ -> emptyList() },
+    private val onRemoveFestival: suspend (String, String) -> Unit = { _, _ -> },
 ) : BearerUseCase {
+    override suspend fun addFestivals(flagId: String, festivalIds: List<String>): List<BearerFlagFestival> =
+        onAddFestivals(flagId, festivalIds)
+
+    override suspend fun removeFestival(flagId: String, festivalId: String) = onRemoveFestival(flagId, festivalId)
+
     override suspend fun claim(festivalId: String, code: String): BearerClaim = onClaim(festivalId, code)
 
-    override fun makeRegisterRequest(festivalId: String, change: BearerProfileChange): BearerRegisterRequest =
-        (onMakeRegisterRequest ?: unused())(festivalId, change)
+    override fun makeRegisterRequest(
+        festivalId: String,
+        change: BearerProfileChange,
+        additionalFestivalIds: List<String>,
+    ): BearerRegisterRequest = (onMakeRegisterRequest ?: unused())(festivalId, change).copy(additionalFestivalIds = additionalFestivalIds)
 
     override suspend fun register(request: BearerRegisterRequest): BearerClaim = (onRegister ?: unused())(request)
 

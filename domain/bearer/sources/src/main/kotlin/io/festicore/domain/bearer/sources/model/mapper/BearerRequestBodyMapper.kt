@@ -51,9 +51,9 @@ internal fun BearerFestivalTransferRequest.toBody() = FlagFestivalTransferBody(f
 internal fun BearerProfileChange.toBody(): FlagProfileBody {
     val trimmedBio = bio?.trim()
     return FlagProfileBody(
-        name = name.trim(),
-        bio = trimmedBio?.takeIf { it.isNotEmpty() },
-        tags = tags.map { it.value },
+        name = name.trim().takeIf { includesIdentity },
+        bio = trimmedBio?.takeIf { it.isNotEmpty() && includesIdentity },
+        tags = tags.map { it.value }.takeIf { includesIdentity },
         planVisible = planVisible,
         homeZoneId = homeZoneId,
         plan = plan,
@@ -65,11 +65,12 @@ internal fun BearerRegisterRequest.toBody(): BearerRegisterBody {
     val profile = change.toBody()
     return BearerRegisterBody(
         festivalId = festivalId,
-        name = profile.name,
+        name = change.name.trim(),
         bio = profile.bio,
-        tags = profile.tags,
+        tags = change.tags.map { it.value },
         planVisible = profile.planVisible,
         homeZoneId = profile.homeZoneId,
         plan = profile.plan,
+        additionalFestivalIds = additionalFestivalIds.takeIf { it.isNotEmpty() },
     )
 }

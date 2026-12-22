@@ -5,17 +5,22 @@ import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerBoard
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
+import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
+import io.festicore.domain.festival.receivedpack.FestivalReceivedPackUseCase
 import io.festicore.feature.bearer.register.BearerRegisterViewModel
+import io.festicore.feature.bearer.register.loadBearerFestivalOptions
 import io.festicore.service.analytics.event.AnalyticsButton
 import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
 import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import io.festicore.service.analytics.usecase.action
+import java.time.LocalDate
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
@@ -39,6 +44,7 @@ class BearerProfileViewModel(
     private val catalogUseCase: FestivalCatalogUseCase,
     isEditMode: Boolean = false,
     private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
+    private val receivedPackUseCase: FestivalReceivedPackUseCase? = null,
 ) : ViewModel(),
     OrbitContainerHost<BearerProfileState, BearerProfileState, BearerProfileSideEffect> {
     override val container =
@@ -168,6 +174,74 @@ class BearerProfileViewModel(
         deleteFlag()
     }
 
+    /** "+ 페스티벌 추가". 예매함(받은 팩)의 페스티벌 중 아직 참여하지 않은 곳을 보인다. */
+    fun onAddFestivalTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Add, AnalyticsScreen.BearerProfile)
+        if (!state.isOwner || state.addSheet != null) return@intent
+        reduce { state.copy(addSheet = BearerAddFestivalSheet()) }
+        val joined = state.festivals.map { it.festivalId }.toSet()
+        val options =
+            receivedPackUseCase?.let { packs ->
+                val today = LocalDate.now().toString()
+                loadBearerFestivalOptions(packs, catalogUseCase, today).options.received.filterNot { it.id in joined }
+            }.orEmpty()
+        if (state.addSheet == null) return@intent
+        reduce { state.copy(addSheet = state.addSheet?.copy(options = options)) }
+    }
+
+    fun onAddOptionTapped(festivalId: String) = intent {
+        val sheet = state.addSheet ?: return@intent
+        if (sheet.isSaving) return@intent
+        val selected = if (festivalId in sheet.selectedIds) sheet.selectedIds - festivalId else sheet.selectedIds + festivalId
+        reduce { state.copy(addSheet = sheet.copy(selectedIds = selected.take(ADD_LIMIT), errorMessage = null)) }
+    }
+
+    fun onAddSheetDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Cancel, AnalyticsScreen.BearerProfile)
+        reduce { state.copy(addSheet = null) }
+    }
+
+    fun onAddConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.BearerProfile)
+        val sheet = state.addSheet ?: return@intent
+        if (sheet.isSaving || sheet.selectedIds.isEmpty()) return@intent
+        reduce { state.copy(addSheet = sheet.copy(isSaving = true, errorMessage = null)) }
+        try {
+            val festivals = bearerUseCase.addFestivals(flagId = state.flagId, festivalIds = sheet.selectedIds)
+            reduce { state.copy(addSheet = null, festivals = festivals) }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            reduce { state.copy(addSheet = state.addSheet?.copy(isSaving = false, errorMessage = festivalMessage(error))) }
+        }
+    }
+
+    /** 참여 페스티벌 칩. 원래 기수이고 둘 이상일 때만 빼기를 묻는다. */
+    fun onFestivalChipTapped(festivalId: String) = intent {
+        if (!state.isOwner || state.festivals.size < 2 || state.isRemovingFestival) return@intent
+        val festival = state.festivals.firstOrNull { it.festivalId == festivalId } ?: return@intent
+        reduce { state.copy(alert = BearerProfileAlert.ConfirmRemoveFestival(festival)) }
+    }
+
+    fun onRemoveFestivalConfirmed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.BearerProfile)
+        val festival = (state.alert as? BearerProfileAlert.ConfirmRemoveFestival)?.festival ?: return@intent
+        reduce { state.copy(alert = null, isRemovingFestival = true) }
+        try {
+            bearerUseCase.removeFestival(flagId = state.flagId, festivalId = festival.festivalId)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            reduce {
+                state.copy(isRemovingFestival = false, alert = BearerProfileAlert.FestivalChangeFailed(festivalMessage(error)))
+            }
+            return@intent
+        }
+        reduce { state.copy(isRemovingFestival = false, festivals = state.festivals - festival) }
+        // 지금 보는 깃발 행을 뺐으면 이 화면에서 더 고칠 것이 없다.
+        if (festival.flagId == state.flagId) postSideEffect(BearerProfileSideEffect.FlagDeleted)
+    }
+
     /** 팝업의 확인 · 닫기(iOS `.destination(.presented(.alert(...)))`). */
     fun onAlertDismissed() = intent {
         analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.BearerProfile)
@@ -186,7 +260,7 @@ class BearerProfileViewModel(
                 coroutineScope {
                     val festival = async { fetchFestivalOrNull(festivalId) }
                     // 삭제는 마이 편집의 원래 기수만 쓴다. 깃발 상세처럼 내 기수 목록의 isOwner로 정한다.
-                    val owner = async { isEditMode && isOwner(flagId) }
+                    val owned = async { ownedFlag(flagId) }
                     val dateText = if (isEditMode) fetchDateText(festivalId) else null
                     val board =
                         try {
@@ -202,7 +276,7 @@ class BearerProfileViewModel(
                             }
                             null
                         }
-                    loaded(board, festival.await(), dateText, owner.await())
+                    loaded(board, festival.await(), dateText, owned.await())
                 }
             }
         loadJob.getAndSet(job)?.cancel()
@@ -225,12 +299,13 @@ class BearerProfileViewModel(
         null
     }
 
-    private suspend fun isOwner(flagId: String): Boolean = try {
-        bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }?.isOwner == true
+    /** 이 페스티벌의 내 깃발. 읽지 못하면 null이라 원래 기수 동작을 두지 않는다. */
+    private suspend fun ownedFlag(flagId: String): BearerOwnedFlag? = try {
+        bearerUseCase.fetchBearerFlags(festivalId = null).firstOrNull { it.id == flagId }
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (_: Exception) {
-        false
+        null
     }
 
     private suspend fun uploadPhoto(data: ByteArray) = subIntent {
@@ -331,7 +406,7 @@ class BearerProfileViewModel(
         board: BearerBoard?,
         festival: BearerFestival?,
         dateText: String?,
-        isOwner: Boolean,
+        owned: BearerOwnedFlag?,
     ) = subIntent {
         reduce {
             var next = state
@@ -347,7 +422,19 @@ class BearerProfileViewModel(
                         followerCount = board.followerCount,
                     )
             }
-            next.copy(isLoading = false, canDeleteFlag = isOwner)
+            val festivals = board?.profile?.festivals?.takeIf { it.isNotEmpty() } ?: owned?.profile?.festivals.orEmpty()
+            val isOwner = owned?.isOwner == true
+            next.copy(
+                isLoading = false,
+                isOwner = isOwner,
+                canDeleteFlag = next.isEditMode && isOwner,
+                // 배포 전 서버는 목록을 주지 않는다. 지금 페스티벌 하나로 본다.
+                festivals =
+                    festivals.ifEmpty {
+                        listOf(BearerFlagFestival(next.festivalId, next.flagId, next.festivalName.orEmpty()))
+                    },
+                followerCount = board?.profile?.groupFollowerCount ?: next.followerCount,
+            )
         }
     }
 
@@ -381,6 +468,21 @@ class BearerProfileViewModel(
     }
 
     internal companion object {
+        private const val ADD_LIMIT = 10
+
+        fun festivalMessage(error: Exception): String = when (error) {
+            is BearerError.Offline -> "인터넷에 연결되지 않았어요. 연결한 뒤 다시 시도해 주세요"
+            is BearerError.NotOwner -> "원래 기수만 참여 페스티벌을 바꿀 수 있어요"
+            is BearerError.NameTaken -> "그 페스티벌에 같은 이름의 깃발이 있어요"
+            is BearerError.BearerLimit -> "이미 그 페스티벌에서 기수예요"
+            is BearerError.FestivalEnded -> "끝난 페스티벌은 추가할 수 없어요"
+            is BearerError.NotFound -> "깃발을 올릴 수 없는 페스티벌이에요"
+            is BearerError.BearerModeOff -> "기수 모드를 켠 뒤에 추가할 수 있어요"
+            is BearerError.LastFestival -> "마지막 페스티벌은 뺄 수 없어요. 깃발 삭제를 써 주세요"
+            is BearerError.FlagHidden -> "숨김 처리된 페스티벌은 뺄 수 없어요"
+            else -> "참여 페스티벌을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요"
+        }
+
         const val NAME_TAKEN_MESSAGE = "이미 있는 깃발 이름이에요. 다른 이름을 지어 주세요."
 
         /** 서버처럼 코드포인트 수로 길이를 자른다. 이모지 하나가 글자 여러 개로 세어질 수 있다. iOS `prefix(_:scalars:)`. */

@@ -26,6 +26,8 @@ data class BearerProfileChange(
     val homeZoneId: String?,
     /** 바꾼 오늘 계획(셋 ID). 고르지 않았으면 null이라 서버 값을 건드리지 않는다. */
     val plan: List<String>? = null,
+    /** false면 이름 · 소개 · 태그를 보내지 않는다(여러 페스티벌 깃발의 공동 기수는 고칠 수 없다). */
+    val includesIdentity: Boolean = true,
 )
 
 /** 업로드한 깃발 사진의 주소. iOS `BearerFlagPhoto`. */

@@ -1,5 +1,6 @@
 package io.festicore.feature.profile.main
 
+import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalReceivedPack
 import io.festicore.feature.profile.AccountState
@@ -33,9 +34,17 @@ data class ProfileState(
     val isBearerMode: Boolean
         get() = account.profile?.bearerMode == true && bearerFlags.any { it.isOwner }
 
-    /** 마이의 "내 깃발" 목록. 기수 모드를 끄면 원래 기수 깃발은 뺀다. */
+    /** 마이의 "내 깃발" 목록. 깃발(묶음) 하나에 한 줄이고, 활동 중인 페스티벌의 것을 대표로 둔다. 기수 모드를 끄면 원래 기수 깃발은 뺀다. */
     val visibleBearerFlags: List<BearerOwnedFlag>
-        get() = bearerFlags.filter { account.profile?.bearerMode != false || !it.isOwner }
+        get() =
+            bearerFlags
+                .filter { account.profile?.bearerMode != false || !it.isOwner }
+                .groupBy { it.groupId }
+                .values
+                .map { group -> group.firstOrNull { it.lifecycle == BearerFlagLifecycle.Active } ?: group.first() }
+
+    /** 그 깃발이 참여하는 페스티벌 수. 배포 전 서버는 목록이 없어 내 줄 수로 센다. */
+    fun festivalCount(flag: BearerOwnedFlag): Int = maxOf(flag.profile.festivals.size, bearerFlags.count { it.groupId == flag.groupId })
 }
 
 /** 받은 팩 목록을 읽는 상태. 처음 읽는 동안만 스켈레톤을 보인다. iOS `ProfileFeature.PackLoad`. */

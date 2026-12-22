@@ -52,6 +52,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagReportReason
 import io.festicore.feature.festival.accessibility.FestivalAccessibilityId
@@ -99,6 +100,8 @@ import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import io.festicore.ui.sharedui.remoteimage.FCRemoteImage
 import io.festicore.ui.sharedui.sheet.FCReportSheet
 import io.festicore.ui.sharedui.toast.FCToastItems
+import java.time.LocalDate
+import java.time.ZoneId
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -198,6 +201,7 @@ fun FlagDetailScreen(
         onInviteTapped = viewModel::onInviteTapped,
         onBearerBoardTapped = viewModel::onBearerBoardTapped,
         onEditProfileTapped = viewModel::onEditProfileTapped,
+        onMyFestivalTapped = viewModel::onMyFestivalTapped,
         onInviteAlertDismissed = viewModel::onInviteAlertDismissed,
     )
 }
@@ -228,6 +232,7 @@ fun FlagDetailContent(
     onBearerBoardTapped: () -> Unit = {},
     onInviteAlertDismissed: () -> Unit = {},
     onEditProfileTapped: () -> Unit = {},
+    onMyFestivalTapped: (BearerFlagFestival) -> Unit = {},
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
@@ -281,7 +286,8 @@ fun FlagDetailContent(
                         FCOverflowMenu(
                             items = listOfNotNull(
                                 FCOverflowMenuItem("공유하기", onClick = onShareTapped),
-                                FCOverflowMenuItem("깃발 프로필 수정", onClick = onEditProfileTapped).takeIf { canManage },
+                                FCOverflowMenuItem("깃발 프로필 수정", onClick = onEditProfileTapped)
+                                    .takeIf { state.bearerFestivalId != null && !state.isOffline },
                                 FCOverflowMenuItem("깃발 삭제", isDestructive = true, onClick = onDeleteFlagTapped).takeIf { canManage },
                             ),
                             offset = IntOffset(
@@ -336,6 +342,7 @@ fun FlagDetailContent(
                             onDeleteFlagTapped = onDeleteFlagTapped,
                             onInviteTapped = onInviteTapped,
                             onBearerBoardTapped = onBearerBoardTapped,
+                            onMyFestivalTapped = onMyFestivalTapped,
                         )
                     }
                 }
@@ -401,7 +408,7 @@ fun FlagDetailContent(
             FlagModerationDialog.ConfirmDeleteFlag -> FCDialog(
                 item = FCDialogItem(
                     title = "${detail.name} 깃발을 삭제할까요?",
-                    message = "팔로워 ${state.followerCount}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
+                    message = "팔로워 ${state.myGroupFollowerCount ?: state.followerCount}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
                     confirmTitle = "삭제",
                     onConfirm = onDeleteFlagConfirmed,
                 ),
@@ -451,6 +458,7 @@ private fun Loaded(
     onDeleteFlagTapped: () -> Unit,
     onInviteTapped: () -> Unit,
     onBearerBoardTapped: () -> Unit,
+    onMyFestivalTapped: (BearerFlagFestival) -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().testTag(
@@ -518,6 +526,7 @@ private fun Loaded(
                 )
             }
             PlanSection(detail, FlagDetailPresentation.planRows(state))
+            if (state.myFestivals.isNotEmpty()) MyFestivalSection(state, onMyFestivalTapped)
             if (!state.isOffline) FestiCoreAdSlot(FestiCoreAdPlacement.FlagDetail)
             // iOS: 옮기기 · 신고 줄을 간격 12로 쌓고 위 패딩 8을 둔다(Figma 신고 줄 위 패딩 8).
             // iOS는 광고가 그려지면 이 8을 빼지만, Android 광고 칸은 비어 있는지 알 수 없어 늘 둔다(오프라인 전환 때 본문 높이가 튀지 않게).
@@ -620,6 +629,25 @@ private fun MyNowCard(state: FlagDetailState, onPostTapped: () -> Unit) {
         }
         if (state.bearerFestivalId != null && !state.isOffline) {
             FCButton(title = "지금 위치 올리기", isFullWidth = true, onClick = onPostTapped)
+        }
+    }
+}
+
+@Composable
+private fun MyFestivalSection(state: FlagDetailState, onTapped: (BearerFlagFestival) -> Unit) {
+    val today = LocalDate.ofInstant(state.now, ZoneId.of("Asia/Seoul"))
+    Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12)) {
+        FCSectionHeader(title = "참여 페스티벌")
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(FestiCoreRadius.r16))
+                    .background(FestiCoreSemanticColor.backgroundElevated.color),
+        ) {
+            state.myFestivals.forEach { festival ->
+                FCListRow(label = festival.displayTitle(today), onClick = { onTapped(festival) })
+            }
         }
     }
 }

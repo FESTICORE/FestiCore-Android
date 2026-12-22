@@ -69,6 +69,11 @@ data class BearerFlagProfile(
     val planVisible: Boolean = true,
     val plan: List<String> = emptyList(),
     val homeZoneId: String? = null,
+    /** 여러 페스티벌의 같은 깃발 묶음. 아직 배포 전 서버는 주지 않는다. */
+    val groupId: String? = null,
+    /** 묶음 전체에서 중복 없는 팔로워 수 */
+    val groupFollowerCount: Int? = null,
+    val festivals: List<BearerFlagFestival> = emptyList(),
 )
 
 /** 공동 기수. iOS `BearerCoBearer`. */

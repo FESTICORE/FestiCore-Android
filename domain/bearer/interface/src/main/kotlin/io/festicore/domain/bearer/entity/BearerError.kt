@@ -68,6 +68,15 @@ sealed class BearerError : Exception() {
 
     class UnsupportedPhoto : BearerError()
 
+    /** 끝난 페스티벌이다(410 `FESTIVAL_ENDED`). */
+    class FestivalEnded : BearerError()
+
+    /** 마지막 남은 참여 페스티벌은 뺄 수 없다(409 `LAST_FLAG_FESTIVAL`). */
+    class LastFestival : BearerError()
+
+    /** 숨김 처리된 페스티벌은 뺄 수 없다(409 `FLAG_HIDDEN`). */
+    class FlagHidden : BearerError()
+
     class InvalidRequest : BearerError()
 
     /** 네트워크에 연결하지 못했다. */

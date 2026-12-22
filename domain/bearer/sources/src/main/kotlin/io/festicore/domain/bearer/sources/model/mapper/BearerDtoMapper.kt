@@ -9,6 +9,7 @@ import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
@@ -23,6 +24,7 @@ import io.festicore.domain.bearer.sources.model.dto.BearerBoardDataDto
 import io.festicore.domain.bearer.sources.model.dto.BearerClaimDataDto
 import io.festicore.domain.bearer.sources.model.dto.BearerCoBearerDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFestivalTransferDataDto
+import io.festicore.domain.bearer.sources.model.dto.BearerFlagFestivalDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFlagProfileDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFlagStatusDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFlagsDataDto
@@ -74,7 +76,12 @@ internal fun BearerFlagProfileDto.toDomain(imageUrl: BearerImageUrl) = BearerFla
     planVisible = planVisible ?: true,
     plan = plan.orEmpty(),
     homeZoneId = homeZoneId,
+    groupId = groupId,
+    groupFollowerCount = groupFollowerCount,
+    festivals = festivals.orEmpty().map { it.toDomain() },
 )
+
+internal fun BearerFlagFestivalDto.toDomain() = BearerFlagFestival(festivalId, flagId, name, startDate, endDate)
 
 /** 모르는 상태 · 시각 형식 오류는 [BearerError.InvalidResponse]. 모르는 활동(`resting` 포함)은 null. */
 internal fun BearerFlagStatusDto.toDomain() = BearerFlagStatus(
@@ -90,7 +97,13 @@ internal fun BearerFlagStatusDto.toDomain() = BearerFlagStatus(
 private fun BearerCoBearerDto.toDomain() = BearerCoBearer(userId, nickname.orEmpty())
 
 internal fun BearerBoardDataDto.toDomain(imageUrl: BearerImageUrl): BearerBoard {
-    val profile = flag.toDomain(imageUrl)
+    // 기수 상세의 묶음 값은 응답 최상위에 있다.
+    val profile =
+        flag.toDomain(imageUrl).copy(
+            groupId = groupId,
+            groupFollowerCount = groupFollowerCount,
+            festivals = festivals.orEmpty().map { it.toDomain() },
+        )
     return BearerBoard(
         profile = profile,
         status = status.toDomain(),
@@ -221,8 +234,12 @@ internal fun bearerError(
         "FESTIVAL_MISMATCH" -> BearerError.FestivalMismatch()
         "FLAG_HAS_CO_BEARERS" -> BearerError.HasCoBearers()
         "BEARER_MODE_OFF" -> BearerError.BearerModeOff()
+        "LAST_FLAG_FESTIVAL" -> BearerError.LastFestival()
+        "FLAG_HIDDEN" -> BearerError.FlagHidden()
         else -> BearerError.Conflict()
     }
+
+    410 -> BearerError.FestivalEnded()
 
     413 -> BearerError.PhotoTooLarge()
 

@@ -4,6 +4,7 @@ import io.festicore.domain.bearer.entity.BearerBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagPhoto
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
@@ -57,4 +58,14 @@ interface BearerRepository {
 
     /** 원래 기수가 깃발을 지운다. 공동 기수는 [io.festicore.domain.bearer.entity.BearerError.NotOwner]. */
     suspend fun deleteFlag(flagId: String)
+
+    /** 원래 기수만. 전부 성공하거나 전부 실패한다. 돌려주는 값은 묶음 전체의 페스티벌이다. */
+    suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival>
+
+    /** 원래 기수만. 마지막 하나는 뺄 수 없다. */
+    suspend fun removeFestival(flagId: String, festivalId: String)
 }

@@ -7,6 +7,7 @@ import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagPhoto
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
@@ -22,6 +23,7 @@ import io.festicore.domain.bearer.sources.model.dto.BearerClaimDataDto
 import io.festicore.domain.bearer.sources.model.dto.BearerEnvelopeDto
 import io.festicore.domain.bearer.sources.model.dto.BearerErrorBodyDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFestivalTransferDataDto
+import io.festicore.domain.bearer.sources.model.dto.BearerFlagFestivalsDataDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFlagProfileDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFlagStatusDto
 import io.festicore.domain.bearer.sources.model.dto.BearerFlagsDataDto
@@ -37,6 +39,7 @@ import io.festicore.domain.bearer.sources.model.mapper.toBody
 import io.festicore.domain.bearer.sources.model.mapper.toDomain
 import io.festicore.domain.bearer.sources.outbox.BearerServerClock
 import io.festicore.service.apiendpoint.flag.BearerClaimBody
+import io.festicore.service.apiendpoint.flag.FlagFestivalsBody
 import io.festicore.service.apiendpoint.flag.FlagRequest
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
@@ -160,6 +163,24 @@ internal class BearerRepositoryImpl(
     override suspend fun deleteFlag(flagId: String) {
         val sessionId = sessionId()
         mapErrors { api.deleteFlag(flagId, sessionId) }
+    }
+
+    override suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival> {
+        val sessionId = sessionId()
+        return mapErrors {
+            api.addFestivals<BearerFlagFestivalsDataDto>(flagId, FlagFestivalsBody(festivalIds), idempotencyKey, sessionId)
+                .festivals
+                .map { it.toDomain() }
+        }
+    }
+
+    override suspend fun removeFestival(flagId: String, festivalId: String) {
+        val sessionId = sessionId()
+        mapErrors { api.removeFestival(flagId, festivalId, sessionId) }
     }
 
     private suspend fun sessionId(): String = currentSessionId() ?: throw BearerError.NotAuthenticated()

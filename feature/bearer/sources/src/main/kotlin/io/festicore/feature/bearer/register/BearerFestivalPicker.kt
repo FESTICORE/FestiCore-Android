@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.festicore.domain.bearer.entity.BearerFestivalOption
 import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
 import io.festicore.domain.festival.receivedpack.FestivalReceivedPackUseCase
 import io.festicore.feature.bearer.profile.BearerZoneButton
@@ -24,6 +25,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 // iOS `BearerRegisterView.Metric`: 라벨 · 내용 · 안내 사이 12(`BRV:470-475`), 페스티벌 스켈레톤 높이 44(`BRV:161`)
 private val GroupSpacing = 12.dp
+private val BlockSpacing = 24.dp
 private val FestivalSkeletonHeight = 44.dp
 
 /** 받은 팩 · 서버 페스티벌 목록. 서버에 연결하지 못하면 기기에 저장된 목록을 쓰고 [isOffline]을 켠다. */
@@ -77,15 +79,21 @@ internal suspend fun loadBearerFestivalOptions(
 internal fun BearerFestivalPicker(
     title: String?,
     festivals: BearerFestivalList,
-    selectedFestivalId: String?,
+    selectedFestivalIds: Set<String>,
     failedMessage: String,
     helper: ((hasReceived: Boolean) -> String)?,
     onFestivalTapped: (String) -> Unit,
     onRetryTapped: () -> Unit,
     onShowMoreTapped: () -> Unit,
+    subtitle: String? = null,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
-        if (title != null) SectionLabel(title = title, count = null)
+    Column(verticalArrangement = Arrangement.spacedBy(BlockSpacing)) {
+        if (title != null) {
+            Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4)) {
+                SectionLabel(title = title, count = null)
+                if (subtitle != null) Helper(subtitle)
+            }
+        }
         when (val load = festivals.load) {
             BearerFestivalLoad.Loading ->
                 repeat(BearerRegisterState.UPCOMING_PREVIEW_COUNT) {
@@ -103,7 +111,7 @@ internal fun BearerFestivalPicker(
                     )
                 }
 
-            BearerFestivalLoad.Loaded -> FestivalRows(festivals, selectedFestivalId, helper, onFestivalTapped, onShowMoreTapped)
+            BearerFestivalLoad.Loaded -> FestivalRows(festivals, selectedFestivalIds, helper, onFestivalTapped, onShowMoreTapped)
         }
     }
 }
@@ -111,24 +119,16 @@ internal fun BearerFestivalPicker(
 @Composable
 private fun ColumnScope.FestivalRows(
     festivals: BearerFestivalList,
-    selectedFestivalId: String?,
+    selectedFestivalIds: Set<String>,
     helper: ((hasReceived: Boolean) -> String)?,
     onFestivalTapped: (String) -> Unit,
     onShowMoreTapped: () -> Unit,
 ) {
     val hasReceived = festivals.received.isNotEmpty()
     if (hasReceived) {
-        Helper("내가 받은 팩")
-        festivals.visibleReceived(setOfNotNull(selectedFestivalId)).forEach { option ->
-            BearerZoneButton(name = option.title, isSelected = selectedFestivalId == option.id, onClick = { onFestivalTapped(option.id) })
-        }
-        if (festivals.visibleUpcoming.isNotEmpty()) {
-            Helper("다른 페스티벌")
-        }
+        FestivalBlock("내가 받은 팩", festivals.visibleReceived(selectedFestivalIds), selectedFestivalIds, onFestivalTapped)
     }
-    festivals.visibleUpcoming.forEach { option ->
-        BearerZoneButton(name = option.title, isSelected = selectedFestivalId == option.id, onClick = { onFestivalTapped(option.id) })
-    }
+    FestivalBlock("다른 페스티벌".takeIf { hasReceived }, festivals.visibleUpcoming, selectedFestivalIds, onFestivalTapped)
     if (festivals.canShowMore) {
         FCButton(
             title = "페스티벌 더 보기",
@@ -140,4 +140,20 @@ private fun ColumnScope.FestivalRows(
         )
     }
     if (helper != null) Helper(helper(hasReceived))
+}
+
+@Composable
+private fun FestivalBlock(
+    title: String?,
+    options: List<BearerFestivalOption>,
+    selectedFestivalIds: Set<String>,
+    onFestivalTapped: (String) -> Unit,
+) {
+    if (options.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
+        if (title != null) Helper(title)
+        options.forEach { option ->
+            BearerZoneButton(name = option.title, isSelected = option.id in selectedFestivalIds, onClick = { onFestivalTapped(option.id) })
+        }
+    }
 }

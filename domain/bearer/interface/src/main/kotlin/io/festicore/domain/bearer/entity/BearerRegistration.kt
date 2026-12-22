@@ -7,6 +7,8 @@ data class BearerRegisterRequest(
     val festivalId: String,
     val change: BearerProfileChange,
     val idempotencyKey: String,
+    /** [festivalId] 말고 함께 등록할 페스티벌(0~9개) */
+    val additionalFestivalIds: List<String> = emptyList(),
 )
 
 /** 내가 기수인 깃발(`GET me/bearer-flags`). iOS `BearerOwnedFlag`. */
@@ -21,6 +23,9 @@ data class BearerOwnedFlag(
     val isHidden: Boolean,
 ) {
     val id: String get() = profile.id
+
+    /** 묶음 ID. 서버가 주지 않으면 깃발 하나가 묶음 하나다. */
+    val groupId: String get() = profile.groupId ?: id
 }
 
 /** 내 대표 깃발(`GET me/pinned-flag`). iOS `BearerPinnedFlag`. */
