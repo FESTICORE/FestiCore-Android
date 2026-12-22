@@ -1,5 +1,6 @@
 package io.festicore.app.di
 
+import android.app.NotificationManager
 import io.festicore.app.BuildConfig
 import io.festicore.app.application.LiveUpdateLockScreen
 import io.festicore.app.application.MainActivityProvider
@@ -50,7 +51,12 @@ private val appModule = module {
     single { MainActivityProvider() } binds arrayOf(ActivityProvider::class, LocationActivityProvider::class)
     single<AppearanceModeSettings> { StoredAppearanceModeSettings(get()) }
     single<LiveUpdateSettings> { StoredLiveUpdateSettings(get()) { get() } }
-    single<LiveBoardLockScreen> { LiveUpdateLockScreen { get() } }
+    single<LiveBoardLockScreen> {
+        LiveUpdateLockScreen(
+            controller = { get() },
+            areNotificationsEnabled = { androidContext().getSystemService(NotificationManager::class.java).areNotificationsEnabled() },
+        )
+    }
     single { AppDeeplinkBridge(store = get(), scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     viewModel {
         val session = get<AuthSession>()

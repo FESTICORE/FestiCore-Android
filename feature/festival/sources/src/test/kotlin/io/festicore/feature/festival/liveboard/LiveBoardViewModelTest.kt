@@ -495,9 +495,12 @@ class LiveBoardViewModelTest {
     @Test
     fun `잠금화면 배너는 내 일정이 없으면 타임테이블로, 있으면 켜고 안 뜨면 설정으로 보낸다`() = runTest {
         var turnOns = 0
+        var allowed = true
         val lockScreen =
             object : LiveBoardLockScreen {
                 override suspend fun isShowing() = false
+
+                override fun notificationsAllowed() = allowed
 
                 override suspend fun turnOn(): Boolean {
                     turnOns++
@@ -514,7 +517,14 @@ class LiveBoardViewModelTest {
             expectState { copy(isOnLockScreen = false) }
             expectSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.LockScreenSettings))
         }
-        assertEquals(1, turnOns)
+        // 휴대폰 설정에서 알림이 꺼져 있으면 휴대폰 설정을 바로 연다.
+        allowed = false
+        viewModel(lockScreen = lockScreen).test(this, initialState = saved) {
+            containerHost.onLockScreenBannerTapped()
+            expectState { copy(isOnLockScreen = false) }
+            expectSideEffect(LiveBoardSideEffect.OpenNotificationSettings)
+        }
+        assertEquals(2, turnOns)
     }
 
     @Test
