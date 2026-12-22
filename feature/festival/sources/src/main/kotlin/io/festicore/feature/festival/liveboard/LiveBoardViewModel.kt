@@ -240,7 +240,13 @@ class LiveBoardViewModel(
         analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.LiveBoard)
         val isShown = attempt { controller.turnOn() } == true
         reduce { state.copy(isOnLockScreen = isShown) }
-        if (!isShown) postSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.LockScreenSettings))
+        if (isShown) return@intent
+        // 휴대폰 설정에서 알림이 꺼져 있으면 앱에서 켤 수 없어 바로 연다. 다른 이유는 잠금화면 설정에서 보인다.
+        if (controller.notificationsAllowed()) {
+            postSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.LockScreenSettings))
+        } else {
+            postSideEffect(LiveBoardSideEffect.OpenNotificationSettings)
+        }
     }
 
     private suspend fun syncLockScreen() = subIntent {

@@ -204,6 +204,9 @@ sealed interface LiveBoardSideEffect {
     /** 목록으로 돌아간다(iOS `backToFestivalList`). */
     data object BackRequested : LiveBoardSideEffect
 
+    /** 휴대폰의 앱 알림 설정을 연다. */
+    data object OpenNotificationSettings : LiveBoardSideEffect
+
     /** 인스타그램 원본 게시물을 연다. Screen이 Custom Tabs로 연다(설계 D10). */
     data class OpenUrl(val url: String) : LiveBoardSideEffect
 

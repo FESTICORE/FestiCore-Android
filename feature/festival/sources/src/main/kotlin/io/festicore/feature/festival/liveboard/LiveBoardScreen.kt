@@ -1,5 +1,9 @@
 package io.festicore.feature.festival.liveboard
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -122,6 +126,7 @@ fun LiveBoardScreen(
         when (sideEffect) {
             LiveBoardSideEffect.BackRequested -> onBack()
             is LiveBoardSideEffect.OpenUrl -> openExternalUrl(context, sideEffect.url)
+            LiveBoardSideEffect.OpenNotificationSettings -> openNotificationSettings(context)
             is LiveBoardSideEffect.Boundary -> onBoundary(sideEffect.boundary)
         }
     }
@@ -651,25 +656,33 @@ private fun ScheduleCards(
     when {
         card != null -> {
             val isMine = card.label.startsWith("내")
-            FCNextSetCard(
-                artist = card.artist,
-                meta = card.meta,
-                remain = card.remain,
-                // Figma S01 시안 3: 떠 있으면 갱신 시각 자리에 표시 중만 둔다.
-                updated =
-                    if (isMine && state.isOnLockScreen == true) {
-                        "● 잠금화면 표시 중"
-                    } else {
-                        LiveBoardPresentation.updatedText(state.receivedAt, deviceNow)
-                    },
-                progress = card.progress,
-                label = card.label,
-            )
-            // 시안 4(꺼짐 · 아직 안 뜸) · 시안 5(내 일정 없음)
-            if (state.isOnLockScreen != null) {
-                when {
-                    state.mySetIds.isEmpty() -> LockScreenBanner("내 일정을 넣으면 잠금화면에 남은 시간이 떠요", onLockScreenBannerTapped)
-                    isMine && state.isOnLockScreen == false -> LockScreenBanner("잠금화면에도 지금 무대를 띄울 수 있어요", onLockScreenBannerTapped)
+            // Figma S01 A5: 카드와 배너 간격 8
+            Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
+                FCNextSetCard(
+                    artist = card.artist,
+                    meta = card.meta,
+                    remain = card.remain,
+                    // Figma S01 시안 3: 떠 있으면 갱신 시각 자리에 표시 중만 둔다.
+                    updated =
+                        if (isMine && state.isOnLockScreen == true) {
+                            "● 잠금화면 표시 중"
+                        } else {
+                            LiveBoardPresentation.updatedText(state.receivedAt, deviceNow)
+                        },
+                    progress = card.progress,
+                    label = card.label,
+                )
+                // 시안 4(꺼짐 · 아직 안 뜸) · 시안 5(내 일정 없음)
+                if (state.isOnLockScreen != null) {
+                    when {
+                        state.mySetIds.isEmpty() -> LockScreenBanner("내 일정을 넣으면 잠금화면에 남은 시간이 떠요", onClick = onLockScreenBannerTapped)
+
+                        isMine && state.isOnLockScreen == false -> LockScreenBanner(
+                            "잠금화면에도 지금 무대를 띄울 수 있어요",
+                            isSubtle = false,
+                            onClick = onLockScreenBannerTapped,
+                        )
+                    }
                 }
             }
         }
@@ -693,9 +706,23 @@ private fun ScheduleCards(
     }
 }
 
+private fun openNotificationSettings(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+        )
+    }.recoverCatching {
+        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
+    }
+}
+
 @Composable
-private fun LockScreenBanner(message: String, onClick: () -> Unit) {
-    FCBanner(message, Modifier.fillMaxWidth(), icon = R.drawable.ic_circle_info_16, isSubtle = true, onClick = onClick)
+private fun LockScreenBanner(
+    message: String,
+    isSubtle: Boolean = true,
+    onClick: () -> Unit,
+) {
+    FCBanner(message, Modifier.fillMaxWidth(), icon = R.drawable.ic_circle_info_16, isSubtle = isSubtle, onClick = onClick)
 }
 
 @Composable
