@@ -54,11 +54,14 @@ import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
 import io.festicore.ui.designkit.component.overlay.FCBanner
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
+import io.festicore.ui.designkit.component.toast.FCToast
+import io.festicore.ui.designkit.component.toast.FCToastOverlay
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
 import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
+import io.festicore.ui.sharedui.toast.FCToastItems
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
@@ -211,6 +214,8 @@ fun TimetableContent(
             }
         }
     }
+    // Figma S03 B-1: 시트가 내려간 자리에 "넣었어요" 토스트와 안내 시트를 함께 둔다.
+    FCToastOverlay(visible = state.showsLockScreenGuide) { FCToast(FCToastItems.scheduleAdded()) }
     TimetableSetDetailSheet(
         state = state.setDetail,
         now = state.clockAt,
