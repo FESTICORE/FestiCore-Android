@@ -221,6 +221,12 @@ class FestivalWidgetRepositoryTest {
 
     @Test fun `WI7 optional previous selection read failure cannot block primary save`() = runTest {
         val preferences = object : io.festicore.core.storage.shared.LiveBoardPreferenceStore {
+            override suspend fun consumeLockScreenGuide(): Boolean = false
+
+            override suspend fun excludedSwitcherFestivalIds(): Set<String> = emptySet()
+
+            override suspend fun excludeSwitcherFestival(festivalId: String) = Unit
+
             var saved: String? = null
             override suspend fun selectedFestivalId(): String? = error("read failed")
             override suspend fun saveSelectedFestivalId(festivalId: String) {

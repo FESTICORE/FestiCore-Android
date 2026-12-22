@@ -21,7 +21,7 @@ import io.festicore.ui.designkit.tokens.FestiCoreSpacing
 import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 
-private val Spacing = 10.dp
+private val Spacing = 12.dp
 private val TrackHeight = 6.dp
 
 /** 준비물 진행도. 막대 길이는 챙긴 비율이다. */

@@ -65,6 +65,7 @@ class FlagBoardTest {
             hasSession = true,
             accountId = "user-a",
             pinnedFlagId = "flg_1",
+            festivalId = "festival-a",
         )
 
     /** iOS `cardTapOpensDetailWithContext` · `flagDeeplinkOpensDetail`의 `expectedContext`. */

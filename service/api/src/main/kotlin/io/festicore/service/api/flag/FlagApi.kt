@@ -44,6 +44,12 @@ object FlagApi {
     /** 기존 깃발을 다른 발행 축제로 옮긴다(Android 먼저, 백엔드 #409). */
     fun festivalTransfer(flagId: String) = "$FLAGS/$flagId/festival-transfer"
 
+    /** 참여 페스티벌 추가(POST). */
+    fun festivals(flagId: String) = "$FLAGS/$flagId/festivals"
+
+    /** 참여 페스티벌 빼기(DELETE). */
+    fun festival(flagId: String, festivalId: String) = "$FLAGS/$flagId/festivals/$festivalId"
+
     /** 깃발 사진 업로드. iOS `FlagAPI.photo`. */
     fun photo(flagId: String) = "$FLAGS/$flagId/photo"
 

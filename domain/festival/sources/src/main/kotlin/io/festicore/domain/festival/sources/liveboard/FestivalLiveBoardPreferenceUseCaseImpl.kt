@@ -20,4 +20,10 @@ internal class FestivalLiveBoardPreferenceUseCaseImpl(
     override suspend fun isFollowedFlagGuideHidden(festivalId: String): Boolean = store.isFollowedFlagGuideHidden(festivalId)
 
     override suspend fun hideFollowedFlagGuide(festivalId: String) = store.hideFollowedFlagGuide(festivalId)
+
+    override suspend fun excludedSwitcherFestivalIds(): Set<String> = store.excludedSwitcherFestivalIds()
+
+    override suspend fun excludeSwitcherFestival(festivalId: String) = store.excludeSwitcherFestival(festivalId)
+
+    override suspend fun consumeLockScreenGuide(): Boolean = store.consumeLockScreenGuide()
 }

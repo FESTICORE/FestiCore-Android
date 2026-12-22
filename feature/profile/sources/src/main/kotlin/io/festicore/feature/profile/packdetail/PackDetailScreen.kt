@@ -90,7 +90,7 @@ private val ThumbnailSize = 44.dp
 private val DividerHeight = 1.dp
 
 // Figma Add Item Row(default): plus 20, 간격 10
-private val AddItemSpacing = 10.dp
+private val AddItemSpacing = 12.dp
 private val AddItemIconSize = 20.dp
 
 private const val AUTO_DELETE_NOTICE = "페스티벌이 끝나고 30일 뒤에 자동으로 삭제돼요. 내 일정과 체크한 준비물은 남아 있어요."
@@ -462,7 +462,7 @@ private fun Checklist(
     if (!state.isEditingChecklist) FestiCoreAdSlot(FestiCoreAdPlacement.Checklist)
 }
 
-/** Figma Add Item Row(default): plus 20, 간격 10, Callout/Medium · Label/Neutral. 누르면 편집을 켠다. */
+/** Figma Add Item Row(default): plus 20, 간격 12, Callout/Medium · Label/Neutral. 누르면 편집을 켠다. */
 @Composable
 private fun AddItemPrompt(onClick: () -> Unit) {
     Row(

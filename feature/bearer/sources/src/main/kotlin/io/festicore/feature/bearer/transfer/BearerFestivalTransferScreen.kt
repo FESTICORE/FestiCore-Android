@@ -108,7 +108,7 @@ fun BearerFestivalTransferContent(
             BearerFestivalPicker(
                 title = null,
                 festivals = state.festivals,
-                selectedFestivalId = state.selectedFestivalId,
+                selectedFestivalIds = setOfNotNull(state.selectedFestivalId),
                 failedMessage = "옮길 수 있는 다른 페스티벌이 없어요.",
                 helper = null,
                 onFestivalTapped = callbacks.onFestivalTapped,

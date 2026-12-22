@@ -53,6 +53,8 @@ fun FestivalFlow(
     modifier: Modifier = Modifier,
     onSettledChange: (Boolean) -> Unit = {},
     onFlagTabRequested: () -> Unit = {},
+    onTimetableRequested: () -> Unit = {},
+    onLockScreenSettingsRequested: () -> Unit = {},
     onLoginRequested: (FestivalLoginContext?) -> Unit = {},
     onTermsAcceptanceRequested: () -> Unit = {},
     onPackDirectionsRequested: (festivalId: String, title: String) -> Unit = { _, _ -> },
@@ -64,6 +66,8 @@ fun FestivalFlow(
         when (sideEffect) {
             FestivalCoordinatorSideEffect.TermsAcceptanceRequested -> onTermsAcceptanceRequested()
             FestivalCoordinatorSideEffect.FlagTabRequested -> onFlagTabRequested()
+            FestivalCoordinatorSideEffect.TimetableRequested -> onTimetableRequested()
+            FestivalCoordinatorSideEffect.LockScreenSettingsRequested -> onLockScreenSettingsRequested()
             is FestivalCoordinatorSideEffect.LoginRequested -> onLoginRequested(sideEffect.context)
             is FestivalCoordinatorSideEffect.PackDirectionsRequested -> onPackDirectionsRequested(sideEffect.festivalId, sideEffect.title)
         }

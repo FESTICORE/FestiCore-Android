@@ -66,6 +66,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import io.festicore.ui.sharedui.remoteimage.FCRemoteImage
+import java.text.NumberFormat
+import java.util.Locale
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -179,10 +181,10 @@ fun ProfileContent(
                 BearerRoleSection(state = state, onModeToggled = onBearerModeToggled)
             }
             if ((state.account.hasSession || state.account.profile != null) && state.bearerFlagsLoaded) {
-                state.visibleBearerFlag?.let { flag ->
+                if (state.visibleBearerFlags.isNotEmpty()) {
                     BearerSection(
-                        state = state,
-                        flag = flag,
+                        flags = state.visibleBearerFlags,
+                        festivalCount = state::festivalCount,
                         onEntryTapped = onBearerEntryTapped,
                         onFlagTapped = onBearerFlagTapped,
                     )
@@ -246,17 +248,14 @@ private fun BearerRoleSection(state: ProfileState, onModeToggled: (Boolean) -> U
     }
 }
 
+/** Figma More D: 깃발마다 한 줄(이름 · 사진 · 팔로워 · 활동). 줄을 누르면 내 깃발 상세를 연다. */
 @Composable
 private fun BearerSection(
-    state: ProfileState,
-    flag: BearerOwnedFlag,
+    flags: List<BearerOwnedFlag>,
+    festivalCount: (BearerOwnedFlag) -> Int,
     onEntryTapped: () -> Unit,
     onFlagTapped: (String, Boolean) -> Unit,
 ) {
-    val festivalName = state.packs.firstOrNull { it.id == flag.festivalId }?.name
-    val lifecycle = flag.lifecycle?.profileTitle
-    val meta = listOfNotNull(festivalName, "팔로워 ${flag.profile.followerCount}", lifecycle).joinToString(" · ")
-    val thumbnailUrl = flag.profile.thumbnailUrl ?: flag.profile.photoUrl
     Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = FestiCoreSpacing.paddingP4),
@@ -264,26 +263,37 @@ private fun BearerSection(
         ) {
             SectionTitle("내 깃발")
             Spacer(modifier = Modifier.weight(1f))
-            Text("기수", style = FestiCoreTextStyle.baseFootnoteRegular.textStyle, color = FestiCoreSemanticColor.labelAssistive.color)
+            Text(
+                "${flags.size}개",
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
+                color = FestiCoreSemanticColor.labelAssistive.color,
+            )
         }
         Column(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(FestiCoreRadius.r16))
                 .background(FestiCoreSemanticColor.backgroundElevated.color),
         ) {
-            Box {
-                FCPackRow(name = flag.profile.name, meta = meta, onClick = { onFlagTapped(flag.id, false) })
-                thumbnailUrl?.let { url ->
-                    FCRemoteImage(
-                        url = url,
-                        modifier = Modifier.align(Alignment.CenterStart).padding(start = FestiCoreSpacing.paddingP16)
-                            .size(PackThumbnailSize).clip(RoundedCornerShape(PackThumbnailRadius)).clearAndSetSemantics {},
-                    )
+            flags.forEach { flag ->
+                val meta = listOfNotNull(
+                    "팔로워 ${NumberFormat.getIntegerInstance(
+                        Locale.KOREA,
+                    ).format(flag.profile.groupFollowerCount ?: flag.profile.followerCount)}",
+                    flag.lifecycle?.profileTitle,
+                    "참여 페스티벌 ${festivalCount(flag)}",
+                ).joinToString(" · ")
+                Box {
+                    FCPackRow(name = flag.profile.name, meta = meta, onClick = { onFlagTapped(flag.id, false) })
+                    (flag.profile.thumbnailUrl ?: flag.profile.photoUrl)?.let { url ->
+                        FCRemoteImage(
+                            url = url,
+                            modifier = Modifier.align(Alignment.CenterStart).padding(start = FestiCoreSpacing.paddingP16)
+                                .size(PackThumbnailSize).clip(RoundedCornerShape(PackThumbnailRadius)).clearAndSetSemantics {},
+                        )
+                    }
                 }
+                RowDivider()
             }
-            RowDivider()
-            FCListRow(label = "기수 보드 열기", onClick = { onFlagTapped(flag.id, true) })
-            RowDivider()
-            FCListRow(label = "다른 페스티벌 깃발 만들기", onClick = onEntryTapped)
+            FCListRow(label = "새 깃발 등록하기", onClick = onEntryTapped)
         }
     }
 }
@@ -291,7 +301,7 @@ private fun BearerSection(
 private val BearerFlagLifecycle.profileTitle: String
     get() = when (this) {
         BearerFlagLifecycle.Scheduled -> "예정"
-        BearerFlagLifecycle.Active -> "운영 중"
+        BearerFlagLifecycle.Active -> "오늘 활동 중"
         BearerFlagLifecycle.Resting -> "쉬는 중"
         BearerFlagLifecycle.Ended -> "오늘 종료"
     }

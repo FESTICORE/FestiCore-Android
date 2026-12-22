@@ -5,6 +5,7 @@ import io.festicore.domain.festival.widget.FestivalWidgetRead
 import io.festicore.domain.festival.widget.FestivalWidgetUseCase
 import io.festicore.service.liveupdate.content.LiveUpdateDecision
 import io.festicore.service.liveupdate.content.decideLiveUpdate
+import io.festicore.service.liveupdate.content.liveUpdateKey
 import io.festicore.service.liveupdate.notification.LiveUpdateSurface
 import io.festicore.service.liveupdate.work.LiveUpdateScheduler
 import kotlin.coroutines.cancellation.CancellationException
@@ -36,12 +37,16 @@ internal class LiveUpdateControllerImpl(
         scope.launch { merge(settings.autoStart.map { }, widgetUseCase.changes).collect { safely { refresh() } } }
     }
 
-    override suspend fun refresh() = mutex.withLock {
+    override suspend fun refresh() {
+        refreshShown()
+    }
+
+    override suspend fun refreshShown(): String? = mutex.withLock {
         val autoStart = settings.autoStart.first()
         if (!autoStart) {
             surface.cancel()
             scheduler.cancel()
-            return@withLock
+            return@withLock null
         }
         val read = try {
             widgetUseCase.read()
@@ -57,11 +62,36 @@ internal class LiveUpdateControllerImpl(
             is LiveUpdateDecision.End -> surface.cancel()
         }
         scheduler.schedule(decision.nextRefreshAt, time)
+        (decision as? LiveUpdateDecision.Show)?.content?.subText?.takeIf { surface.notificationsAllowed() }
     }
 
     override suspend fun onDismissed(key: String) {
         settings.saveDismissedKey(key)
         refresh()
+    }
+
+    override fun shownFestivalName(): String? = surface.shownFestivalName()
+
+    override suspend fun turnOn(): Boolean {
+        settings.saveAutoStart(true)
+        return refreshShown() != null
+    }
+
+    override suspend fun turnOffToday() {
+        val snapshot =
+            try {
+                widgetUseCase.read().snapshot
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        // 읽지 못하면 오늘 키를 알 수 없어 지금 알림만 내린다.
+        if (snapshot == null) {
+            surface.cancel()
+            return
+        }
+        onDismissed(liveUpdateKey(snapshot, now()))
     }
 
     private suspend fun safely(block: suspend () -> Unit) {

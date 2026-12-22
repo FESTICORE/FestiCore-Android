@@ -62,9 +62,10 @@ data class FlagStatusBody(
  */
 @Serializable(with = FlagProfileBodySerializer::class)
 data class FlagProfileBody(
-    val name: String,
+    /** null이면 이름 · 소개 · 태그를 보내지 않는다. */
+    val name: String?,
     val bio: String?,
-    val tags: List<String>,
+    val tags: List<String>?,
     val planVisible: Boolean,
     val homeZoneId: String?,
     val plan: List<String>? = null,
@@ -77,9 +78,11 @@ internal object FlagProfileBodySerializer : KSerializer<FlagProfileBody> {
         val json = encoder as? JsonEncoder ?: throw SerializationException("JSON으로만 보낸다")
         json.encodeJsonElement(
             buildJsonObject {
-                put(NAME, value.name)
-                put(BIO, value.bio)
-                putJsonArray(TAGS) { value.tags.forEach { add(it) } }
+                value.name?.let {
+                    put(NAME, it)
+                    put(BIO, value.bio)
+                }
+                value.tags?.let { tags -> putJsonArray(TAGS) { tags.forEach { add(it) } } }
                 put(PLAN_VISIBLE, value.planVisible)
                 put(HOME_ZONE_ID, value.homeZoneId)
                 value.plan?.let { plan -> putJsonArray(PLAN) { plan.forEach { add(it) } } }
@@ -117,7 +120,12 @@ data class BearerRegisterBody(
     val planVisible: Boolean,
     val homeZoneId: String? = null,
     val plan: List<String>? = null,
+    val additionalFestivalIds: List<String>? = null,
 )
+
+/** 참여 페스티벌 추가 본문(`POST flags/{id}/festivals`). */
+@Serializable
+data class FlagFestivalsBody(val festivalIds: List<String>)
 
 /** 깃발 축제 이동 본문(`POST flags/{id}/festival-transfer`). 서버는 이 두 키만 받는다. */
 @Serializable

@@ -19,6 +19,25 @@ internal data class BearerFlagProfileDto(
     val planVisible: Boolean? = null,
     val plan: List<String>? = null,
     val homeZoneId: String? = null,
+    val groupId: String? = null,
+    val groupFollowerCount: Int? = null,
+    val festivals: List<BearerFlagFestivalDto>? = null,
+)
+
+@Serializable
+internal data class BearerFlagFestivalDto(
+    val festivalId: String,
+    val flagId: String,
+    val name: String,
+    val startDate: String? = null,
+    val endDate: String? = null,
+)
+
+/** `POST flags/{id}/festivals` 응답 `data`. */
+@Serializable
+internal data class BearerFlagFestivalsDataDto(
+    val groupId: String,
+    val festivals: List<BearerFlagFestivalDto>,
 )
 
 /** 깃발 상태. 시각은 ISO-8601 문자열이고 매퍼가 해석한다. iOS `BearerFlagStatusDTO`. */
@@ -48,6 +67,9 @@ internal data class BearerBoardDataDto(
     val coBearers: List<BearerCoBearerDto>? = null,
     val hidden: Boolean? = null,
     val restartUsedToday: Boolean? = null,
+    val groupId: String? = null,
+    val groupFollowerCount: Int? = null,
+    val festivals: List<BearerFlagFestivalDto>? = null,
 )
 
 /** 코드 인증 · 등록 응답 `data`. iOS `BearerClaimDataDTO`. */
@@ -134,6 +156,8 @@ internal data class BearerErrorBodyDto(
     data class Detail(
         val retryAfter: Int? = null,
         val remainingAttempts: Int? = null,
+        /** 여러 페스티벌 등록 · 추가에서 원인이 된 페스티벌 */
+        val festivalId: String? = null,
     )
 }
 

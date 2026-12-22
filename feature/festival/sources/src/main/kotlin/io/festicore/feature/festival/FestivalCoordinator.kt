@@ -70,6 +70,12 @@ sealed interface FestivalCoordinatorSideEffect {
     /** 깃발 탭으로 바꾼다(iOS `delegate(.flagTabRequested)`, 설계 E6). */
     data object FlagTabRequested : FestivalCoordinatorSideEffect
 
+    /** 라이브 보드 "일정 넣기" 배너 */
+    data object TimetableRequested : FestivalCoordinatorSideEffect
+
+    /** 라이브 보드 잠금화면 배너로 켰지만 뜨지 않았다. */
+    data object LockScreenSettingsRequested : FestivalCoordinatorSideEffect
+
     /** 로그인 시트를 요청한다(iOS `delegate(.loginRequested)` 등). [context]가 `null`이면 상위가 탭 기본 문맥을 쓴다. */
     data class LoginRequested(val context: FestivalLoginContext?) : FestivalCoordinatorSideEffect
 
@@ -291,6 +297,10 @@ class FestivalCoordinator(
                 postSideEffect(FestivalCoordinatorSideEffect.LoginRequested(FestivalLoginContext.CrewJoin(boundary.crewName)))
 
             LiveBoardBoundary.FollowLogin -> postSideEffect(FestivalCoordinatorSideEffect.LoginRequested(FestivalLoginContext.Follow))
+
+            LiveBoardBoundary.Timetable -> postSideEffect(FestivalCoordinatorSideEffect.TimetableRequested)
+
+            LiveBoardBoundary.LockScreenSettings -> postSideEffect(FestivalCoordinatorSideEffect.LockScreenSettingsRequested)
 
             LiveBoardBoundary.FlagDirectory -> postSideEffect(FestivalCoordinatorSideEffect.FlagTabRequested)
 

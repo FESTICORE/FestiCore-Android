@@ -40,8 +40,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 
 private val IconSize = 16.dp
-private val LeadingPadding = 10.dp
-private val TrailingPadding = 14.dp
+private val LeadingPadding = 12.dp
+private val TrailingPadding = 16.dp
 
 @Composable
 fun FCBackPill(

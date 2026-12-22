@@ -5,6 +5,7 @@ import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFollowedFlag
@@ -28,7 +29,11 @@ interface BearerUseCase {
     suspend fun claim(festivalId: String, code: String): BearerClaim
 
     /** 새 멱등키(`register-<uuid>`)로 등록 한 건을 만든다. 같은 내용을 다시 보낼 때는 만든 값을 그대로 쓴다. */
-    fun makeRegisterRequest(festivalId: String, change: BearerProfileChange): BearerRegisterRequest
+    fun makeRegisterRequest(
+        festivalId: String,
+        change: BearerProfileChange,
+        additionalFestivalIds: List<String> = emptyList(),
+    ): BearerRegisterRequest
 
     suspend fun register(request: BearerRegisterRequest): BearerClaim
 
@@ -81,6 +86,17 @@ interface BearerUseCase {
     suspend fun inviteCoBearer(flagId: String): BearerInvite
 
     suspend fun removeCoBearer(flagId: String, userId: String)
+
+    /** 같은 선택을 다시 보낼 때는 같은 [idempotencyKey]를 쓴다([makeFestivalsKey]). */
+    suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival>
+
+    fun makeFestivalsKey(): String
+
+    suspend fun removeFestival(flagId: String, festivalId: String)
 
     /** 원래 기수가 깃발을 지운다. 공동 기수는 [io.festicore.domain.bearer.entity.BearerError.NotOwner]. */
     suspend fun deleteFlag(flagId: String)

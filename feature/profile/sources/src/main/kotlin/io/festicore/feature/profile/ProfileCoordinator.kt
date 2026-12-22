@@ -132,6 +132,11 @@ class ProfileCoordinator(currentUserProvider: CurrentUserProvider) :
         reduce { state.copy(routes = state.routes.take(1) + ProfileRoute.Settings + ProfileRoute.BlockedList, isPresentingModal = false) }
     }
 
+    /** 다른 탭에서 잠금화면 설정을 바로 연다(타임테이블의 첫 내 일정 안내). */
+    fun onOpenLockScreen() = intent {
+        reduce { state.copy(routes = state.routes.take(1) + ProfileRoute.Settings + ProfileRoute.LockScreen, isPresentingModal = false) }
+    }
+
     fun onNotificationsRequested() = openOnSettings(ProfileRoute.Notifications)
 
     fun onHomeWidgetRequested() = openOnSettings(ProfileRoute.HomeWidget)

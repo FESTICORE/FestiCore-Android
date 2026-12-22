@@ -247,6 +247,28 @@ class FlagRequest(@PublishedApi internal val client: HttpClient) {
         }
     }
 
+    /** `DELETE api/v1/flags/{id}/festivals/{festivalId}`. Bearer 대상. */
+    suspend fun removeFestival(
+        flagId: String,
+        festivalId: String,
+        expectedSessionId: String,
+    ) {
+        unwrapAuth {
+            client.festiCoreExchange(
+                block = {
+                    method = HttpMethod.Delete
+                    url(FlagApi.festival(flagId, festivalId))
+                    bearerAuthorization(expectedSessionId)
+                },
+            ) { response ->
+                if (!response.status.isSuccess()) {
+                    val error = response.bodyAsText().errorBodyOrNull()
+                    throw NetworkError.Http(response.status.value, error?.code, error?.message)
+                }
+            }
+        }
+    }
+
     /**
      * `POST api/v1/bearer/claim` `{festivalId, code}` + `X-Device-Id`. Bearer 대상.
      * 실패 본문의 `data.retryAfter` · `data.remainingAttempts`를 호출하는 쪽이 읽도록 2xx가 아니어도 상태와 원문을 돌려준다(iOS `sendResponse`).
@@ -268,20 +290,41 @@ class FlagRequest(@PublishedApi internal val client: HttpClient) {
         ) { response -> FlagRawResponse(response.status.value, response.bodyAsText()) }
     }
 
-    /** `POST api/v1/bearer/register` + `Idempotency-Key`. 다시 보낼 때도 같은 키와 같은 본문을 보낸다. Bearer 대상. */
-    suspend inline fun <reified T> register(
+    /** `POST api/v1/bearer/register` + `Idempotency-Key`. 다시 보낼 때도 같은 키와 같은 본문을 보낸다. Bearer 대상. 실패 본문의 `data.festivalId`를 읽도록 원문을 돌려준다. */
+    suspend fun register(
         body: BearerRegisterBody,
         idempotencyKey: String,
         expectedSessionId: String,
-    ): T = unwrapAuth {
-        client.festiCoreRequest {
-            method = HttpMethod.Post
-            url(FlagApi.BEARER_REGISTER)
-            bearerAuthorization(expectedSessionId)
-            idempotencyKey(idempotencyKey)
-            contentType(ContentType.Application.Json)
-            setBody(body)
-        }
+    ): FlagRawResponse = unwrapAuth {
+        client.festiCoreExchange(
+            block = {
+                method = HttpMethod.Post
+                url(FlagApi.BEARER_REGISTER)
+                bearerAuthorization(expectedSessionId)
+                idempotencyKey(idempotencyKey)
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            },
+        ) { response -> FlagRawResponse(response.status.value, response.bodyAsText()) }
+    }
+
+    /** `POST api/v1/flags/{id}/festivals` + `Idempotency-Key`. Bearer 대상. 실패 본문의 `data.festivalId`를 읽도록 원문을 돌려준다. */
+    suspend fun addFestivals(
+        flagId: String,
+        body: FlagFestivalsBody,
+        idempotencyKey: String,
+        expectedSessionId: String,
+    ): FlagRawResponse = unwrapAuth {
+        client.festiCoreExchange(
+            block = {
+                method = HttpMethod.Post
+                url(FlagApi.festivals(flagId))
+                bearerAuthorization(expectedSessionId)
+                idempotencyKey(idempotencyKey)
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            },
+        ) { response -> FlagRawResponse(response.status.value, response.bodyAsText()) }
     }
 
     /** `GET api/v1/me/bearer-flags?festivalId=`. [festivalId]가 null이면 쿼리를 붙이지 않는다. Bearer 대상. */

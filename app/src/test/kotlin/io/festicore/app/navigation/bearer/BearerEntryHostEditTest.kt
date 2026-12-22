@@ -4,9 +4,6 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -29,6 +26,8 @@ import io.festicore.domain.bearer.testing.FakeBearerUseCase
 import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
 import io.festicore.domain.festival.entity.FestivalCatalogItem
 import io.festicore.domain.festival.entity.FestivalCatalogPage
+import io.festicore.domain.festival.entity.FestivalReceivedPack
+import io.festicore.domain.festival.receivedpack.FestivalReceivedPackUseCase
 import io.festicore.feature.bearer.BearerRoute
 import io.festicore.feature.bearer.di.bearerFeatureModule
 import io.festicore.service.analytics.usecase.AnalyticsUseCase
@@ -87,6 +86,13 @@ class BearerEntryHostEditTest {
                 module {
                     single<BearerUseCase> { fake }
                     single<AnalyticsUseCase> { PreviewAnalyticsUseCase }
+                    single<FestivalReceivedPackUseCase> {
+                        object : FestivalReceivedPackUseCase {
+                            override suspend fun receivedPacks(): List<FestivalReceivedPack> = emptyList()
+
+                            override suspend fun refreshReceivedPacks(): List<FestivalReceivedPack> = emptyList()
+                        }
+                    }
                     single<FestivalCatalogUseCase> {
                         object : FestivalCatalogUseCase {
                             override suspend fun cachedFestivals(): List<FestivalCatalogItem> = emptyList()
@@ -124,9 +130,6 @@ class BearerEntryHostEditTest {
         show()
         val tile = composeRule.onNode(hasText("참여 페스티벌") and isSelected())
         tile.assertIsNotEnabled().assertIsSelected()
-        tile.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "참여 페스티벌은 바꿀 수 없어요"))
-        composeRule.onNodeWithText("참여 페스티벌은 바꿀 수 없어요. 다른 페스티벌 깃발은 마이 > '다른 페스티벌 깃발 만들기'에서 새로 만들어요.")
-            .performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("저장").performClick()
         composeRule.waitUntil { closes == 1 }
         assertEquals(1, saves)

@@ -257,4 +257,16 @@ class FlagDetailMenuTest {
             }
         }
     }
+
+    /** ⋯ 메뉴의 프로필 수정은 온라인인 기수가 연다. */
+    @Test
+    fun editProfileRequestedForBearerOnline() = runTest {
+        viewModel().test(this, initialState = eligibleState) {
+            containerHost.onEditProfileTapped()
+            expectSideEffect(FlagDetailSideEffect.ProfileEditRequested(festivalId = "fst_1", flagId = "flg_1"))
+        }
+        listOf(eligibleState.copy(bearerFestivalId = null), eligibleState.copy(isOffline = true)).forEach { initial ->
+            viewModel().test(this, initialState = initial) { containerHost.onEditProfileTapped() }
+        }
+    }
 }

@@ -27,7 +27,7 @@ import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 
 private val IndicatorSize = 16.dp
 private val TimeWidth = 48.dp
-private val VerticalPadding = 14.dp
+private val VerticalPadding = 16.dp
 private const val PAST_OPACITY = 0.5f
 
 /** 계획 줄 상태(iOS `FCPlanRow.State`). */
@@ -83,7 +83,7 @@ fun FCPlanRow(
             )
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM2),
+                verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4),
             ) {
                 BasicText(
                     text = artist,

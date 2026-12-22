@@ -29,6 +29,12 @@ data class FlagState(
     val generation: Int = 0,
     val directory: FlagDirectoryState = FlagDirectoryState(),
 ) {
+    /** 이 페스티벌에서 내가 기수인 깃발. 목록 맨 위 바에 보인다(Figma S04 A2). */
+    val myFlag: FestivalLiveBoardSnapshot.Flag?
+        get() = snapshot?.takeIf { it.festivalId == festivalId }?.let { board ->
+            board.directoryFlags.firstOrNull { it.id in board.bearerFlagIds }
+        }
+
     /** 목록을 받지 못해 이전 스냅샷을 보이는 오프라인 상태(Figma S04-E). */
     val isOffline: Boolean get() = viewState == FlagViewState.Failed && snapshot != null
 
@@ -51,6 +57,12 @@ sealed interface FlagSideEffect {
     data class DetailRequested(val flagId: String) : FlagSideEffect
 
     data object LoginRequested : FlagSideEffect
+
+    /** 내 깃발 바를 눌렀다. 부모가 기수 보드를 연다. */
+    data class BearerBoardRequested(
+        val festivalId: String,
+        val flagId: String,
+    ) : FlagSideEffect
 
     data object TermsAcceptanceRequested : FlagSideEffect
 }

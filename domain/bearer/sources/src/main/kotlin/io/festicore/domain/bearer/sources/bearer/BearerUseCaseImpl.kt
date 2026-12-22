@@ -9,6 +9,7 @@ import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFollowedFlag
@@ -60,8 +61,16 @@ internal class BearerUseCaseImpl(
         return repository.claim(festivalId, normalized)
     }
 
-    override fun makeRegisterRequest(festivalId: String, change: BearerProfileChange) =
-        BearerRegisterRequest(festivalId, change, idempotencyKey = "register-${newUuid().lowercase(Locale.ROOT)}")
+    override fun makeRegisterRequest(
+        festivalId: String,
+        change: BearerProfileChange,
+        additionalFestivalIds: List<String>,
+    ) = BearerRegisterRequest(
+        festivalId,
+        change,
+        idempotencyKey = "register-${newUuid().lowercase(Locale.ROOT)}",
+        additionalFestivalIds = additionalFestivalIds,
+    )
 
     override suspend fun register(request: BearerRegisterRequest): BearerClaim = repository.register(request)
 
@@ -140,6 +149,16 @@ internal class BearerUseCaseImpl(
     override suspend fun removeCoBearer(flagId: String, userId: String) = repository.removeCoBearer(flagId, userId)
 
     override suspend fun deleteFlag(flagId: String) = repository.deleteFlag(flagId)
+
+    override suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival> = repository.addFestivals(flagId, festivalIds, idempotencyKey)
+
+    override fun makeFestivalsKey(): String = "festivals-${newUuid().lowercase(Locale.ROOT)}"
+
+    override suspend fun removeFestival(flagId: String, festivalId: String) = repository.removeFestival(flagId, festivalId)
 
     private companion object {
         val CODE_PATTERN = Regex("^[A-HJ-NP-Z2-9]{6}$")

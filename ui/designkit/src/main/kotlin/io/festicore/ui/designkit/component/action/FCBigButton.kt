@@ -45,10 +45,14 @@ private val IconSize = 24.dp
 private val BorderWidth = 1.dp
 private val SmallIconSize = 20.dp
 private val SmallHeight = 64.dp
+private val CompactHeight = 56.dp
 
 enum class FCBigButtonSize {
     Regular,
     Small,
+
+    /** 글자만 있는 보조 칸(Figma S09 상태 칸). `sub` · `icon`은 그리지 않는다. */
+    Compact,
 }
 
 @Composable
@@ -135,6 +139,29 @@ fun FCBigButton(
                 BasicText(
                     text = label,
                     style = FestiCoreTextStyle.baseFootnoteBold.textStyle.copy(color = foreground, textAlign = TextAlign.Center),
+                )
+            }
+        }
+
+        FCBigButtonSize.Compact -> {
+            val shape = RoundedCornerShape(FestiCoreRadius.r24)
+            Box(
+                modifier =
+                    modifier
+                        .then(selectedModifier)
+                        .fillMaxWidth()
+                        .heightIn(min = CompactHeight)
+                        .clip(shape)
+                        .background(if (isSelected) selectedBackground else FestiCoreSemanticColor.backgroundElevated.color)
+                        .then(
+                            if (isSelected) Modifier else Modifier.border(BorderWidth, FestiCoreSemanticColor.lineNormal.color, shape),
+                        ).clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
+                        .padding(horizontal = FestiCoreSpacing.paddingP8, vertical = FestiCoreSpacing.paddingP16),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = label,
+                    style = FestiCoreTextStyle.baseBodyBold.textStyle.copy(color = foreground, textAlign = TextAlign.Center),
                 )
             }
         }

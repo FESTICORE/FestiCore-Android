@@ -83,6 +83,10 @@ data class LiveBoardState(
     val isFollowedFlagGuideHidden: Boolean = false,
     /** 축제 바꾸기 시트. null이면 닫힘. */
     val switcher: List<LiveBoardSwitcherItem>? = null,
+    /** 전환 시트에서 축제를 지운 뒤 잠깐 보이는 안내 */
+    val showsSwitcherRemovedToast: Boolean = false,
+    /** 잠금화면에 실제로 떠 있는지. 확인할 수 없으면 null이라 표시 · 배너를 두지 않는다. */
+    val isOnLockScreen: Boolean? = null,
     /** 팔로우 안내 숨김 확인 다이얼로그. */
     val isFollowGuideDialogPresented: Boolean = false,
     /** "모여!" 시트(iOS `crewGather`). null이면 닫힘. 탭 바 숨김 대상이 아니다(iOS `shouldHideTabBar`). */
@@ -161,6 +165,12 @@ sealed interface LiveBoardBoundary {
     data class CrewJoinLogin(val crewName: String?) : LiveBoardBoundary
 
     data object FollowLogin : LiveBoardBoundary
+
+    /** "일정 넣기" 배너. 타임테이블 탭으로 간다. */
+    data object Timetable : LiveBoardBoundary
+
+    /** 배너로 켰지만 지금 뜨지 않는다. 잠금화면 설정에서 이유를 보인다. */
+    data object LockScreenSettings : LiveBoardBoundary
 
     /** 팔로우 안내의 "깃발 찾기"(iOS `flagDirectoryRequested`). */
     data object FlagDirectory : LiveBoardBoundary

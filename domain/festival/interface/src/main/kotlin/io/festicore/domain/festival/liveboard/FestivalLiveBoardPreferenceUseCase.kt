@@ -14,4 +14,12 @@ interface FestivalLiveBoardPreferenceUseCase {
     suspend fun isFollowedFlagGuideHidden(festivalId: String): Boolean
 
     suspend fun hideFollowedFlagGuide(festivalId: String)
+
+    /** 축제 전환 시트에서 지운 축제 */
+    suspend fun excludedSwitcherFestivalIds(): Set<String>
+
+    suspend fun excludeSwitcherFestival(festivalId: String)
+
+    /** 첫 내 일정의 잠금화면 안내를 지금 보여야 하면 true. 한 번만 true다. */
+    suspend fun consumeLockScreenGuide(): Boolean
 }

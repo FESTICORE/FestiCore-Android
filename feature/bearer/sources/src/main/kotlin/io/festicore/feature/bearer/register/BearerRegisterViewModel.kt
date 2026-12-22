@@ -72,8 +72,23 @@ class BearerRegisterViewModel(
     fun onFestivalTapped(festivalId: String) = intent {
         analyticsUseCase.action(AnalyticsButton.SelectFestival, AnalyticsScreen.BearerRegister)
         // 저장 중에는 등록 요청의 페스티벌이 바뀌지 않게 고르기를 막는다.
-        if (state.isSaving || state.selectedFestivalId == festivalId) return@intent
-        select(festivalId)
+        if (state.isSaving) return@intent
+        val additional = state.additionalFestivalIds
+        when {
+            state.selectedFestivalId == null -> select(festivalId)
+
+            festivalId in additional -> reduce { state.copy(additionalFestivalIds = additional - festivalId) }
+
+            // 첫 페스티벌을 빼면 다음 선택이 첫 페스티벌이 된다. 하나뿐이면 둔다.
+            festivalId == state.selectedFestivalId -> {
+                val next = additional.firstOrNull() ?: return@intent
+                reduce { state.copy(additionalFestivalIds = additional - next) }
+                select(next)
+            }
+
+            additional.size < BearerRegisterState.ADDITIONAL_FESTIVAL_LIMIT ->
+                reduce { state.copy(additionalFestivalIds = additional + festivalId) }
+        }
     }
 
     fun onShowMoreTapped() = intent {
@@ -132,10 +147,16 @@ class BearerRegisterViewModel(
         val pending = state.pendingRequest
         // 응답을 받지 못한 같은 등록은 같은 멱등키로 다시 보내 깃발이 두 개 생기지 않게 한다.
         val request =
-            if (pending != null && pending.festivalId == festival.id && pending.change == change) {
+            if (pending != null && pending.festivalId == festival.id && pending.change == change &&
+                pending.additionalFestivalIds == state.additionalFestivalIds
+            ) {
                 pending
             } else {
-                bearerUseCase.makeRegisterRequest(festivalId = festival.id, change = change)
+                bearerUseCase.makeRegisterRequest(
+                    festivalId = festival.id,
+                    change = change,
+                    additionalFestivalIds = state.additionalFestivalIds,
+                )
             }
         reduce { state.copy(pendingRequest = request, isSaving = true, saveError = null) }
         register(request)
@@ -346,6 +367,21 @@ class BearerRegisterViewModel(
                         pendingRequest = null,
                     )
 
+                is BearerError.FestivalRejected -> {
+                    val name = state.festivals.option(error.festivalId)?.name
+                    state.copy(
+                        isSaving = false,
+                        saveError = listOfNotNull(name, BearerProfileViewModel.festivalMessage(error.reason)).joinToString(": "),
+                        pendingRequest = null,
+                    )
+                }
+
+                is BearerError.FestivalEnded, is BearerError.NotFound, is BearerError.BearerModeOff -> state.copy(
+                    isSaving = false,
+                    saveError = BearerProfileViewModel.festivalMessage(error),
+                    pendingRequest = null,
+                )
+
                 is BearerError.BearerLimit ->
                     state.copy(
                         isSaving = false,
@@ -381,8 +417,12 @@ class BearerRegisterViewModel(
     }
 
     /** iOS `select(_:state:)`의 상태 변경: 고르면 존을 비운다. */
-    private fun BearerRegisterState.selecting(festivalId: String): BearerRegisterState =
-        copy(selectedFestivalId = festivalId, zones = emptyList(), form = form.copy(homeZoneId = null))
+    private fun BearerRegisterState.selecting(festivalId: String): BearerRegisterState = copy(
+        selectedFestivalId = festivalId,
+        additionalFestivalIds = additionalFestivalIds - festivalId,
+        zones = emptyList(),
+        form = form.copy(homeZoneId = null),
+    )
 
     internal companion object {
         private val SEOUL: ZoneId = ZoneId.of("Asia/Seoul")

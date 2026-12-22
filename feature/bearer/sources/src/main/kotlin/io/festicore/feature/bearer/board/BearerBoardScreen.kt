@@ -14,15 +14,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +31,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,10 +48,8 @@ import io.festicore.service.analytics.event.AnalyticsScreen
 import io.festicore.service.analytics.view.TrackScreen
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCBackPill
-import io.festicore.ui.designkit.component.action.FCBearerCTA
-import io.festicore.ui.designkit.component.action.FCBearerCTACopy
-import io.festicore.ui.designkit.component.action.FCBearerCTAState
 import io.festicore.ui.designkit.component.action.FCBigButton
+import io.festicore.ui.designkit.component.action.FCBigButtonSize
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
@@ -71,7 +69,6 @@ import io.festicore.ui.designkit.theme.FestiCoreDarkMode
 import io.festicore.ui.designkit.tokens.FestiCoreRadius
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
-import io.festicore.ui.designkit.tokens.FestiCoreState
 import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
@@ -261,7 +258,7 @@ private fun ColumnScope.BoardContent(
 ) {
     Column(modifier = Modifier.weight(1f)) {
         BoardHeader(state, current, name, followerCount, now)
-        BoardBody(state, current, callbacks, Modifier.weight(1f))
+        BoardBody(state, current, followerCount, now, callbacks, Modifier.weight(1f))
         FCBearerFooter(queuedCount = state.queuedCount)
     }
 }
@@ -338,11 +335,13 @@ private fun CoBearerRow(
     }
 }
 
-// Figma Body: 위 8pt · 아래 4pt 여백, 남은 높이를 타일 · CTA가 채운다(`BBV:227-259`).
+// Figma Body: 위 8pt · 아래 4pt 여백. 지금 카드 아래에 활동 · 쉬는 중 · 종료 보조 칸을 둔다. 낮은 화면에서는 스크롤한다.
 @Composable
 private fun BoardBody(
     state: BearerBoardState,
     current: BearerBoardCurrent,
+    followerCount: Int,
+    now: Instant,
     callbacks: BearerBoardCallbacks,
     modifier: Modifier = Modifier,
 ) {
@@ -350,26 +349,56 @@ private fun BoardBody(
         modifier =
             modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = FestiCoreSpacing.paddingP16)
                 .padding(top = FestiCoreSpacing.paddingP8, bottom = FestiCoreSpacing.paddingP4),
-        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM16),
     ) {
-        when (current.lifecycle) {
-            BearerFlagLifecycle.Scheduled ->
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    FCBearerCTA(FCBearerCTAState.Start, onClick = callbacks.onRaiseTapped)
-                }
-
-            BearerFlagLifecycle.Ended ->
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    RestartCTA(state.restartUsedToday, callbacks.onRestartTapped)
-                }
-
-            BearerFlagLifecycle.Active, BearerFlagLifecycle.Resting ->
-                BoardTiles(state, current, callbacks, Modifier.weight(1f))
+        BearerNowCard(state, current, followerCount, now, callbacks)
+        if (current.lifecycle == BearerFlagLifecycle.Active || current.lifecycle == BearerFlagLifecycle.Resting) {
+            StatusTiles(current, callbacks)
         }
         state.errorMessage?.let { message -> BoardErrorRow(message, state.isSendPaused, callbacks.onRetrySendTapped) }
+    }
+}
+
+// Figma Status Group. 쉬는 중에 "활동"을 누르면 마지막 활동으로 다시 시작한다.
+@Composable
+private fun StatusTiles(current: BearerBoardCurrent, callbacks: BearerBoardCallbacks) {
+    val isResting = current.lifecycle == BearerFlagLifecycle.Resting
+    Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12)) {
+        BasicText(
+            text = "지금 뭐 하고 있나요?",
+            style = FestiCoreTextStyle.baseFootnoteMedium.textStyle.copy(color = FestiCoreSemanticColor.labelNeutral.color),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM8)) {
+            FCBigButton(
+                label = "활동",
+                sub = "",
+                icon = R.drawable.ic_music_24,
+                modifier = Modifier.weight(1f),
+                isSelected = !isResting,
+                size = FCBigButtonSize.Compact,
+                onClick = if (isResting) callbacks.onResumeTapped else callbacks.onActivityTapped,
+            )
+            FCBigButton(
+                label = "쉬는 중",
+                sub = "",
+                icon = R.drawable.ic_clock_20,
+                modifier = Modifier.weight(1f),
+                isSelected = isResting,
+                size = FCBigButtonSize.Compact,
+                onClick = callbacks.onRestTapped,
+            )
+            FCBigButton(
+                label = "종료",
+                sub = "",
+                icon = R.drawable.ic_circle_xmark,
+                modifier = Modifier.weight(1f),
+                size = FCBigButtonSize.Compact,
+                onClick = callbacks.onEndTapped,
+            )
+        }
     }
 }
 
@@ -395,85 +424,6 @@ private fun BoardErrorRow(
         if (isSendPaused) {
             FCButton("다시 보내기", style = FCButtonStyle.Secondary, size = FCButtonSize.Medium, onClick = onRetrySendTapped)
         }
-    }
-}
-
-// 2×2 큰 버튼(`BBV:278-330`)
-@Composable
-private fun BoardTiles(
-    state: BearerBoardState,
-    current: BearerBoardCurrent,
-    callbacks: BearerBoardCallbacks,
-    modifier: Modifier = Modifier,
-) {
-    val isResting = current.lifecycle == BearerFlagLifecycle.Resting
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12)) {
-        Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12)) {
-            FCBigButton(
-                label = "존",
-                sub = state.zoneName(current) ?: "존 고르기",
-                icon = R.drawable.ic_location_dot_20,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                onClick = callbacks.onZoneTapped,
-            )
-            FCBigButton(
-                label = "활동",
-                sub = (current.activity ?: state.lastActivity)?.title ?: "활동 고르기",
-                icon = R.drawable.ic_music_24,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                isSelected = !isResting,
-                onClick = callbacks.onActivityTapped,
-            )
-        }
-        Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12)) {
-            if (isResting) {
-                FCBigButton(
-                    label = "다시 시작",
-                    sub = "활동 중으로 돌아가요",
-                    icon = R.drawable.ic_clock_20,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    isSelected = true,
-                    onClick = callbacks.onResumeTapped,
-                )
-            } else {
-                FCBigButton(
-                    label = "쉬는 중",
-                    sub = "탭 한 번",
-                    icon = R.drawable.ic_clock_20,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                    onClick = callbacks.onRestTapped,
-                )
-            }
-            FCBigButton(
-                label = "종료",
-                sub = "오늘 깃발 내리기",
-                icon = R.drawable.ic_circle_xmark,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                onClick = callbacks.onEndTapped,
-            )
-        }
-    }
-}
-
-// `BBV:332-347`. 오늘 이미 다시 시작했으면 문구를 바꾸고 비활성 투명도로 막는다.
-@Composable
-private fun RestartCTA(restartUsedToday: Boolean, onRestartTapped: () -> Unit) {
-    if (restartUsedToday) {
-        FCBearerCTA(
-            state = FCBearerCTAState.Restart,
-            modifier = Modifier.alpha(FestiCoreState.disabledOpacity),
-            copy =
-                FCBearerCTACopy(
-                    title = "오늘 깃발을 내렸어요",
-                    buttonTitle = "다시 시작하기",
-                    caption = "오늘은 이미 다시 시작했어요",
-                    note = "내일 다시 올릴 수 있어요",
-                ),
-            enabled = false,
-            onClick = {},
-        )
-    } else {
-        FCBearerCTA(FCBearerCTAState.Restart, onClick = onRestartTapped)
     }
 }
 

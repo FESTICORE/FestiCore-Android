@@ -8,6 +8,7 @@ import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
+import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerOutboxEvent
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
@@ -103,6 +104,18 @@ class BearerBoardViewModelTest {
     }
 
     // 기수 보드를 열면 대기열을 먼저 구독한 뒤 상태·존·팔로워 수를 읽고, 닫으면 구독을 끝낸다
+    @Test
+    fun startActivityPrefersHistoryThenTagThenSlam() {
+        val scheduled = loaded(board(BearerFlagLifecycle.Scheduled))
+        fun tagged(vararg tags: BearerFlagTag) = scheduled.copy(
+            lastActivity = null,
+            board = scheduled.board!!.copy(profile = scheduled.board!!.profile.copy(tags = tags.toList())),
+        )
+        assertEquals(BearerActivity.Sing, tagged(BearerFlagTag.Newbie, BearerFlagTag.Sing, BearerFlagTag.Calm).startActivity)
+        assertEquals(BearerActivity.Slam, tagged(BearerFlagTag.Newbie).startActivity)
+        assertEquals(BearerActivity.Train, tagged(BearerFlagTag.Sing).copy(lastActivity = BearerActivity.Train).startActivity)
+    }
+
     @Test
     fun loads() = runTest {
         val board = board(BearerFlagLifecycle.Active)
@@ -343,24 +356,17 @@ class BearerBoardViewModelTest {
                 )
             }
             containerHost.onZonePicked("zone_a")
-            expectState {
-                copy(
-                    sheet = BearerBoardSheet.StartActivity(zoneId = "zone_a"),
-                    destination = BearerBoardDestination.ActivityPicker(selected = null),
-                )
-            }
-            containerHost.onActivityPicked(BearerActivity.Sing)
             testScheduler.runCurrent()
             assertNull(state.destination)
             assertNull(state.sheet)
             assertEquals(BearerFlagLifecycle.Active, state.current?.lifecycle)
             assertEquals("zone_a", state.current?.zoneId)
-            assertEquals(BearerActivity.Sing, state.current?.activity)
-            assertEquals(BearerActivity.Sing, state.lastActivity)
+            assertEquals(BearerActivity.Slam, state.current?.activity)
+            assertEquals(BearerActivity.Slam, state.lastActivity)
             assertEquals(
                 listOf(
                     BearerStatusRequest(
-                        change = BearerStatusChange.Start(zoneId = "zone_a", activity = BearerActivity.Sing),
+                        change = BearerStatusChange.Start(zoneId = "zone_a", activity = BearerActivity.Slam),
                         idempotencyKey = "key-1",
                         clientAt = now,
                     ),
@@ -432,6 +438,20 @@ class BearerBoardViewModelTest {
             containerHost.onRestartTapped()
             testScheduler.runCurrent()
             expectNoItems()
+        }
+    }
+
+    // 오늘 종료에서 다시 시작하면 시트 없이 마지막 위치 · 활동으로 바로 활동 중이 된다
+    @Test
+    fun restartGoesStraightToActive() = runTest {
+        val useCase = FakeBearerUseCase(onMakeStatusRequest = requests(), onEnqueueStatus = { _, _, _ -> })
+        val initial = loaded(board(BearerFlagLifecycle.Ended)).copy(lastActivity = BearerActivity.Train)
+        viewModel(useCase).test(this, initialState = initial) {
+            containerHost.onRestartTapped()
+            testScheduler.runCurrent()
+            assertEquals(BearerFlagLifecycle.Active, state.current?.lifecycle)
+            assertNull(state.destination)
+            cancelAndIgnoreRemainingItems()
         }
     }
 

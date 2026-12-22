@@ -342,6 +342,17 @@ private fun HomeWithCovers(
             bearerBoardContent = { festivalId, flagId, onClose ->
                 BearerBoardScreen(route = BearerRoute.Board(festivalId, flagId), viewerUserId = accountId, onClose = onClose)
             },
+            onFlagDeleted = { mainTab.onTabRequested(FCTabBarTab.My) },
+            bearerProfileContent = { festivalId, flagId, onClose, onDeleted ->
+                BearerEntryHost(
+                    startRoute = BearerRoute.Profile(festivalId, flagId, isEditMode = true),
+                    viewerUserId = accountId,
+                    onRegistered = {},
+                    onPackRequested = {},
+                    onClose = onClose,
+                    onFlagDeleted = onDeleted,
+                )
+            },
         )
     val profileEntries =
         rememberProfileFlowEntries(
@@ -374,13 +385,19 @@ private fun HomeWithCovers(
                 FestiCoreLogger.error("기수 목록 조회 실패", FestiCoreLogCategory.NETWORK)
             },
             onBearerFlagRequested = { flag, opensBoard ->
-                profileBearerRoute =
-                    if (opensBoard) {
-                        BearerRoute.Board(flag.festivalId, flag.id)
-                    } else {
-                        BearerRoute.Profile(flag.festivalId, flag.id, isEditMode = true)
-                    }
-                profileCoordinator.onBearerEntryRequested()
+                if (opensBoard || flag.isHidden) {
+                    // 숨겨진 깃발은 공개 상세가 없어 프로필 수정으로 연다.
+                    profileBearerRoute =
+                        if (opensBoard) {
+                            BearerRoute.Board(flag.festivalId, flag.id)
+                        } else {
+                            BearerRoute.Profile(flag.festivalId, flag.id, isEditMode = true)
+                        }
+                    profileCoordinator.onBearerEntryRequested()
+                } else {
+                    flagCoordinator.openDetail(flag.id)
+                    mainTab.onTabRequested(FCTabBarTab.Flag)
+                }
             },
             bearerEntryContent = {
                 profileBearerRoute?.let { route ->
@@ -417,7 +434,15 @@ private fun HomeWithCovers(
             legalDocument = { page, onBack -> WebScreen(page = page, onBackToRoot = onBack) },
             coordinator = profileCoordinator,
         )
-    val timetableEntries = rememberTimetableFlowEntries(coordinator = timetableCoordinator, timetableViewModel = timetableViewModel)
+    val timetableEntries =
+        rememberTimetableFlowEntries(
+            coordinator = timetableCoordinator,
+            timetableViewModel = timetableViewModel,
+            onLockScreenSettingsRequested = {
+                profileCoordinator.onOpenLockScreen()
+                mainTab.onTabRequested(FCTabBarTab.My)
+            },
+        )
     val mainTabOffset by animateFloatAsState(
         targetValue = if (state.launchLogin || state.bearerSetupPresented) 1f else 0f,
         animationSpec = LaunchTransitions.coverTween(),
@@ -463,6 +488,11 @@ private fun HomeWithCovers(
                         onSettledChange = onSettledChange,
                         onHidesTabBarChanged = onHidesTabBarChanged,
                         onFlagTabRequested = onFlagTabRequested,
+                        onTimetableRequested = { mainTab.onTabRequested(FCTabBarTab.Timetable) },
+                        onLockScreenSettingsRequested = {
+                            profileCoordinator.onOpenLockScreen()
+                            mainTab.onTabRequested(FCTabBarTab.My)
+                        },
                         onLoginRequested = { context ->
                             coordinator.onLoginRequested(mainTabState.liveLoginContext(context))
                         },

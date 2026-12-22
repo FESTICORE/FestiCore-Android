@@ -35,7 +35,7 @@ class TimetableScheduleSyncTest {
     private val mapper = FakeMapper()
     private var schedule = FakeScheduleUseCase()
 
-    private fun viewModel() = TimetableViewModel(
+    private fun viewModel(takeLockScreenGuide: suspend () -> Boolean = { false }) = TimetableViewModel(
         boardSelectionUseCase = boardSelection,
         scheduleUseCase = schedule,
         currentUserProvider = user,
@@ -46,6 +46,7 @@ class TimetableScheduleSyncTest {
         sleep = sleeper::sleep,
         notificationSettingsUseCase = FakeNotificationSettingsUseCase(),
         notificationsAllowed = { true },
+        takeLockScreenGuide = takeLockScreenGuide,
     )
 
     private fun readyState(mine: Set<String> = emptySet()): TimetableState =
@@ -111,6 +112,17 @@ class TimetableScheduleSyncTest {
             listOf(AnalyticsEvent.TimetableAction(TimetableActionData(AnalyticsTimetableAction.ScheduleToggle, "fst", setId = "lime"))),
             analytics.events.filterNot { it is AnalyticsEvent.UiAction },
         )
+    }
+
+    @Test
+    fun firstScheduleClosesSheetAndShowsLockScreenGuide() = runTest {
+        viewModel { true }.test(this, initialState = opened(readyState(), "lime")) {
+            containerHost.onScheduleToggled()
+            var state = awaitState()
+            while (!state.showsLockScreenGuide) state = awaitState()
+            assertEquals(null, state.setDetail)
+            cancelAndIgnoreRemainingItems()
+        }
     }
 
     @Test

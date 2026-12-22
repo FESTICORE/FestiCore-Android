@@ -155,7 +155,11 @@ class BearerBoardViewModel(
     fun onRestartTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Restart, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Ended || state.restartUsedToday) return@intent
-        presentZonePicker(sheet = BearerBoardSheet.RestartZone, selected = state.board?.profile?.homeZoneId)
+        // Figma S09 G: 누르면 마지막 위치 · 활동으로 바로 활동 중이 된다.
+        val last = state.board?.status
+        val zoneLabel = last?.zoneLabel
+        val zoneId = if (zoneLabel != null) null else last?.zoneId ?: state.board?.profile?.homeZoneId
+        enqueue(BearerStatusChange.Restart(zoneId = zoneId, activity = state.startActivity, zoneLabel = zoneLabel))
     }
 
     // MARK: - Destination
@@ -182,18 +186,9 @@ class BearerBoardViewModel(
                 if (zoneId != current?.zoneId || zoneLabel != current?.zoneLabel) enqueue(BearerStatusChange.Move(zoneId, zoneLabel))
             }
 
-            BearerBoardSheet.StartZone -> reduce {
-                state.copy(
-                    sheet = BearerBoardSheet.StartActivity(zoneId, zoneLabel),
-                    destination = BearerBoardDestination.ActivityPicker(selected = state.lastActivity),
-                )
-            }
-
-            BearerBoardSheet.RestartZone -> reduce {
-                state.copy(
-                    sheet = BearerBoardSheet.RestartActivity(zoneId, zoneLabel),
-                    destination = BearerBoardDestination.ActivityPicker(selected = state.lastActivity),
-                )
+            BearerBoardSheet.StartZone -> {
+                reduce { state.copy(sheet = null, destination = null) }
+                enqueue(BearerStatusChange.Start(zoneId = zoneId, activity = state.startActivity, zoneLabel = zoneLabel))
             }
 
             else -> reduce { state.copy(sheet = null, destination = null) }
@@ -212,14 +207,6 @@ class BearerBoardViewModel(
                     enqueue(BearerStatusChange.Activity(activity))
                 }
             }
-
-            is BearerBoardSheet.StartActivity -> enqueue(
-                BearerStatusChange.Start(zoneId = sheet.zoneId, activity = activity, zoneLabel = sheet.zoneLabel),
-            )
-
-            is BearerBoardSheet.RestartActivity -> enqueue(
-                BearerStatusChange.Restart(zoneId = sheet.zoneId, activity = activity, zoneLabel = sheet.zoneLabel),
-            )
 
             else -> Unit
         }

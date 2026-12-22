@@ -43,11 +43,17 @@ internal fun BearerZoneButton(
     isSelected: Boolean,
     modifier: Modifier = Modifier,
     isEnabled: Boolean = true,
+    isFestival: Boolean = false,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(FestiCoreRadius.r16)
-    val foreground = if (isSelected) FestiCoreSemanticColor.inverseLabel.color else FestiCoreSemanticColor.labelNormal.color
-    val background = if (isSelected) FestiCoreSemanticColor.inverseBackground.color else FestiCoreSemanticColor.backgroundNormal.color
+    // Figma: 페스티벌 칸은 고르면 라임, 존 칸은 Inverse
+    val (foreground, background) =
+        when {
+            !isSelected -> FestiCoreSemanticColor.labelNormal to FestiCoreSemanticColor.backgroundNormal
+            isFestival -> FestiCoreSemanticColor.staticInk to FestiCoreSemanticColor.accentPointLime
+            else -> FestiCoreSemanticColor.inverseLabel to FestiCoreSemanticColor.inverseBackground
+        }.let { (text, fill) -> text.color to fill.color }
     val textStyle = FestiCoreTextStyle.baseFootnoteMedium.textStyleWithoutLineBox.copy(color = foreground)
     Row(
         modifier =
@@ -64,7 +70,7 @@ internal fun BearerZoneButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_location_dot_16),
+            painter = painterResource(if (isFestival) R.drawable.ic_flag_16 else R.drawable.ic_location_dot_16),
             contentDescription = null,
             modifier = Modifier.size(IconSize),
             colorFilter = ColorFilter.tint(foreground),

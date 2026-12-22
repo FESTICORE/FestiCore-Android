@@ -18,6 +18,13 @@ sealed interface FlagRoute : NavKey {
     @Serializable
     data class FestivalTransfer(val flagId: String) : FlagRoute
 
+    /** 내 깃발 상세 ⋯ 메뉴의 '깃발 프로필 수정'. 화면은 기수 기능이 그리고 상위가 넘긴다. */
+    @Serializable
+    data class BearerProfile(
+        val festivalId: String,
+        val flagId: String,
+    ) : FlagRoute
+
     /** 상세 '기수 보드 열기'로 상세 위에 쌓는 기수 보드. 화면은 기수 기능이 그리고 상위가 넘긴다. */
     @Serializable
     data class BearerBoard(

@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -38,13 +39,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -64,6 +68,7 @@ import io.festicore.ui.designkit.component.card.FCFlagCardContext
 import io.festicore.ui.designkit.component.label.FCStatusChipStatus
 import io.festicore.ui.designkit.component.list.FCListRow
 import io.festicore.ui.designkit.component.media.FCThumbnail
+import io.festicore.ui.designkit.component.modal.FCSheet
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
 import io.festicore.ui.designkit.component.overlay.FCDoneHero
@@ -82,6 +87,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import io.festicore.ui.sharedui.remoteimage.FCRemoteImage
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -89,9 +96,12 @@ import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS `BearerProfileView.Metric`: Figma S10 섹션 사이 28, 라벨 · 내용 · 안내 사이 12, 완료 화면 히어로와 미리보기 사이 40
-private val SectionSpacing = 28.dp
+private val SectionSpacing = 24.dp
+private val FestivalRowHeight = 44.dp
+private val SelectRowHeight = 56.dp
+private val SelectCheckSize = 20.dp
 private val GroupSpacing = 12.dp
-private val DoneSectionSpacing = 40.dp
+private val DoneSectionSpacing = 24.dp
 
 // iOS 스켈레톤 높이 64 · 88×88 · 52(`BPV:123-126`), 카드 테두리 1, 미리보기 자리표시 아이콘 20
 private val SkeletonHeaderHeight = 64.dp
@@ -109,6 +119,8 @@ private val PreviewThumbnailSize = 56.dp
  * 사진은 Android Photo Picker(`PickVisualMedia(ImageOnly)`)로 하나만 받아 권한을 선언 · 요청하지 않는다. 고른 사진 바이트는 IO에서 읽는다.
  * 결과는 콜백으로만 알린다. 경로 연결 · 오늘 계획 결과 전달은 BC1(`BearerEntryCoordinator`)이다. 시스템 뒤로는 상단 뒤로와 같다.
  */
+private val SectionDividerHeight = 8.dp
+
 @Composable
 fun BearerProfileScreen(
     viewModel: BearerProfileViewModel,
@@ -116,6 +128,7 @@ fun BearerProfileScreen(
     onPlanRequested: (festivalId: String) -> Unit,
     onCloseRequested: () -> Unit,
     modifier: Modifier = Modifier,
+    onFlagDeleted: () -> Unit = onCloseRequested,
 ) {
     TrackScreen(AnalyticsScreen.BearerProfile)
     val state by viewModel.collectAsState()
@@ -124,6 +137,7 @@ fun BearerProfileScreen(
             is BearerProfileSideEffect.Finished -> onFinished(sideEffect.flagId)
             is BearerProfileSideEffect.PlanRequested -> onPlanRequested(sideEffect.festivalId)
             BearerProfileSideEffect.CloseRequested -> onCloseRequested()
+            BearerProfileSideEffect.FlagDeleted -> onFlagDeleted()
         }
     }
     val context = LocalContext.current
@@ -148,6 +162,12 @@ fun BearerProfileScreen(
         callbacks =
             BearerProfileCallbacks(
                 onBackTapped = viewModel::onBackTapped,
+                onFestivalChipTapped = viewModel::onFestivalChipTapped,
+                onRemoveFestivalConfirmed = viewModel::onRemoveFestivalConfirmed,
+                onAddFestivalTapped = viewModel::onAddFestivalTapped,
+                onAddOptionTapped = viewModel::onAddOptionTapped,
+                onAddSheetDismissed = viewModel::onAddSheetDismissed,
+                onAddConfirmed = viewModel::onAddConfirmed,
                 onRetryTapped = viewModel::onRetryTapped,
                 onNameChanged = viewModel::onNameChanged,
                 onBioChanged = viewModel::onBioChanged,
@@ -187,6 +207,12 @@ data class BearerProfileCallbacks(
     val onAlertDismissed: () -> Unit = {},
     val onDeleteFlagTapped: () -> Unit = {},
     val onDeleteFlagConfirmed: () -> Unit = {},
+    val onFestivalChipTapped: (String) -> Unit = {},
+    val onRemoveFestivalConfirmed: () -> Unit = {},
+    val onAddFestivalTapped: () -> Unit = {},
+    val onAddOptionTapped: (String) -> Unit = {},
+    val onAddSheetDismissed: () -> Unit = {},
+    val onAddConfirmed: () -> Unit = {},
 )
 
 /** 깃발 프로필(순수 UI). 저장을 마치면 완료 화면(E)을, 아니면 입력 화면(A~D)을 그린다. 배경은 Background/Elevated다. */
@@ -210,8 +236,16 @@ fun BearerProfileContent(
             FormContent(state = state, callbacks = callbacks)
         }
     }
+    AddFestivalSheet(state.addSheet, callbacks)
     state.alert?.let { alert ->
-        ProfileAlert(alert = alert, onDismiss = callbacks.onAlertDismissed, onDeleteFlagConfirmed = callbacks.onDeleteFlagConfirmed)
+        ProfileAlert(
+            alert = alert,
+            flagName = state.name,
+            followerCount = state.followerCount,
+            onDismiss = callbacks.onAlertDismissed,
+            onDeleteFlagConfirmed = callbacks.onDeleteFlagConfirmed,
+            onRemoveFestivalConfirmed = callbacks.onRemoveFestivalConfirmed,
+        )
     }
 }
 
@@ -229,30 +263,34 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(FestiCoreSpacing.paddingP16)
-                // Figma S10 Contents 아래 여백 32 = 공통 16 + 16
-                .padding(bottom = FestiCoreSpacing.paddingP16),
+                // Figma S10 Contents 아래 여백 24 = 공통 16 + 8
+                .padding(bottom = FestiCoreSpacing.paddingP8),
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         Header(state)
-        if (state.isEditMode) FestivalSection(state)
-        PhotoSection(state, callbacks)
-        FCTextField(
-            text = state.name,
-            onTextChange = callbacks.onNameChanged,
-            placeholder = "예) 호락호락",
-            label = "깃발 이름",
-            maxLength = BearerProfileState.NAME_MAX,
-            helper = "2~20자 · 이 페스티벌에서 하나뿐인 이름이어야 해요",
-            error = state.nameError,
-        )
-        FCTextField(
-            text = state.bio,
-            onTextChange = callbacks.onBioChanged,
-            placeholder = "어떤 깃발인지 한 줄로 알려 주세요",
-            label = "한 줄 소개 (선택)",
-            maxLength = BearerProfileState.BIO_LIMIT,
-        )
-        TagSection(state, callbacks.onTagTapped)
+        if (state.canEditIdentity) {
+            PhotoSection(state, callbacks)
+            FCTextField(
+                text = state.name,
+                onTextChange = callbacks.onNameChanged,
+                placeholder = "예) 호락호락",
+                label = "깃발 이름",
+                maxLength = BearerProfileState.NAME_MAX,
+                helper = "2~20자 · 이 페스티벌에서 하나뿐인 이름이어야 해요",
+                error = state.nameError,
+            )
+            FCTextField(
+                text = state.bio,
+                onTextChange = callbacks.onBioChanged,
+                placeholder = "어떤 깃발인지 한 줄로 알려 주세요",
+                label = "한 줄 소개 (선택)",
+                maxLength = BearerProfileState.BIO_LIMIT,
+            )
+            TagSection(state, callbacks.onTagTapped)
+        } else {
+            SectionLabel(title = state.name, count = null)
+            Helper("참여 페스티벌이 둘 이상이면 이름 · 사진 · 소개 · 태그는 원래 기수만 고칠 수 있어요.")
+        }
         if (state.zones.isNotEmpty()) {
             ZoneSection(state, callbacks.onZoneTapped)
         }
@@ -265,10 +303,14 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                 ),
             )
         }
+        if (state.isEditMode) {
+            Box(Modifier.fillMaxWidth().height(SectionDividerHeight).background(FestiCoreSemanticColor.fillNormal.color))
+            FestivalSection(state, callbacks)
+        }
         if (state.canDeleteFlag) {
-            // 깃발 상세 '깃발 삭제하기'와 같은 모양(가운데 Footnote Medium · Label/Assistive).
+            // Figma S10 F: 가운데 Footnote Medium · 빨간 글자.
             BasicText(
-                text = "깃발 삭제하기",
+                text = "깃발 삭제",
                 modifier =
                     Modifier
                         .align(Alignment.CenterHorizontally)
@@ -277,7 +319,7 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                             role = Role.Button,
                             onClick = callbacks.onDeleteFlagTapped,
                         ),
-                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle.copy(color = FestiCoreSemanticColor.labelAssistive.color),
+                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle.copy(color = FestiCoreSemanticColor.statusNegative.color),
             )
         }
     }
@@ -331,18 +373,117 @@ private fun Header(state: BearerProfileState) {
     }
 }
 
+/** Figma S10 F: 이 깃발로 참여하는 페스티벌. 칩을 누르면(원래 기수 · 둘 이상) 뺄지 묻는다. */
 @Composable
-private fun FestivalSection(state: BearerProfileState) {
-    Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
-        SectionLabel(title = "참여 페스티벌", count = null)
-        BearerZoneButton(
-            name = state.festivalDisplayTitle,
-            isSelected = true,
-            isEnabled = false,
-            modifier = Modifier.semantics { stateDescription = "참여 페스티벌은 바꿀 수 없어요" },
-            onClick = {},
+private fun FestivalSection(state: BearerProfileState, callbacks: BearerProfileCallbacks) {
+    Column(verticalArrangement = Arrangement.spacedBy(SectionSpacing)) {
+        Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4)) {
+            SectionLabel(title = "이 깃발로 참여하는 페스티벌", count = null)
+            if (state.isOwner) Helper("여러 개 추가할 수 있어요")
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
+            val removable = state.isOwner && state.festivals.size > 1 && !state.isRemovingFestival
+            state.festivals.forEach { festival ->
+                BearerZoneButton(
+                    name = festival.displayTitle().ifEmpty { state.festivalDisplayTitle },
+                    isSelected = true,
+                    isEnabled = removable,
+                    isFestival = true,
+                    modifier = Modifier.semantics { if (removable) stateDescription = "누르면 참여 페스티벌에서 뺄 수 있어요" },
+                    onClick = { callbacks.onFestivalChipTapped(festival.festivalId) },
+                )
+            }
+        }
+        if (state.isOwner) {
+            FCButton(
+                title = "+ 페스티벌 추가",
+                modifier = Modifier.fillMaxWidth(),
+                style = FCButtonStyle.Secondary,
+                size = FCButtonSize.Medium,
+                isFullWidth = true,
+                onClick = callbacks.onAddFestivalTapped,
+            )
+        }
+        Helper("깃발 이름·사진이 다르면 마이 > 새 깃발 등록하기에서 따로 만들어요.")
+    }
+}
+
+/** Figma S10 F-2: 참여할 페스티벌 추가 시트. */
+@Composable
+private fun AddFestivalSheet(sheet: BearerAddFestivalSheet?, callbacks: BearerProfileCallbacks) {
+    FCSheet(item = sheet, onDismissRequest = callbacks.onAddSheetDismissed, isDismissible = sheet?.isSaving != true) { item ->
+        Column(
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(FestiCoreSpacing.paddingP16),
+            verticalArrangement = Arrangement.spacedBy(GroupSpacing),
+        ) {
+            BasicText(
+                text = "참여할 페스티벌 추가",
+                style = FestiCoreTextStyle.baseHeadlineBold.textStyle.copy(color = FestiCoreSemanticColor.labelStrong.color),
+            )
+            val options = item.options
+            when {
+                options == null -> FCSkeletonView(FCSkeletonShape.Round(), Modifier.fillMaxWidth().height(FestivalRowHeight))
+
+                options.isEmpty() -> Helper("추가할 수 있는 페스티벌이 없어요")
+
+                else -> Column {
+                    options.forEach { option ->
+                        FestivalSelectRow(
+                            title = option.title,
+                            isSelected = option.id in item.selectedIds,
+                            onClick = { callbacks.onAddOptionTapped(option.id) },
+                        )
+                    }
+                }
+            }
+            Helper("예매함에 담은 페스티벌만 보여요. 추가하면 그 페스티벌 깃발 목록에 이 깃발이 떠요.")
+            item.errorMessage?.let { message ->
+                BasicText(
+                    text = message,
+                    style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox.copy(
+                        color = FestiCoreSemanticColor.statusNegative.color,
+                    ),
+                )
+            }
+            FCButton(
+                title = "추가하기 (${item.selectedIds.size})",
+                isEnabled = item.selectedIds.isNotEmpty() && !item.isSaving,
+                isFullWidth = true,
+                onClick = callbacks.onAddConfirmed,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FestivalSelectRow(
+    title: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = SelectRowHeight)
+                .semantics { selected = isSelected }
+                .clickable(role = Role.Checkbox, onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = FestiCoreTextStyle.baseHeadlineRegular.textStyle.copy(color = FestiCoreSemanticColor.labelStrong.color),
         )
-        Helper("참여 페스티벌은 바꿀 수 없어요. 다른 페스티벌 깃발은 마이 > '다른 페스티벌 깃발 만들기'에서 새로 만들어요.")
+        if (isSelected) {
+            Image(
+                painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                Modifier.size(SelectCheckSize),
+                colorFilter = ColorFilter.tint(FestiCoreSemanticColor.labelStrong.color),
+            )
+        }
     }
 }
 
@@ -474,7 +615,7 @@ private fun PreviewCard(state: BearerProfileState, profile: BearerFlagProfile) {
         zone = zone?.name ?: "",
         context =
             FCFlagCardContext.Directory(
-                followers = "팔로워 ${profile.followerCount}",
+                followers = "팔로워 ${NumberFormat.getIntegerInstance(Locale.KOREA).format(profile.followerCount)}",
                 tags = profile.tags.map { it.title },
                 isFollowing = false,
                 onFollow = {},
@@ -555,11 +696,14 @@ internal fun Helper(text: String) {
 @Composable
 private fun ProfileAlert(
     alert: BearerProfileAlert,
+    flagName: String,
+    followerCount: Int,
     onDismiss: () -> Unit,
     onDeleteFlagConfirmed: () -> Unit,
+    onRemoveFestivalConfirmed: () -> Unit,
 ) {
     val item =
-        remember(alert, onDeleteFlagConfirmed) {
+        remember(alert, flagName, followerCount, onDeleteFlagConfirmed, onRemoveFestivalConfirmed) {
             when (alert) {
                 is BearerProfileAlert.Invite ->
                     FCDialogItem(
@@ -574,10 +718,27 @@ private fun ProfileAlert(
                     FCDialogItem(title = "초대하지 못했어요", message = alert.message, confirmTitle = "확인", cancelTitle = "닫기", onConfirm = {})
 
                 // 깃발 상세 삭제 확인 팝업과 같은 문구.
+                is BearerProfileAlert.ConfirmRemoveFestival ->
+                    FCDialogItem(
+                        title = "${alert.festival.name} 참여를 뺄까요?",
+                        message = "이 페스티벌의 깃발 팔로워와 계획이 지워지고 되돌릴 수 없어요.",
+                        confirmTitle = "빼기",
+                        onConfirm = onRemoveFestivalConfirmed,
+                    )
+
+                is BearerProfileAlert.FestivalChangeFailed ->
+                    FCDialogItem(
+                        title = "바꾸지 못했어요",
+                        message = alert.message,
+                        confirmTitle = "확인",
+                        cancelTitle = "닫기",
+                        onConfirm = {},
+                    )
+
                 BearerProfileAlert.ConfirmDeleteFlag ->
                     FCDialogItem(
-                        title = "깃발을 삭제할까요?",
-                        message = "팔로워와 공동 기수 연결이 모두 지워지고 되돌릴 수 없어요.",
+                        title = "$flagName 깃발을 삭제할까요?",
+                        message = "팔로워 ${NumberFormat.getIntegerInstance(Locale.KOREA).format(followerCount)}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
                         confirmTitle = "삭제",
                         onConfirm = onDeleteFlagConfirmed,
                     )
@@ -586,7 +747,7 @@ private fun ProfileAlert(
                     FCDialogItem(title = "삭제하지 못했어요", message = alert.message, confirmTitle = "확인", cancelTitle = null, onConfirm = {})
             }
         }
-    if (alert == BearerProfileAlert.ConfirmDeleteFlag) {
+    if (alert == BearerProfileAlert.ConfirmDeleteFlag || alert is BearerProfileAlert.ConfirmRemoveFestival) {
         // 깃발 상세와 같은 모양. 확인 뒤 닫기는 ViewModel이 맡는다.
         FCDialog(
             item = item,

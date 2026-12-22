@@ -79,10 +79,14 @@ fun rememberFlagFlowEntries(
     onLoginRequested: (FlagLoginContext?) -> Unit,
     onTermsAcceptanceRequested: () -> Unit,
     onBlockedListRequested: () -> Unit = {},
+    /** 상세에서 내 깃발을 지웠다. 시안은 마이로 돌아간다. */
+    onFlagDeleted: () -> Unit = {},
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
     festivalTransferContent: @Composable (flagId: String, onTransferred: () -> Unit, onClose: () -> Unit) -> Unit = { _, _, _ -> },
     bearerBoardContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit) -> Unit = { _, _, _ -> },
+    bearerProfileContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit, onDeleted: () -> Unit) -> Unit =
+        { _, _, _, _ -> },
 ): List<NavEntry<NavKey>> {
     val state by coordinator.collectAsState()
     val context by detailContext.collectAsState()
@@ -108,6 +112,7 @@ fun rememberFlagFlowEntries(
                         onLoginRequested = { onLoginRequested(null) },
                         onTermsAcceptanceRequested = onTermsAcceptanceRequested,
                         viewModel = flagViewModel,
+                        onBearerBoardRequested = coordinator::openBearerBoard,
                     )
                 }
                 entry<FlagRoute.Detail> { key ->
@@ -147,8 +152,18 @@ fun rememberFlagFlowEntries(
                         onFlagDeleted = {
                             flagViewModel.refresh()
                             coordinator.goBack()
+                            onFlagDeleted()
                         },
+                        onProfileEditRequested = coordinator::openBearerProfile,
                     )
+                }
+                entry<FlagRoute.BearerProfile> { key ->
+                    bearerProfileContent(key.festivalId, key.flagId, coordinator::goBack) {
+                        // 지운 깃발의 상세로 돌아가지 않게 목록까지 내리고 마이로 보낸다.
+                        flagViewModel.refresh()
+                        coordinator.goBackToRoot()
+                        onFlagDeleted()
+                    }
                 }
                 entry<FlagRoute.BearerBoard> { key ->
                     bearerBoardContent(key.festivalId, key.flagId, coordinator::goBack)

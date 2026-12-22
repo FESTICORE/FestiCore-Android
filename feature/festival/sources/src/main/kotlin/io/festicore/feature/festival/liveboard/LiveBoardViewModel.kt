@@ -42,6 +42,7 @@ import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Clock
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -79,6 +80,7 @@ class LiveBoardViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val sleep: suspend (Duration) -> Unit = { delay(it) },
     private val metrics: MetricsRecorder = NoopMetricsRecorder,
+    private val lockScreen: LiveBoardLockScreen? = null,
 ) : ViewModel(),
     OrbitContainerHost<LiveBoardState, LiveBoardState, LiveBoardSideEffect> {
     // 생성 블록이 자기 상태 흐름을 읽어 타입을 적는다.
@@ -114,6 +116,7 @@ class LiveBoardViewModel(
     private val myScheduleJob = AtomicReference<Job?>(null)
     private val notificationUnreadCountJob = AtomicReference<Job?>(null)
     private val homeWalkJob = AtomicReference<Job?>(null)
+    private val switcherToastJob = AtomicReference<Job?>(null)
 
     /** 마지막으로 계산을 시작한 목적지. 팩이 바뀌어 목적지가 달라지면 다시 계산한다(점검 R6-LOC-002). */
     private val homeWalkPlaces = AtomicReference<HomeWalkPlaces?>(null)
@@ -144,6 +147,7 @@ class LiveBoardViewModel(
         }
         loadOnlineDetail()
         loadNotificationUnreadCount()
+        syncLockScreen()
     }
 
     /** 보드가 화면에서 빠졌다(iOS `liveBoardOnDisappear`). 폴링 · 공식 소식 · 상세를 멈춘다. 팩 감시는 그대로 둔다. */
@@ -170,13 +174,33 @@ class LiveBoardViewModel(
         watchSelectedPack()
         watchLiveBoard()
         loadMySchedule()
+        syncLockScreen()
     }
 
     /** 헤더의 축제 이름(iOS `festivalSwitchTapped`). 전환 목록은 이 기기에 받은 팩 기준이다. */
     fun onSwitchTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.OpenSwitcher, AnalyticsScreen.LiveBoard)
         val now = clock.instant()
-        val downloaded = FestivalListPresentation.sorted(state.festivals.filter { it.isCached }, now)
+        val excluded = attempt { preferenceUseCase.excludedSwitcherFestivalIds() }.orEmpty()
+        // 끝난 축제와 지운 축제는 뺀다. 지금 보는 축제는 늘 남긴다(Figma S01-A4).
+        val downloaded =
+            FestivalListPresentation.sorted(
+                state.festivals.filter { festival ->
+                    festival.isCached &&
+                        (
+                            festival.id == state.festivalId ||
+                                (
+                                    festival.id !in excluded &&
+                                        LiveBoardPresentation.phase(
+                                            state.pack(festival.id),
+                                            festival,
+                                            now,
+                                        ) != LiveBoardPresentation.Phase.Ended
+                                    )
+                            )
+                },
+                now,
+            )
         val items =
             downloaded.map { festival ->
                 LiveBoardSwitcherItem(
@@ -187,6 +211,41 @@ class LiveBoardViewModel(
                 )
             }
         reduce { state.copy(switcher = items) }
+    }
+
+    /** 시트에서 밀어서 삭제. 전환 목록에서만 빼고 받은 팩 파일은 지우지 않는다. 지금 보는 축제는 지우지 않는다. */
+    fun onSwitcherFestivalDeleted(festivalId: String) = intent {
+        analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.FestivalSwitcher)
+        val items = state.switcher ?: return@intent
+        if (festivalId == state.festivalId) return@intent
+        attempt { preferenceUseCase.excludeSwitcherFestival(festivalId) }
+        reduce { state.copy(switcher = items.filterNot { it.id == festivalId }, showsSwitcherRemovedToast = true) }
+        val job =
+            intent {
+                delay(SWITCHER_TOAST_DURATION)
+                reduce { state.copy(showsSwitcherRemovedToast = false) }
+            }
+        switcherToastJob.getAndSet(job)?.cancel()
+    }
+
+    /** 켜기 · 일정 넣기 배너. 내 일정이 없으면 타임테이블로, 있으면 바로 켠다. */
+    fun onLockScreenBannerTapped() = intent {
+        val controller = lockScreen ?: return@intent
+        if (state.mySetIds.isEmpty()) {
+            analyticsUseCase.action(AnalyticsButton.TimetableSchedulePick, AnalyticsScreen.LiveBoard)
+            postSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.Timetable))
+            return@intent
+        }
+        analyticsUseCase.action(AnalyticsButton.ChangePreference, AnalyticsScreen.LiveBoard)
+        val isShown = attempt { controller.turnOn() } == true
+        reduce { state.copy(isOnLockScreen = isShown) }
+        if (!isShown) postSideEffect(LiveBoardSideEffect.Boundary(LiveBoardBoundary.LockScreenSettings))
+    }
+
+    private suspend fun syncLockScreen() = subIntent {
+        val controller = lockScreen ?: return@subIntent
+        val isShown = attempt { controller.isShowing() }
+        reduce { state.copy(isOnLockScreen = isShown) }
     }
 
     /** 상단 뒤로 버튼(iOS `backToFestivalList`). 시스템 뒤로는 내비게이션이 맡아 남기지 않는다. */
@@ -890,6 +949,8 @@ class LiveBoardViewModel(
     ) = this.festivalId == festivalId && myScheduleRequestId == requestId && accountGeneration == generation && hasSession
 
     private companion object {
+        private val SWITCHER_TOAST_DURATION = 2.seconds
+
         /** 받은 팩이 있으면 그 문서를 보이고, 없으면 감시할 것이 없다(iOS `showCachedPack`). */
         fun showCachedPack(state: LiveBoardState): LiveBoardState {
             val pack = state.cachedPacks[state.festivalId]

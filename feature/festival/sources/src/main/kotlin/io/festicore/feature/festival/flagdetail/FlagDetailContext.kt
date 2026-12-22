@@ -17,6 +17,8 @@ data class FlagDetailContext(
     val hasSession: Boolean = false,
     val accountId: String? = null,
     val pinnedFlagId: String? = null,
+    /** 존 이름 · 공연을 읽은 페스티벌. 보드가 없으면 null */
+    val festivalId: String? = null,
 ) {
     /** 계획 행에 보일 팩 공연. */
     data class Performance(
@@ -45,6 +47,7 @@ data class FlagDetailContext(
                 hasSession = board?.hasSession ?: false,
                 accountId = board?.sessionUserId,
                 pinnedFlagId = pinnedSnapshot?.pinnedFlagId,
+                festivalId = festivalId,
             )
         }
 

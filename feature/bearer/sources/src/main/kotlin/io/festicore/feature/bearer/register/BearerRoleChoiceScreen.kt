@@ -162,7 +162,7 @@ private fun RoleCard(
                 ).semantics { selected = isSelected }
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(FestiCoreSpacing.paddingP16),
-        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM12),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM16),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

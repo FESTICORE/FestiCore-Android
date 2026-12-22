@@ -2,6 +2,8 @@ package io.festicore.feature.profile.main
 
 import io.festicore.domain.auth.entity.AuthProfile
 import io.festicore.domain.auth.entity.AuthUser
+import io.festicore.domain.bearer.entity.BearerFlagFestival
+import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
@@ -84,6 +86,26 @@ class ProfileViewModelTest {
     )
 
     private val signedIn = AccountState(hasSession = true)
+
+    @Test
+    fun `묶음 대표는 활동 중인 줄이고 없으면 끝나지 않은 가장 가까운 줄이다`() {
+        val festivals = listOf(
+            BearerFlagFestival("past", "a", "지난", "2000-01-01", "2000-01-02"),
+            BearerFlagFestival("later", "b", "나중", "2999-05-01", "2999-05-02"),
+            BearerFlagFestival("near", "c", "가까움", "2999-01-01", "2999-01-02"),
+        )
+        fun row(festivalId: String, lifecycle: BearerFlagLifecycle? = null) = BearerOwnedFlag(
+            festivalId,
+            true,
+            null,
+            BearerFlagProfile(id = festivalId, name = "깃발", groupId = "g", festivals = festivals),
+            lifecycle,
+            false,
+        )
+        fun shown(vararg rows: BearerOwnedFlag) = ProfileState(bearerFlags = rows.toList()).visibleBearerFlags.single().festivalId
+        assertEquals("near", shown(row("later"), row("past"), row("near")))
+        assertEquals("later", shown(row("near"), row("later", BearerFlagLifecycle.Resting)))
+    }
 
     @Test
     fun appearLoadsLocalPacksThenRefreshesUpdates() = runTest {

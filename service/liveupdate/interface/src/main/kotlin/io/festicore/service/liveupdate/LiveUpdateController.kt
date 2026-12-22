@@ -14,6 +14,21 @@ interface LiveUpdateController {
 
     /** 사용자가 알림을 지웠다. 같은 축제 · 날짜에는 다시 올리지 않는다. */
     suspend fun onDismissed(key: String)
+
+    /** 지금 실제로 떠 있는 알림의 페스티벌 이름. 떠 있지 않으면 null. */
+    fun shownFestivalName(): String?
+
+    /**
+     * 갱신하고, 이번 갱신으로 올라가 있어야 하는 페스티벌 이름을 돌려준다. 게시 · 취소 직후에는 알림 목록이 아직 바뀌지 않을 수 있어
+     * 목록 대신 갱신 결과로 판단한다. 올리지 않았으면 null.
+     */
+    suspend fun refreshShown(): String?
+
+    /** 자동 시작을 켜고 바로 갱신한다. 지금 떴으면 true(당일이 아니거나 알림이 꺼져 있으면 false). */
+    suspend fun turnOn(): Boolean
+
+    /** 떠 있는 알림을 내리고 같은 축제 · 날짜에는 다시 올리지 않는다. */
+    suspend fun turnOffToday()
 }
 
 /** Application이 구현한다. 수신기 · Worker가 서비스 로케이터 없이 컨트롤러를 찾는다(홈 위젯 `FestivalWidgetHost`와 같은 방식). */

@@ -38,6 +38,8 @@ fun BearerEntryHost(
     onRegistered: (festivalId: String) -> Unit,
     onPackRequested: (festivalId: String) -> Unit,
     onClose: () -> Unit,
+    /** 프로필 수정에서 깃발을 지웠다. */
+    onFlagDeleted: () -> Unit = onClose,
 ) {
     val routes = remember(startRoute) { mutableStateListOf<NavKey>(startRoute) }
     var claimedProfile by remember(startRoute) { mutableStateOf<BearerFlagProfile?>(null) }
@@ -116,6 +118,7 @@ fun BearerEntryHost(
                                 push(BearerRoute.PlanPick(festivalId))
                             },
                             onCloseRequested = { if (route.isEditMode) onClose() else closeOrPop() },
+                            onFlagDeleted = onFlagDeleted,
                         )
                     }
 

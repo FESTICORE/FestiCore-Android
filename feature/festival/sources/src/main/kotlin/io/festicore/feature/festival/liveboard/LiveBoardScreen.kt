@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,11 +28,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -62,6 +67,7 @@ import io.festicore.ui.designkit.component.label.FCPackDownloadProgress
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
+import io.festicore.ui.designkit.component.overlay.FCBanner
 import io.festicore.ui.designkit.component.popup.FCDialog
 import io.festicore.ui.designkit.component.popup.FCDialogItem
 import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
@@ -81,6 +87,7 @@ import kotlinx.coroutines.delay
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
+private val BearerFabSpace = 72.dp
 private val ChevronSize = 20.dp
 private val CardShape = RoundedCornerShape(FestiCoreRadius.r16)
 private val DoneSkeletonHeight = 164.dp
@@ -158,6 +165,8 @@ fun LiveBoardScreen(
         onSwitchTapped = viewModel::onSwitchTapped,
         onSwitcherDismissed = viewModel::onSwitcherDismissed,
         onSwitcherFestivalChosen = viewModel::onSwitcherFestivalChosen,
+        onSwitcherFestivalDeleted = viewModel::onSwitcherFestivalDeleted,
+        onLockScreenBannerTapped = viewModel::onLockScreenBannerTapped,
         onSeeAllFestivals = viewModel::onSeeAllFestivals,
         onRetryLiveBoard = viewModel::onRetryLiveBoard,
         onRetryMySchedule = viewModel::onRetryMySchedule,
@@ -259,6 +268,8 @@ fun LiveBoardContent(
     onSwitchTapped: () -> Unit = {},
     onSwitcherDismissed: () -> Unit = {},
     onSwitcherFestivalChosen: (String) -> Unit = {},
+    onSwitcherFestivalDeleted: (String) -> Unit = {},
+    onLockScreenBannerTapped: () -> Unit = {},
     onSeeAllFestivals: () -> Unit = {},
     onRetryLiveBoard: () -> Unit = {},
     onRetryMySchedule: () -> Unit = {},
@@ -279,51 +290,58 @@ fun LiveBoardContent(
     onHomeTogetherTapped: () -> Unit = {},
 ) {
     val festival = state.selectedFestival
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(FestiCoreSemanticColor.backgroundNormal.color)
-                .semantics { testTagsAsResourceId = true },
-    ) {
-        if (festival == null) {
-            // 선택 축제를 찾지 못했다(iOS `FestivalLiveBoardRouteView`).
-            FCTopBar(style = FCTopBarStyle.Back, title = "라이브 보드", onBack = onBack)
-            Column(modifier = Modifier.padding(FestiCoreSpacing.paddingP16)) {
-                if (state.isCatalogLoading) {
-                    LiveBoardSkeleton()
-                } else {
-                    FCEmptyCard(
-                        title = "페스티벌 정보를 찾을 수 없어요",
-                        message = "목록으로 돌아가 다시 선택해 주세요.",
-                        icon = R.drawable.ic_music_24,
-                    )
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(FestiCoreSemanticColor.backgroundNormal.color)
+                    .semantics { testTagsAsResourceId = true },
+        ) {
+            if (festival == null) {
+                // 선택 축제를 찾지 못했다(iOS `FestivalLiveBoardRouteView`).
+                FCTopBar(style = FCTopBarStyle.Back, title = "라이브 보드", onBack = onBack)
+                Column(modifier = Modifier.padding(FestiCoreSpacing.paddingP16)) {
+                    if (state.isCatalogLoading) {
+                        LiveBoardSkeleton()
+                    } else {
+                        FCEmptyCard(
+                            title = "페스티벌 정보를 찾을 수 없어요",
+                            message = "목록으로 돌아가 다시 선택해 주세요.",
+                            icon = R.drawable.ic_music_24,
+                        )
+                    }
                 }
+            } else {
+                Board(
+                    state = state,
+                    festival = festival,
+                    deviceNow = deviceNow,
+                    onNotificationTapped = onNotificationTapped,
+                    onBearerTapped = onBearerTapped,
+                    onSwitchTapped = onSwitchTapped,
+                    onRetryLiveBoard = onRetryLiveBoard,
+                    onRetryMySchedule = onRetryMySchedule,
+                    onRetryOnlineDetail = onRetryOnlineDetail,
+                    onOfficialNewsPostTapped = onOfficialNewsPostTapped,
+                    onCrewLoginTapped = onCrewLoginTapped,
+                    onGatherCrewTapped = onGatherCrewTapped,
+                    onZoneChipTapped = onZoneChipTapped,
+                    onCrewTapped = onCrewTapped,
+                    onCreateCrewTapped = onCreateCrewTapped,
+                    onFollowLoginTapped = onFollowLoginTapped,
+                    onFindFlagTapped = onFindFlagTapped,
+                    onHideFollowGuideTapped = onHideFollowGuideTapped,
+                    onHomeRideAppeared = onHomeRideAppeared,
+                    onHomeDirectionsTapped = onHomeDirectionsTapped,
+                    onHomeTogetherTapped = onHomeTogetherTapped,
+                    onLockScreenBannerTapped = onLockScreenBannerTapped,
+                )
             }
-        } else {
-            Board(
-                state = state,
-                festival = festival,
-                deviceNow = deviceNow,
-                onNotificationTapped = onNotificationTapped,
-                onBearerTapped = onBearerTapped,
-                onSwitchTapped = onSwitchTapped,
-                onRetryLiveBoard = onRetryLiveBoard,
-                onRetryMySchedule = onRetryMySchedule,
-                onRetryOnlineDetail = onRetryOnlineDetail,
-                onOfficialNewsPostTapped = onOfficialNewsPostTapped,
-                onCrewLoginTapped = onCrewLoginTapped,
-                onGatherCrewTapped = onGatherCrewTapped,
-                onZoneChipTapped = onZoneChipTapped,
-                onCrewTapped = onCrewTapped,
-                onCreateCrewTapped = onCreateCrewTapped,
-                onFollowLoginTapped = onFollowLoginTapped,
-                onFindFlagTapped = onFindFlagTapped,
-                onHideFollowGuideTapped = onHideFollowGuideTapped,
-                onHomeRideAppeared = onHomeRideAppeared,
-                onHomeDirectionsTapped = onHomeDirectionsTapped,
-                onHomeTogetherTapped = onHomeTogetherTapped,
-            )
+        }
+        // Figma S01 A2: 기수일 때만 탭 바 위 오른쪽에 두고, 스크롤해도 남는다.
+        if (festival != null && state.bearerFlagId != null) {
+            BearerFab(onClick = onBearerTapped, modifier = Modifier.align(Alignment.BottomEnd).padding(FestiCoreSpacing.paddingP16))
         }
     }
 
@@ -332,6 +350,8 @@ fun LiveBoardContent(
         selectedFestivalId = state.festivalId,
         onDismissRequest = onSwitcherDismissed,
         onFestivalChosen = onSwitcherFestivalChosen,
+        onFestivalDeleted = onSwitcherFestivalDeleted,
+        showsRemovedToast = state.showsSwitcherRemovedToast,
         onSeeAllFestivals = onSeeAllFestivals,
     )
     if (state.isFollowGuideDialogPresented) {
@@ -345,6 +365,31 @@ fun LiveBoardContent(
                 ),
             onDismiss = onFollowGuideDialogDismissed,
             textAlign = FCDialogTextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun BearerFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier =
+            modifier
+                .clip(CircleShape)
+                .background(FestiCoreSemanticColor.staticLime.color)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(vertical = FestiCoreSpacing.paddingP16)
+                .padding(start = FestiCoreSpacing.paddingP16, end = FestiCoreSpacing.paddingP20),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_flag_20),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(FestiCoreSemanticColor.staticInk.color),
+        )
+        BasicText(
+            text = "기수 보드",
+            style = FestiCoreTextStyle.baseBodyBold.textStyle.copy(color = FestiCoreSemanticColor.staticInk.color),
         )
     }
 }
@@ -372,6 +417,7 @@ private fun Board(
     onHomeRideAppeared: () -> Unit,
     onHomeDirectionsTapped: () -> Unit,
     onHomeTogetherTapped: () -> Unit,
+    onLockScreenBannerTapped: () -> Unit,
 ) {
     val model = LiveBoardScreenModel(state)
     val pack = model.pack
@@ -411,7 +457,9 @@ private fun Board(
                     end = FestiCoreSpacing.paddingP16,
                     top = if (notificationBanner == null) FestiCoreSpacing.paddingP16 else 0.dp,
                 )
-                .fcScrollBottomInset(),
+                .fcScrollBottomInset()
+                // 떠 있는 "기수 보드" 버튼이 마지막 내용을 가리지 않게 한다.
+                .padding(bottom = if (state.bearerFlagId != null) BearerFabSpace else 0.dp),
         verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP24),
     ) {
         if (notificationBanner == null) {
@@ -487,7 +535,7 @@ private fun Board(
                 if (state.isPackLoading) {
                     LiveBoardSkeleton()
                 } else {
-                    ScheduleCards(state, festival, now, deviceNow, onRetryOnlineDetail)
+                    ScheduleCards(state, festival, now, deviceNow, onRetryOnlineDetail, onLockScreenBannerTapped)
                 }
                 if (state.myScheduleUnavailable) MyScheduleFailedLine(onRetryMySchedule)
                 if (!state.isPackLoading && LiveBoardPresentation.countdown(pack, festival, now) == null) {
@@ -594,21 +642,37 @@ private fun ScheduleCards(
     now: Instant,
     deviceNow: Instant,
     onRetryOnlineDetail: () -> Unit,
+    onLockScreenBannerTapped: () -> Unit,
 ) {
     val pack = state.displayDocument
     val countdown = LiveBoardPresentation.countdown(pack, festival, now)
     countdown?.let { FCCountdownCard(label = "개장까지", time = it.time, sub = it.sub) }
     val card = LiveBoardPresentation.setCard(pack, state.mySetIds, isBeforeOpening = countdown != null, now = now)
     when {
-        card != null ->
+        card != null -> {
+            val isMine = card.label.startsWith("내")
             FCNextSetCard(
                 artist = card.artist,
                 meta = card.meta,
                 remain = card.remain,
-                updated = LiveBoardPresentation.updatedText(state.receivedAt, deviceNow),
+                // Figma S01 시안 3: 떠 있으면 갱신 시각 자리에 표시 중만 둔다.
+                updated =
+                    if (isMine && state.isOnLockScreen == true) {
+                        "● 잠금화면 표시 중"
+                    } else {
+                        LiveBoardPresentation.updatedText(state.receivedAt, deviceNow)
+                    },
                 progress = card.progress,
                 label = card.label,
             )
+            // 시안 4(꺼짐 · 아직 안 뜸) · 시안 5(내 일정 없음)
+            if (state.isOnLockScreen != null) {
+                when {
+                    state.mySetIds.isEmpty() -> LockScreenBanner("내 일정을 넣으면 잠금화면에 남은 시간이 떠요", onLockScreenBannerTapped)
+                    isMine && state.isOnLockScreen == false -> LockScreenBanner("잠금화면에도 지금 무대를 띄울 수 있어요", onLockScreenBannerTapped)
+                }
+            }
+        }
 
         pack == null && state.onlineDetailFailed ->
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
@@ -627,6 +691,11 @@ private fun ScheduleCards(
                 icon = R.drawable.ic_music_24,
             )
     }
+}
+
+@Composable
+private fun LockScreenBanner(message: String, onClick: () -> Unit) {
+    FCBanner(message, Modifier.fillMaxWidth(), icon = R.drawable.ic_circle_info_16, isSubtle = true, onClick = onClick)
 }
 
 @Composable

@@ -6,6 +6,7 @@ import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerFlagPhoto
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
@@ -125,6 +126,14 @@ class BearerUseCaseTest {
 
 /** 코드 인증만 기록하는 저장소. 나머지는 쓰지 않는다. iOS `ClaimRecordingRepository`. */
 internal class ClaimRecordingRepository : BearerRepository {
+    override suspend fun addFestivals(
+        flagId: String,
+        festivalIds: List<String>,
+        idempotencyKey: String,
+    ): List<BearerFlagFestival> = emptyList()
+
+    override suspend fun removeFestival(flagId: String, festivalId: String) = Unit
+
     var received: String? = null
 
     override suspend fun claim(festivalId: String, code: String): BearerClaim {

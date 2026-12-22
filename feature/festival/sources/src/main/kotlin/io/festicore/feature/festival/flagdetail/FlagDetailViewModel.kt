@@ -3,6 +3,8 @@ package io.festicore.feature.festival.flagdetail
 import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerError
+import io.festicore.domain.bearer.entity.BearerFestival
+import io.festicore.domain.bearer.entity.BearerFlagFestival
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.festival.entity.FestivalFlagBlockError
 import io.festicore.domain.festival.entity.FestivalFlagDetail
@@ -233,6 +235,9 @@ class FlagDetailViewModel(
                 canTransferFestival = false,
                 canDeleteFlag = false,
                 bearerFestivalId = null,
+                myFestivals = emptyList(),
+                ownFestival = null,
+                myGroupFollowerCount = null,
                 isDeletePending = false,
                 isInvitePending = false,
                 inviteAlert = null,
@@ -257,6 +262,21 @@ class FlagDetailViewModel(
         val festivalId = state.bearerFestivalId ?: return@intent
         if (state.isOffline || state.detail == null) return@intent
         postSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId = festivalId, flagId = state.flagId))
+    }
+
+    /** ⋯ 메뉴의 '깃발 프로필 수정'. 공동 기수도 열고, 고칠 수 있는 칸은 수정 화면이 가른다. */
+    fun onEditProfileTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenEditor, AnalyticsScreen.FlagDetail)
+        val festivalId = state.bearerFestivalId ?: return@intent
+        if (state.isOffline) return@intent
+        postSideEffect(FlagDetailSideEffect.ProfileEditRequested(festivalId = festivalId, flagId = state.flagId))
+    }
+
+    /** "참여 페스티벌" 줄. 그 페스티벌의 기수 보드를 연다. */
+    fun onMyFestivalTapped(festival: BearerFlagFestival) = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.FlagDetail)
+        if (state.isOffline) return@intent
+        postSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId = festival.festivalId, flagId = festival.flagId))
     }
 
     /** 본문 아래 '공동 기수 초대하기'. 원래 기수만 초대 코드를 만든다. */
@@ -285,7 +305,7 @@ class FlagDetailViewModel(
         reduce { state.copy(inviteAlert = null) }
     }
 
-    /** 본문 아래 '깃발 삭제하기'. 원래 기수만 확인 팝업을 연다. */
+    /** ⋯ 메뉴의 '깃발 삭제'. 원래 기수만 확인 팝업을 연다. */
     fun onDeleteFlagTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.FlagDetail)
         if (!state.canDeleteFlag || state.isOffline || state.isDeletePending) return@intent
@@ -368,6 +388,8 @@ class FlagDetailViewModel(
                             null
                         ) {
                             onOwned(generation, mine.festivalId, mine.isOwner, canTransfer = mine.isOwner && hasNoCoBearers(flagId))
+                            onMyFestivals(generation, mine.profile.groupFollowerCount, myFestivals(mine))
+                            if (mine.festivalId != state.context.festivalId) loadOwnFestival(generation, mine.festivalId)
                         }
                         return@intent
                     } catch (cancellation: CancellationException) {
@@ -526,6 +548,43 @@ class FlagDetailViewModel(
                 state.copy(bearerFestivalId = festivalId, canDeleteFlag = isOwner, canTransferFestival = canTransfer)
             }
         }
+    }
+
+    /** 배포 전 서버는 목록을 주지 않는다. 지금 페스티벌 하나로 보고 이름은 팩에서 읽는다. 이름을 모르면 두지 않는다. */
+    private suspend fun myFestivals(mine: BearerOwnedFlag): List<BearerFlagFestival> = mine.profile.festivals.ifEmpty {
+        try {
+            val name = bearerUseCase.fetchFestival(festivalId = mine.festivalId).name
+            listOfNotNull(name?.let { BearerFlagFestival(mine.festivalId, mine.id, it) })
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private suspend fun loadOwnFestival(generation: Int, festivalId: String) {
+        val festival =
+            try {
+                bearerUseCase.fetchFestival(festivalId = festivalId)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                return
+            }
+        onOwnFestival(generation, festival)
+    }
+
+    private fun onOwnFestival(generation: Int, festival: BearerFestival) = intent {
+        if (generation == state.loadGeneration) reduce { state.copy(ownFestival = festival) }
+    }
+
+    private fun onMyFestivals(
+        generation: Int,
+        followerCount: Int?,
+        festivals: List<BearerFlagFestival>,
+    ) = intent {
+        if (generation != state.loadGeneration || (festivals.isEmpty() && followerCount == null)) return@intent
+        reduce { state.copy(myFestivals = festivals, myGroupFollowerCount = followerCount) }
     }
 
     internal fun onLoadFailed(generation: Int, error: FestivalFlagDetailError) = intent {

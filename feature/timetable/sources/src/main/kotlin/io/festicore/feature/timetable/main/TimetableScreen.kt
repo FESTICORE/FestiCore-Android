@@ -85,6 +85,7 @@ fun TimetableScreen(
     schedulePickResult: SchedulePickResult? = null,
     onSchedulePickResultConsumed: () -> Unit = {},
     viewModel: TimetableViewModel = koinViewModel(),
+    onLockScreenSettingsRequested: () -> Unit = {},
 ) {
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
@@ -93,6 +94,7 @@ fun TimetableScreen(
             TimetableSideEffect.ShowChanges -> onShowChanges()
             is TimetableSideEffect.SchedulePick -> onSchedulePick(sideEffect.route)
             TimetableSideEffect.CloseSchedulePick -> onCloseSchedulePick()
+            TimetableSideEffect.LockScreenSettingsRequested -> onLockScreenSettingsRequested()
         }
     }
     LaunchedEffect(schedulePickResult) {
@@ -119,6 +121,8 @@ fun TimetableScreen(
         onZoomChanged = viewModel::onZoomChanged,
         onScheduleToggled = viewModel::onScheduleToggled,
         onSetDetailDismissed = viewModel::onSetDetailDismissed,
+        onLockScreenGuideDismissed = viewModel::onLockScreenGuideDismissed,
+        onLockScreenSettingsTapped = viewModel::onLockScreenSettingsTapped,
     )
 }
 
@@ -139,6 +143,8 @@ fun TimetableContent(
     onScheduleToggled: () -> Unit,
     onSetDetailDismissed: () -> Unit,
     modifier: Modifier = Modifier,
+    onLockScreenGuideDismissed: () -> Unit = {},
+    onLockScreenSettingsTapped: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundNormal.color)) {
         val compactHeight = maxHeight < CompactHeight
@@ -210,6 +216,11 @@ fun TimetableContent(
         now = state.clockAt,
         onScheduleToggled = onScheduleToggled,
         onDismissRequest = onSetDetailDismissed,
+    )
+    LockScreenGuideSheet(
+        isPresented = state.showsLockScreenGuide,
+        onConfirm = onLockScreenGuideDismissed,
+        onSettings = onLockScreenSettingsTapped,
     )
 }
 

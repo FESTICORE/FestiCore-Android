@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -24,6 +25,7 @@ import io.festicore.domain.bearer.entity.BearerActivity
 import io.festicore.domain.bearer.entity.BearerZone
 import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
+import io.festicore.ui.designkit.component.navigation.FCSegmented
 import io.festicore.ui.designkit.component.selection.FCChoiceTile
 import io.festicore.ui.designkit.component.selection.FCChoiceTileSize
 import io.festicore.ui.designkit.component.selection.FCTextField
@@ -43,9 +45,12 @@ private val ColumnSpacing = FestiCoreSpacing.marginM8
 
 private const val COLUMNS = 2
 
+private const val ZONE_TAB = 0
+private const val INPUT_TAB = 1
+
 /**
- * Figma S09 B 존 고르기 시트(iOS `BearerZonePickerView`). 시트가 손잡이 아래 16을 두므로 위 여백은 넣지 않는다.
- * 존 아래 "직접 입력"은 존이 없을 때도 보인다. [zoneLabel]은 지금 직접 쓴 위치로, 입력칸에 미리 채운다.
+ * Figma S09 B · B-1 존 시트. 시트가 손잡이 아래 16을 두므로 위 여백은 넣지 않는다.
+ * 칩은 고르기만 하고 "이 위치로 올리기"로 확정한다. [zoneLabel]은 지금 직접 쓴 위치로, 있으면 직접 입력 탭에 미리 채운다.
  */
 @Composable
 internal fun BearerZonePicker(
@@ -56,10 +61,23 @@ internal fun BearerZonePicker(
     onZoneTapped: (String) -> Unit = {},
     onZoneLabelSubmitted: (String) -> Unit = {},
 ) {
+    var tab by rememberSaveable { mutableIntStateOf(if (zoneLabel != null || zones.isEmpty()) INPUT_TAB else ZONE_TAB) }
     var labelText by rememberSaveable { mutableStateOf(zoneLabel.orEmpty()) }
+    var pickedId by rememberSaveable { mutableStateOf(selectedZoneId) }
+    val picked = zones.firstOrNull { it.id == pickedId }
     PickerColumn(modifier) {
-        PickerHeader(title = "지금 어느 존에 있나요?", subtitle = "누르면 장소 정보가 바로 바뀌고 팔로워에게 알림이 가요")
-        if (zones.isEmpty()) {
+        PickerHeader(title = "지금 어느 존에 있나요?", subtitle = "고른 뒤 '이 위치로 올리기'를 누르면 팔로워에게 알림이 가요")
+        FCSegmented(selection = tab, onSelectionChange = { tab = it }, items = listOf("존 고르기", "직접 입력"))
+        if (tab == INPUT_TAB) {
+            FCTextField(
+                text = labelText,
+                onTextChange = { labelText = it },
+                placeholder = "예) 2층 매점 앞",
+                label = "직접 입력",
+                maxLength = BearerBoardViewModel.ZONE_LABEL_MAX_LENGTH,
+                helper = "팔로워에게 이 문구 그대로 보여요",
+            )
+        } else if (zones.isEmpty()) {
             BasicText(
                 text = "직접 입력으로 지금 있는 곳을 적어 주세요",
                 style = FestiCoreTextStyle.baseFootnoteRegular.textStyleWithoutLineBox.copy(
@@ -78,24 +96,19 @@ internal fun BearerZonePicker(
                     FCChoiceTile(
                         title = zone.name,
                         icon = R.drawable.ic_location_dot_16,
-                        isSelected = zone.id == selectedZoneId,
-                        onClick = { onZoneTapped(zone.id) },
+                        isSelected = zone.id == pickedId,
+                        onClick = { pickedId = zone.id },
                     )
                 }
             }
         }
-        FCTextField(
-            text = labelText,
-            onTextChange = { labelText = it },
-            placeholder = "예) 2층 매점 앞",
-            label = "직접 입력",
-            maxLength = BearerBoardViewModel.ZONE_LABEL_MAX_LENGTH,
-        )
         FCButton(
             title = "이 위치로 올리기",
-            isEnabled = labelText.isNotBlank(),
+            isEnabled = if (tab == INPUT_TAB) labelText.isNotBlank() else picked != null,
             isFullWidth = true,
-            onClick = { onZoneLabelSubmitted(labelText) },
+            onClick = {
+                if (tab == INPUT_TAB) onZoneLabelSubmitted(labelText) else picked?.let { onZoneTapped(it.id) }
+            },
         )
     }
 }

@@ -64,7 +64,7 @@ fun FCLivePulse(modifier: Modifier = Modifier) {
 
 /** iOS `accessibilityReduceMotion` 대응: 시스템 애니메이션 배율이 0이면 움직임을 줄인다. */
 @Composable
-internal fun rememberReduceMotion(): Boolean {
+fun rememberReduceMotion(): Boolean {
     val resolver = LocalContext.current.contentResolver
     return remember(resolver) {
         Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

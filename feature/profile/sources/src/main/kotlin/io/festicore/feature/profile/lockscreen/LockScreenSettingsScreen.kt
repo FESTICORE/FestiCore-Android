@@ -84,6 +84,7 @@ fun LockScreenSettingsScreen(
         modifier = modifier,
         onBackTapped = viewModel::onBackTapped,
         onAutoStartToggled = viewModel::onAutoStartToggled,
+        onTurnOffTapped = viewModel::onTurnOffTapped,
         onOpenSystemSettingsTapped = viewModel::onOpenSystemSettingsTapped,
     )
 }
@@ -97,6 +98,7 @@ fun LockScreenSettingsContent(
     onBackTapped: () -> Unit = {},
     onAutoStartToggled: (Boolean) -> Unit = {},
     onOpenSystemSettingsTapped: () -> Unit = {},
+    onTurnOffTapped: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundNormal.color)) {
         FCTopBar(style = FCTopBarStyle.Back, title = "잠금화면", onBack = onBackTapped)
@@ -108,7 +110,7 @@ fun LockScreenSettingsContent(
         ) {
             SettingsSection(
                 title = "Live Update",
-                footnote = "페스티벌 당일 잠금화면에 지금 무대와 다음 일정이 떠요. 개장 2시간 전부터 그날 공연이 끝날 때까지 보여요.",
+                footnote = "페스티벌 당일, 팩을 받은 페스티벌이면 잠금화면에 지금 무대가 자동으로 떠요. 내 일정을 넣으면 다음 일정까지 남은 시간도 함께 보여요.",
             ) {
                 FCListRow(
                     label = "당일 자동 시작",
@@ -117,19 +119,32 @@ fun LockScreenSettingsContent(
                     onIsOnChange = onAutoStartToggled,
                 )
             }
-            state.system?.let { system ->
+            val shown = state.shownFestivalName
+            SettingsSection(
+                title = "지금 잠금화면",
+                footnote =
+                    if (shown != null) {
+                        "끄면 오늘은 다시 뜨지 않아요. 라이브 보드에서 다시 켤 수 있어요."
+                    } else {
+                        "당일인데도 뜨지 않으면 휴대전화 설정에서 FESTICORE 알림이 켜져 있는지 확인해 주세요."
+                    },
+            ) {
+                if (shown != null) {
+                    FCListRow(label = shown.ifEmpty { "표시 중인 페스티벌" }, value = "표시 중", onClick = {})
+                    FCListRow(label = "잠금화면에서 끄기", isDestructive = true, onClick = onTurnOffTapped)
+                } else {
+                    FCListRow(label = "표시 중인 페스티벌", value = "없음", onClick = {})
+                }
+                FCListRow(label = "시스템 설정 열기", onClick = onOpenSystemSettingsTapped)
+            }
+            // 알림 · 승격이 막혀 있으면 이유를 알린다.
+            state.system?.takeIf { !it.notificationsEnabled || it.promotion == LiveUpdatePromotion.Blocked }?.let { system ->
                 Text(
                     text = lockScreenStatusText(system),
-                    style = FestiCoreTextStyle.baseBodyRegular.textStyle,
+                    style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
                     color = FestiCoreSemanticColor.labelNeutral.color,
                 )
             }
-            FCButton(
-                title = "시스템 설정 열기",
-                style = FCButtonStyle.Secondary,
-                size = FCButtonSize.Medium,
-                onClick = onOpenSystemSettingsTapped,
-            )
             settingsError?.let {
                 Text(
                     text = it,
