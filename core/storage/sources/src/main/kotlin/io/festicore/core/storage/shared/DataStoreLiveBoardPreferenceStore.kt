@@ -2,7 +2,6 @@ package io.festicore.core.storage.shared
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -25,11 +24,13 @@ internal class DataStoreLiveBoardPreferenceStore(private val dataStore: DataStor
         dataStore.edit { it[EXCLUDED_SWITCHER_FESTIVALS] = it[EXCLUDED_SWITCHER_FESTIVALS].orEmpty() + festivalId }
     }
 
-    override suspend fun consumeLockScreenGuide(): Boolean {
+    override suspend fun consumeLockScreenGuide(festivalId: String, setId: String): Boolean {
         var isFirst = false
         dataStore.edit {
-            isFirst = it[LOCK_SCREEN_GUIDE_SHOWN] != true
-            it[LOCK_SCREEN_GUIDE_SHOWN] = true
+            val seen = it[LOCK_SCREEN_GUIDE_SETS].orEmpty()
+            val key = "$festivalId/$setId"
+            isFirst = key !in seen
+            it[LOCK_SCREEN_GUIDE_SETS] = seen + key
         }
         return isFirst
     }
@@ -44,7 +45,9 @@ internal class DataStoreLiveBoardPreferenceStore(private val dataStore: DataStor
 
     private companion object {
         val SELECTED_FESTIVAL = stringPreferencesKey("FestiCore.selectedFestivalID")
-        val LOCK_SCREEN_GUIDE_SHOWN = booleanPreferencesKey("FestiCore.lockScreenGuideShown")
+
+        // 공연 ID는 무대 · 아티스트 · 시각의 해시라 축제끼리 겹칠 수 있어 축제 ID와 함께 담는다.
+        val LOCK_SCREEN_GUIDE_SETS = stringSetPreferencesKey("FestiCore.lockScreenGuideSets")
         val EXCLUDED_SWITCHER_FESTIVALS = stringSetPreferencesKey("FestiCore.excludedSwitcherFestivals")
         val HIDDEN_FOLLOWED_FLAG_GUIDES = stringSetPreferencesKey("FestiCore.hiddenFollowedFlagGuides")
     }

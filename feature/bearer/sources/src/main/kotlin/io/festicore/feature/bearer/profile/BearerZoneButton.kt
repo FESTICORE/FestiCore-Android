@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,11 +50,7 @@ internal fun BearerZoneButton(
     val shape = RoundedCornerShape(FestiCoreRadius.r16)
     // Figma: 페스티벌 칸은 고르면 라임, 존 칸은 Inverse
     val (foreground, background) =
-        when {
-            !isSelected -> FestiCoreSemanticColor.labelNormal to FestiCoreSemanticColor.backgroundNormal
-            isFestival -> FestiCoreSemanticColor.staticInk to FestiCoreSemanticColor.accentPointLime
-            else -> FestiCoreSemanticColor.inverseLabel to FestiCoreSemanticColor.inverseBackground
-        }.let { (text, fill) -> text.color to fill.color }
+        zoneButtonColors(isSelected, isFestival, isDark = isSystemInDarkTheme()).let { (text, fill) -> text.color to fill.color }
     val textStyle = FestiCoreTextStyle.baseFootnoteMedium.textStyleWithoutLineBox.copy(color = foreground)
     Row(
         modifier =
@@ -84,4 +81,16 @@ internal fun BearerZoneButton(
             autoSize = TextAutoSize.StepBased(minFontSize = textStyle.fontSize * MINIMUM_SCALE, maxFontSize = textStyle.fontSize),
         )
     }
+}
+
+/** 글자 · 바탕 색 토큰. 고른 페스티벌 칩은 라이트 라임, 다크 흰색이고 존 칩은 Inverse다(Figma S10). */
+internal fun zoneButtonColors(
+    isSelected: Boolean,
+    isFestival: Boolean,
+    isDark: Boolean,
+): Pair<FestiCoreSemanticColor, FestiCoreSemanticColor> = when {
+    !isSelected -> FestiCoreSemanticColor.labelNormal to FestiCoreSemanticColor.backgroundNormal
+    isFestival && isDark -> FestiCoreSemanticColor.staticInk to FestiCoreSemanticColor.staticWhite
+    isFestival -> FestiCoreSemanticColor.staticInk to FestiCoreSemanticColor.accentPointLime
+    else -> FestiCoreSemanticColor.inverseLabel to FestiCoreSemanticColor.inverseBackground
 }

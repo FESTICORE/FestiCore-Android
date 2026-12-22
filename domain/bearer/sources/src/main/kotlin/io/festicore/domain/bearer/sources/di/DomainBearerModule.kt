@@ -9,6 +9,7 @@ import io.festicore.domain.bearer.sources.model.mapper.BearerImageUrl
 import io.festicore.domain.bearer.sources.outbox.BearerServerClock
 import io.festicore.domain.bearer.sources.outbox.BearerStatusOutboxImpl
 import io.festicore.domain.bearer.sources.outbox.BearerStatusOutboxResumer
+import io.festicore.domain.bearer.sources.repository.BearerBoardCache
 import io.festicore.domain.bearer.sources.repository.BearerRepositoryImpl
 import io.festicore.service.auth.AuthSession
 import io.festicore.service.device.DeviceInstallationService
@@ -17,6 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.core.scope.Scope
 import org.koin.dsl.bind
@@ -33,6 +35,13 @@ fun domainBearerModule(
     reconnected: Scope.() -> Flow<Unit>,
 ): Module = module {
     single { BearerServerClock() }
+    single(createdAtStart = true) {
+        val currentUser = get<CurrentUserProvider>()
+        BearerBoardCache(File(filesDir(), BearerBoardCache.DIRECTORY), { currentUser.currentUserId.value })
+            .also { cache ->
+                CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { cache.clearOnUserChange(currentUser.currentUserId) }
+            }
+    }
     single {
         BearerRepositoryImpl(
             api = get(),
@@ -40,6 +49,7 @@ fun domainBearerModule(
             installationDeviceId = get<DeviceInstallationService>()::installationDeviceId,
             imageUrl = BearerImageUrl(baseUrl),
             serverClock = get(),
+            boardCache = get(),
         )
     } bind BearerRepository::class
     single {
@@ -59,5 +69,7 @@ fun domainBearerModule(
         BearerStatusOutboxResumer(get(), get<CurrentUserProvider>().currentUserId, reconnected())
             .also { it.start(CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     }
-    factory<BearerUseCase> { BearerUseCaseImpl(get(), get(), clock = get<BearerServerClock>(), outbox = get()) }
+    factory<BearerUseCase> {
+        BearerUseCaseImpl(get(), get(), clock = get<BearerServerClock>(), outbox = get(), reconnected = reconnected())
+    }
 }

@@ -1,6 +1,8 @@
 package io.festicore.core.storage
 
 import android.app.Application
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import io.festicore.core.storage.shared.DataStoreLiveBoardPreferenceStore
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -41,5 +43,19 @@ class LiveBoardPreferenceStoreTest {
         assertTrue(store.isFollowedFlagGuideHidden("fst_a"))
         assertFalse(store.isFollowedFlagGuideHidden("fst_b"))
         assertFalse(store.isFollowedFlagGuideHidden(""))
+    }
+
+    @Test
+    fun `잠금화면 안내는 공연마다 처음 한 번만 보이고 다시 열어도 남는다`() = runTest {
+        val dataStore = stores.open()
+        // 이전 버전의 Bool 기록은 읽지 않는다
+        dataStore.edit { it[booleanPreferencesKey("FestiCore.lockScreenGuideShown")] = true }
+        val store = DataStoreLiveBoardPreferenceStore(dataStore)
+
+        assertTrue(store.consumeLockScreenGuide("fst_a", "set_1"))
+        assertFalse(store.consumeLockScreenGuide("fst_a", "set_1"))
+        assertTrue(store.consumeLockScreenGuide("fst_a", "set_2"))
+        assertTrue(store.consumeLockScreenGuide("fst_b", "set_1"))
+        assertFalse(DataStoreLiveBoardPreferenceStore(dataStore).consumeLockScreenGuide("fst_a", "set_1"))
     }
 }

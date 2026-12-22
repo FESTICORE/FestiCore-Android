@@ -90,4 +90,17 @@ data class BearerBoard(
     val coBearers: List<BearerCoBearer> = emptyList(),
     val hidden: Boolean = false,
     val restartUsedToday: Boolean = false,
+    /** 깃발을 내린 상태에서 서버가 주는 마지막 위치 */
+    val lastPlace: BearerLastPlace? = null,
+)
+
+data class BearerLastPlace(
+    val zoneId: String?,
+    val zoneLabel: String?,
+)
+
+/** 기기에 남긴 마지막 보드 응답. 오프라인에서 처음 열 때만 쓴다. */
+data class BearerCachedBoard(
+    val board: BearerBoard,
+    val savedAt: Instant,
 )

@@ -4,11 +4,11 @@ import androidx.lifecycle.ViewModel
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
+import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalOption
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerRegisterRequest
-import io.festicore.domain.bearer.entity.BearerZone
 import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
 import io.festicore.domain.festival.entity.FestivalCatalogItem
 import io.festicore.domain.festival.entity.FestivalReceivedPack
@@ -129,8 +129,43 @@ class BearerRegisterViewModel(
         reduce { state.copy(form = state.form.copy(planVisible = isVisible)) }
     }
 
+    fun onPlanTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Select, AnalyticsScreen.BearerRegister)
+        val festival = state.selectedFestival ?: return@intent
+        if (state.isSaving || state.upload != null) return@intent
+        when {
+            !festival.hasPack -> reduce { state.copy(alert = BearerRegisterAlert.PlanNeedsPack) }
+
+            state.packLoad == BearerPackLoad.Loading -> reduce { state.copy(alert = BearerRegisterAlert.PlanLoading) }
+
+            state.packLoad == BearerPackLoad.Failed -> {
+                reduce { state.copy(alert = BearerRegisterAlert.PlanLoadFailed) }
+                loadZonesForSelection()
+            }
+
+            else -> postSideEffect(BearerRegisterSideEffect.PlanRequested(festivalId = festival.id))
+        }
+    }
+
+    /** 계획 고르기에서 돌아왔다. */
+    fun onPlanChanged(setIds: List<String>) = intent {
+        reduce { state.copy(form = state.form.copy(plan = setIds)) }
+    }
+
+    fun onInviteTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.Invite, AnalyticsScreen.BearerRegister)
+        reduce { state.copy(invitesAfterRegister = true, alert = BearerRegisterAlert.InviteAfterRegister) }
+    }
+
+    /** 업로드 취소 버튼 · 업로드 중 뒤로. 깃발은 이미 만들어졌으니 완료 화면으로 간다. */
+    fun onPhotoCancelTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.CancelPhoto, AnalyticsScreen.BearerRegister)
+        cancelUpload()
+    }
+
     fun onPhotoPicked(data: ByteArray) = intent {
         analyticsUseCase.action(AnalyticsButton.Add, AnalyticsScreen.BearerRegister)
+        if (state.upload != null) return@intent
         reduce { state.copy(photoData = data, photoError = null) }
     }
 
@@ -170,12 +205,25 @@ class BearerRegisterViewModel(
 
     fun onLaterTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Skip, AnalyticsScreen.BearerRegister)
+        if (state.upload != null) {
+            cancelUpload()
+            return@intent
+        }
         registerJob.getAndSet(null)?.cancel()
         postSideEffect(BearerRegisterSideEffect.CloseRequested)
     }
 
     fun onBackTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Back, AnalyticsScreen.BearerRegister)
+        if (state.upload != null) {
+            cancelUpload()
+            return@intent
+        }
+        // 저장 완료 화면의 뒤로는 이미 만든 깃발의 흐름을 닫는다. 앞 화면(기수 여부)으로 돌아가지 않는다.
+        state.completion?.let { completion ->
+            postSideEffect(BearerRegisterSideEffect.Finished(festivalId = completion.festival.id))
+            return@intent
+        }
         registerJob.getAndSet(null)?.cancel()
         postSideEffect(BearerRegisterSideEffect.BackRequested)
     }
@@ -230,17 +278,18 @@ class BearerRegisterViewModel(
     }
 
     private suspend fun loadZones(festivalId: String) = subIntent {
+        reduce { state.copy(packLoad = BearerPackLoad.Loading) }
         val job =
             intent {
-                val zones =
+                val festival =
                     try {
-                        bearerUseCase.fetchFestival(festivalId = festivalId).zones
+                        bearerUseCase.fetchFestival(festivalId = festivalId)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
                     } catch (_: Exception) {
-                        emptyList()
+                        null
                     }
-                zonesLoaded(festivalId = festivalId, zones = zones)
+                zonesLoaded(festivalId = festivalId, festival = festival)
             }
         zonesJob.getAndSet(job)?.cancel()
     }
@@ -270,12 +319,15 @@ class BearerRegisterViewModel(
             intent {
                 try {
                     bearerUseCase.uploadPhoto(flagId = flagId, imageData = data).collect { event ->
-                        if (event is BearerPhotoUploadEvent.Completed) setPhoto(BearerRegisterPhoto.Uploaded)
+                        when (event) {
+                            is BearerPhotoUploadEvent.Progress -> uploadProgressed(event.fraction)
+                            is BearerPhotoUploadEvent.Completed -> finishUpload(BearerRegisterPhoto.Uploaded)
+                        }
                     }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (_: Exception) {
-                    setPhoto(BearerRegisterPhoto.Failed)
+                    finishUpload(BearerRegisterPhoto.Failed)
                 }
             }
         uploadJob.getAndSet(job)?.cancel()
@@ -321,12 +373,16 @@ class BearerRegisterViewModel(
         if (selects) loadZonesForSelection()
     }
 
-    private suspend fun zonesLoaded(festivalId: String, zones: List<BearerZone>) = subIntent {
+    private suspend fun zonesLoaded(festivalId: String, festival: BearerFestival?) = subIntent {
         if (state.selectedFestivalId != festivalId) return@subIntent
         reduce {
+            // 읽지 못했으면 고른 값은 두고 다음에 다시 읽는다.
+            if (festival == null) return@reduce state.copy(packLoad = BearerPackLoad.Failed)
             val zoneId = state.form.homeZoneId
-            val keepsZone = zoneId == null || zones.any { it.id == zoneId }
-            state.copy(zones = zones, form = if (keepsZone) state.form else state.form.copy(homeZoneId = null))
+            val keepsZone = zoneId == null || festival.zones.any { it.id == zoneId }
+            val form = if (keepsZone) state.form else state.form.copy(homeZoneId = null)
+            val plan = form.plan.filter { id -> festival.sets.any { it.id == id } }
+            state.copy(zones = festival.zones, planSets = festival.sets, packLoad = BearerPackLoad.Ready, form = form.copy(plan = plan))
         }
     }
 
@@ -342,15 +398,16 @@ class BearerRegisterViewModel(
             return@subIntent
         }
         val data = state.photoData
-        val completion =
-            BearerRegisterCompletion(
-                claim = claim,
-                festival = festival,
-                photo = if (data != null) BearerRegisterPhoto.Uploading else BearerRegisterPhoto.None,
+        reduce {
+            state.copy(
+                isSaving = false,
+                pendingRequest = null,
+                upload = data?.let { BearerRegisterUpload(claim = claim, festival = festival) },
+                completion = if (data == null) BearerRegisterCompletion(claim = claim, festival = festival) else null,
             )
-        reduce { state.copy(isSaving = false, pendingRequest = null, completion = completion) }
+        }
         postSideEffect(BearerRegisterSideEffect.Registered(flagId = claim.flagId, festivalId = festival.id))
-        if (data != null) uploadPhoto(flagId = claim.flagId, data = data)
+        if (data != null) uploadPhoto(flagId = claim.flagId, data = data) else inviteIfRequested()
     }
 
     /** 테스트가 서버 응답 없이 실패를 바로 넣을 때도 쓴다(iOS `.inner(.registerFailed)`). */
@@ -397,8 +454,31 @@ class BearerRegisterViewModel(
         }
     }
 
-    private suspend fun setPhoto(photo: BearerRegisterPhoto) = subIntent {
-        reduce { state.copy(completion = state.completion?.copy(photo = photo)) }
+    private suspend fun uploadProgressed(fraction: Double) = subIntent {
+        reduce { state.copy(upload = state.upload?.copy(progress = fraction)) }
+    }
+
+    private suspend fun cancelUpload() = subIntent {
+        uploadJob.getAndSet(null)?.cancel()
+        finishUpload(BearerRegisterPhoto.Failed)
+    }
+
+    private suspend fun finishUpload(photo: BearerRegisterPhoto) = subIntent {
+        var finished = false
+        reduce {
+            val upload = state.upload ?: return@reduce state
+            finished = true
+            state.copy(upload = null, completion = BearerRegisterCompletion(upload.claim, upload.festival, photo))
+        }
+        if (finished) inviteIfRequested()
+    }
+
+    /** 등록 전에 요청한 공동 기수 초대를 완료 화면에서 한 번 실행한다. */
+    private suspend fun inviteIfRequested() = subIntent {
+        val completion = state.completion
+        if (!state.invitesAfterRegister || completion == null) return@subIntent
+        reduce { state.copy(invitesAfterRegister = false, completion = completion.copy(isInviting = true)) }
+        invite(completion.claim.flagId)
     }
 
     private suspend fun select(festivalId: String) = subIntent {
@@ -421,7 +501,9 @@ class BearerRegisterViewModel(
         selectedFestivalId = festivalId,
         additionalFestivalIds = additionalFestivalIds - festivalId,
         zones = emptyList(),
-        form = form.copy(homeZoneId = null),
+        planSets = emptyList(),
+        packLoad = BearerPackLoad.Ready,
+        form = form.copy(homeZoneId = null, plan = if (festivalId == selectedFestivalId) form.plan else emptyList()),
     )
 
     internal companion object {
@@ -473,8 +555,8 @@ class BearerRegisterViewModel(
             val first = monthDay(item.firstDate) ?: return null
             val last = monthDay(item.lastDate)
             if (last == null || last == first) return "${first.first}/${first.second}"
-            if (last.first == first.first) return "${first.first}/${first.second}-${last.second}"
-            return "${first.first}/${first.second}-${last.first}/${last.second}"
+            if (last.first == first.first) return "${first.first}/${first.second}–${last.second}"
+            return "${first.first}/${first.second}–${last.first}/${last.second}"
         }
 
         private fun day(value: String?): String? = value?.takeIf { it.length >= 10 }?.take(10)

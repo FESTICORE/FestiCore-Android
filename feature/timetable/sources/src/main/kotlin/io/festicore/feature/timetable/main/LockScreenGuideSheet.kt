@@ -41,7 +41,7 @@ import io.festicore.ui.sharedui.toast.FCToastItems
 
 private const val PREVIEW_DIM = 0.6f
 
-/** Figma S03 B-1. 첫 내 일정을 넣은 뒤 한 번만 보인다. */
+/** Figma S03 B-1. 공연마다 처음 내 일정에 넣으면 한 번 보인다. */
 @Composable
 internal fun LockScreenGuideSheet(
     isPresented: Boolean,

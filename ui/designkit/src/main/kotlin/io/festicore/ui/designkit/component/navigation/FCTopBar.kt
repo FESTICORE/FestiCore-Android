@@ -30,6 +30,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -54,6 +55,7 @@ import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 
 private val Height = 52.dp
 private val LargeHeight = 60.dp
+private val HighlightSize = 36.dp
 private val TouchSize = 44.dp
 private val IconSize = 24.dp
 private val BackIconSize = 20.dp
@@ -123,6 +125,8 @@ fun FCTopBar(
     onBearer: (() -> Unit)? = null,
     onCancel: (() -> Unit)? = null,
     onSearchSubmit: (() -> Unit)? = null,
+    /** 오른쪽 버튼이 연 메뉴가 떠 있으면 아이콘 뒤에 회색 원 36을 그린다(Figma S05 J-1). */
+    isTrailingActive: Boolean = false,
 ) {
     val isOnImage = style == FCTopBarStyle.BackOnImage
     val keepsTitleCentered = style == FCTopBarStyle.Back || isOnImage
@@ -131,6 +135,7 @@ fun FCTopBar(
     val showsTrailing = style !is FCTopBarStyle.Search && (onTrailingAction != null || shareUrl != null)
     val trailing: @Composable () -> Unit = {
         TrailingButton(
+            isHighlighted = isTrailingActive,
             showsTrailing = showsTrailing,
             keepsTitleCentered = keepsTitleCentered,
             iconColor = iconColor,
@@ -324,6 +329,7 @@ private fun TrailingButton(
     showsBadge: Boolean,
     badgeCount: Int?,
     onTrailingAction: (() -> Unit)?,
+    isHighlighted: Boolean,
 ) {
     when {
         showsTrailing && shareUrl != null -> {
@@ -345,6 +351,7 @@ private fun TrailingButton(
         }
 
         showsTrailing && onTrailingAction != null -> {
+            val highlight = FestiCoreSemanticColor.fillNormal.color
             val badgeValue =
                 when {
                     badgeCount != null -> if (badgeCount > 0) "읽지 않은 알림 ${badgeCount}개" else ""
@@ -356,7 +363,10 @@ private fun TrailingButton(
                 iconSize = IconSize,
                 color = iconColor,
                 accessibilityLabel = accessibilityLabel,
-                modifier = Modifier.semantics { stateDescription = badgeValue },
+                modifier =
+                    Modifier
+                        .drawBehind { if (isHighlighted) drawCircle(highlight, radius = HighlightSize.toPx() / 2) }
+                        .semantics { stateDescription = badgeValue },
                 onClick = onTrailingAction,
             ) {
                 if (badgeCount != null && badgeCount > 0) {

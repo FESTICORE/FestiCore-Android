@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import io.festicore.feature.bearer.profile.ActionBar
 import io.festicore.feature.bearer.profile.BearerProfileState
 import io.festicore.feature.bearer.profile.BearerZoneButton
 import io.festicore.feature.bearer.profile.Helper
+import io.festicore.feature.bearer.profile.SectionDivider
 import io.festicore.feature.bearer.profile.SectionLabel
 import io.festicore.feature.bearer.profile.rememberImageBitmap
 import io.festicore.feature.bearer.profile.title
@@ -80,7 +82,6 @@ import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS `BearerRegisterView.Metric`(`BRV:470-475`): Figma S14 D 섹션 사이 28(S10과 같다), 라벨 · 내용 · 안내 사이 12, 완료 화면 히어로와 미리보기 사이 40
-private val SectionDividerHeight = 8.dp
 private val SectionSpacing = 24.dp
 private val GroupSpacing = 12.dp
 private val DoneSectionSpacing = 24.dp
@@ -107,11 +108,13 @@ fun BearerRegisterScreen(
     onBackRequested: () -> Unit,
     onCloseRequested: () -> Unit,
     modifier: Modifier = Modifier,
+    onPlanRequested: (festivalId: String) -> Unit = {},
 ) {
     TrackScreen(AnalyticsScreen.BearerRegister)
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
+            is BearerRegisterSideEffect.PlanRequested -> onPlanRequested(sideEffect.festivalId)
             is BearerRegisterSideEffect.Registered -> onRegistered(sideEffect.flagId, sideEffect.festivalId)
             is BearerRegisterSideEffect.PackRequested -> onPackRequested(sideEffect.festivalId)
             is BearerRegisterSideEffect.Finished -> onFinished(sideEffect.festivalId)
@@ -150,6 +153,9 @@ fun BearerRegisterScreen(
                 onTagTapped = viewModel::onTagTapped,
                 onZoneTapped = viewModel::onZoneTapped,
                 onPlanVisibleChanged = viewModel::onPlanVisibleChanged,
+                onPlanTapped = viewModel::onPlanTapped,
+                onInviteTapped = viewModel::onInviteTapped,
+                onPhotoCancelTapped = viewModel::onPhotoCancelTapped,
                 onPhotoTapped = {
                     photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
@@ -174,6 +180,9 @@ data class BearerRegisterCallbacks(
     val onTagTapped: (BearerFlagTag) -> Unit = {},
     val onZoneTapped: (String) -> Unit = {},
     val onPlanVisibleChanged: (Boolean) -> Unit = {},
+    val onPlanTapped: () -> Unit = {},
+    val onInviteTapped: () -> Unit = {},
+    val onPhotoCancelTapped: () -> Unit = {},
     val onPhotoTapped: () -> Unit = {},
     val onSaveTapped: () -> Unit = {},
     val onClaimTapped: () -> Unit = {},
@@ -222,7 +231,7 @@ private fun ColumnScope.FormContent(state: BearerRegisterState, callbacks: Beare
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         Header()
-        PhotoSection(state, callbacks.onPhotoTapped)
+        PhotoSection(state, if (state.upload != null) callbacks.onPhotoCancelTapped else callbacks.onPhotoTapped)
         FCTextField(
             text = state.form.name,
             onTextChange = callbacks.onNameChanged,
@@ -243,9 +252,9 @@ private fun ColumnScope.FormContent(state: BearerRegisterState, callbacks: Beare
         if (state.zones.isNotEmpty()) {
             ZoneSection(state, callbacks.onZoneTapped)
         }
-        SettingSection(state, callbacks.onPlanVisibleChanged)
+        SettingSection(state, callbacks)
         // Figma S10: 깃발 프로필을 먼저 쓰고 굵은 구분선 아래에서 페스티벌을 고른다.
-        Box(Modifier.fillMaxWidth().height(SectionDividerHeight).background(FestiCoreSemanticColor.fillNormal.color))
+        SectionDivider()
         FestivalSection(state, callbacks)
         // iOS `.frame(maxWidth: .infinity)`: 버튼은 제 폭, 가운데
         FCButton(
@@ -267,7 +276,11 @@ private fun ColumnScope.FormContent(state: BearerRegisterState, callbacks: Beare
     }
     ActionBar {
         FCPrimaryButton(
-            title = if (state.isSaving) "만드는 중이에요" else "등록하고 기수 시작하기",
+            title = when {
+                state.upload != null -> "사진 올리는 중이에요"
+                state.isSaving -> "만드는 중이에요"
+                else -> "등록하고 기수 시작하기"
+            },
             isEnabled = state.canSave,
             onClick = callbacks.onSaveTapped,
         )
@@ -301,6 +314,7 @@ private fun FestivalSection(state: BearerRegisterState, callbacks: BearerRegiste
         festivals = state.festivals,
         selectedFestivalIds = state.selectedIds,
         subtitle = "여러 개 선택할 수 있어요",
+        isQuestion = true,
         failedMessage = "깃발을 만들 수 있는 페스티벌을 불러오지 못했어요.",
         helper = { "내 팩 최신 3개, 다른 페스티벌 최신 3개까지 보여요. 나중에 프로필 수정에서 더 추가할 수 있어요." },
         onFestivalTapped = callbacks.onFestivalTapped,
@@ -312,10 +326,18 @@ private fun FestivalSection(state: BearerRegisterState, callbacks: BearerRegiste
 @Composable
 private fun PhotoSection(state: BearerRegisterState, onPhotoTapped: () -> Unit) {
     val image = rememberImageBitmap(state.photoData, PickerPhotoSize)
+    val placeholder = ColorPainter(FestiCoreSemanticColor.fillNormal.color)
     // 프로필 사진 칸과 같은 배치: 사진 칸 아래 M8에 실패 안내(Android 보완)
     Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM8)) {
         FCPhotoPicker(
-            state = if (image != null) FCPhotoPickerState.Filled(image = BitmapPainter(image)) else FCPhotoPickerState.Empty,
+            state = when {
+                // 사진을 디코딩하기 전에도 진행률 · 취소를 보인다.
+                state.upload != null -> FCPhotoPickerState.Uploading(image?.let(::BitmapPainter) ?: placeholder, state.upload.progress)
+
+                image == null -> FCPhotoPickerState.Empty
+
+                else -> FCPhotoPickerState.Filled(image = BitmapPainter(image))
+            },
             onClick = onPhotoTapped,
         )
         state.photoError?.let { message ->
@@ -370,15 +392,21 @@ private fun ZoneSection(state: BearerRegisterState, onZoneTapped: (String) -> Un
 }
 
 @Composable
-private fun SettingSection(state: BearerRegisterState, onPlanVisibleChanged: (Boolean) -> Unit) {
+private fun SettingSection(state: BearerRegisterState, callbacks: BearerRegisterCallbacks) {
     Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
         SectionLabel(title = "오늘 계획 · 함께하는 기수", count = null)
-        // iOS: 행 하나를 모서리 16으로 자르고 1pt 테두리를 두른다(`BRV:294-308`).
+        // Figma S14 D Card: 모서리 16 안에 행을 자르고 1pt 테두리를 두른다.
         val shape = RoundedCornerShape(FestiCoreRadius.r16)
         Column(modifier = Modifier.fillMaxWidth().clip(shape).border(CardBorderWidth, FestiCoreSemanticColor.lineNormal.color, shape)) {
-            FCListRow(label = "팔로워에게 오늘 계획 보여주기", isOn = state.form.planVisible, onIsOnChange = onPlanVisibleChanged)
+            FCListRow(
+                label = "오늘 계획",
+                value = if (state.form.plan.isEmpty()) "고르기" else "${state.form.plan.size}개 선택",
+                onClick = callbacks.onPlanTapped,
+            )
+            FCListRow(label = "팔로워에게 오늘 계획 보여주기", isOn = state.form.planVisible, onIsOnChange = callbacks.onPlanVisibleChanged)
+            FCListRow(label = "공동 기수 초대", value = "0 / 3명", onClick = callbacks.onInviteTapped)
         }
-        Helper("오늘 계획과 공동 기수 초대는 깃발을 만든 뒤 깃발 프로필에서 고를 수 있어요.")
+        Helper("오늘 계획은 내 일정에서 고른 셋이 그대로 보여요.")
     }
 }
 
@@ -491,6 +519,42 @@ private fun RegisterAlert(alert: BearerRegisterAlert, onDismiss: () -> Unit) {
                     FCDialogItem(
                         title = "공동 기수 초대 코드",
                         message = "${alert.code}\n24시간 안에 함께할 기수가 기수 인증 코드에 입력하면 돼요.",
+                        confirmTitle = "확인",
+                        cancelTitle = "닫기",
+                        onConfirm = {},
+                    )
+
+                BearerRegisterAlert.InviteAfterRegister ->
+                    FCDialogItem(
+                        title = "공동 기수 초대",
+                        message = "깃발을 등록하면 초대 코드를 바로 만들어 드려요",
+                        confirmTitle = "확인",
+                        cancelTitle = "닫기",
+                        onConfirm = {},
+                    )
+
+                BearerRegisterAlert.PlanNeedsPack ->
+                    FCDialogItem(
+                        title = "오늘 계획",
+                        message = "팩을 받은 페스티벌에서 고를 수 있어요.",
+                        confirmTitle = "확인",
+                        cancelTitle = "닫기",
+                        onConfirm = {},
+                    )
+
+                BearerRegisterAlert.PlanLoading ->
+                    FCDialogItem(
+                        title = "오늘 계획",
+                        message = "시간표를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.",
+                        confirmTitle = "확인",
+                        cancelTitle = "닫기",
+                        onConfirm = {},
+                    )
+
+                BearerRegisterAlert.PlanLoadFailed ->
+                    FCDialogItem(
+                        title = "오늘 계획",
+                        message = "시간표를 불러오지 못했어요. 다시 눌러 주세요.",
                         confirmTitle = "확인",
                         cancelTitle = "닫기",
                         onConfirm = {},

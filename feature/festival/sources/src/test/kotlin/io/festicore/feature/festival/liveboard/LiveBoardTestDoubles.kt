@@ -144,7 +144,7 @@ internal class FakeBoardSelectionUseCase : FestivalBoardSelectionUseCase {
 internal class FakePreferenceUseCase : FestivalLiveBoardPreferenceUseCase {
     val excluded = mutableSetOf<String>()
 
-    override suspend fun consumeLockScreenGuide(): Boolean = false
+    override suspend fun consumeLockScreenGuide(festivalId: String, setId: String): Boolean = false
 
     override suspend fun excludedSwitcherFestivalIds(): Set<String> = excluded.toSet()
 

@@ -61,8 +61,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import kotlin.math.roundToInt
 
-private val RowHeight = 68.dp
-private val ListMaxHeight = 204.dp
+private val RowHeight = 70.dp
+private val ListMaxHeight = 210.dp
 private val PosterSize = 44.dp
 private val CheckSize = 20.dp
 private val ChevronSize = 16.dp
@@ -84,7 +84,16 @@ internal fun FestivalSwitcherSheet(
     showsRemovedToast: Boolean = false,
 ) {
     TrackScreen(AnalyticsScreen.FestivalSwitcher)
-    FCSheet(item = items, onDismissRequest = onDismissRequest) { festivals ->
+    // Figma S01 A4-2: 지움 안내 토스트는 시트 바로 위 바깥에 뜬다.
+    FCSheet(
+        item = items,
+        onDismissRequest = onDismissRequest,
+        accessory = {
+            FCToastOverlay(visible = showsRemovedToast) {
+                FCToast(FCToastItem(icon = R.drawable.ic_bookmark_16, message = "내가 예매한 페스티벌에서 제외했어요"))
+            }
+        },
+    ) { festivals ->
         Box {
             Column(
                 modifier =
@@ -164,9 +173,6 @@ internal fun FestivalSwitcherSheet(
                         colorFilter = ColorFilter.tint(FestiCoreSemanticColor.labelNeutral.color),
                     )
                 }
-            }
-            FCToastOverlay(visible = showsRemovedToast, modifier = Modifier.align(Alignment.TopCenter)) {
-                FCToast(FCToastItem(icon = R.drawable.ic_bookmark_16, message = "내가 예매한 페스티벌에서 제외했어요"))
             }
         }
     }

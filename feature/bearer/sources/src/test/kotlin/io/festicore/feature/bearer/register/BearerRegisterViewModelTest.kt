@@ -4,8 +4,11 @@ import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalOption
+import io.festicore.domain.bearer.entity.BearerFlagPhoto
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
+import io.festicore.domain.bearer.entity.BearerInvite
+import io.festicore.domain.bearer.entity.BearerPhotoUploadEvent
 import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.bearer.entity.BearerRegisterRequest
 import io.festicore.domain.bearer.entity.BearerZone
@@ -19,9 +22,17 @@ import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.orbitmvi.orbit.test.test
@@ -59,7 +70,7 @@ class BearerRegisterViewModelTest {
                 FestivalCatalogItem(id = "fst_late", name = "늦은 페스티벌", firstDate = "2027-01-10", lastDate = null, packVersion = 1),
             )
 
-        val wonder = BearerFestivalOption(id = "fst_wonder", name = "원더리벳 2026", dateText = "11/20-22", hasPack = false)
+        val wonder = BearerFestivalOption(id = "fst_wonder", name = "원더리벳 2026", dateText = "11/20–22", hasPack = false)
 
         val change =
             BearerProfileChange(name = "호락호락", bio = "", tags = listOf(BearerFlagTag.Newbie), planVisible = true, homeZoneId = null)
@@ -104,11 +115,11 @@ class BearerRegisterViewModelTest {
             )
 
         assertEquals(
-            listOf(BearerFestivalOption(id = "fst_busan", name = "부산국제록페스티벌 2026", dateText = "11/30-12/1", hasPack = true)),
+            listOf(BearerFestivalOption(id = "fst_busan", name = "부산국제록페스티벌 2026", dateText = "11/30–12/1", hasPack = true)),
             options.received,
         )
         assertEquals(listOf("fst_wonder", "fst_seoul", "fst_late"), options.upcoming.map { it.id })
-        assertEquals("원더리벳 2026 · 11/20-22", options.upcoming.first().title)
+        assertEquals("원더리벳 2026 · 11/20–22", options.upcoming.first().title)
         assertEquals("1/10", options.upcoming.last().dateText)
     }
 
@@ -172,7 +183,8 @@ class BearerRegisterViewModelTest {
             val loaded = awaitState()
             assertEquals("fst_wonder", loaded.selectedFestivalId)
             assertEquals(true, loaded.selectedFestival?.hasPack)
-            expectState { copy(zones = zones) }
+            expectState { copy(packLoad = BearerPackLoad.Loading) }
+            expectState { copy(zones = zones, packLoad = BearerPackLoad.Ready) }
         }
     }
 
@@ -323,6 +335,220 @@ class BearerRegisterViewModelTest {
             containerHost.onPhotoPicked(data)
             expectState { copy(photoData = data, photoError = null) }
         }
+    }
+
+    // MARK: - 시안 대로(오늘 계획 · 공동 기수 초대 · 사진 업로드)
+
+    private val other = BearerFestivalOption(id = "fst_other", name = "다른 페스티벌", dateText = null, hasPack = false)
+
+    private fun packState(hasPack: Boolean = true) = BearerRegisterState(
+        festivals = BearerFestivalList(load = BearerFestivalLoad.Loaded, upcoming = listOf(wonder.copy(hasPack = hasPack), other)),
+        selectedFestivalId = "fst_wonder",
+        form = BearerRegisterForm(name = "호락호락"),
+    )
+
+    private fun registering(
+        requests: MutableList<BearerProfileChange> = mutableListOf(),
+        register: suspend () -> BearerClaim = { claim },
+        invites: MutableList<String> = mutableListOf(),
+        upload: () -> Flow<BearerPhotoUploadEvent> = { emptyFlow() },
+    ) = FakeBearerUseCase(
+        onMakeRegisterRequest = { _, sent ->
+            requests += sent
+            request
+        },
+        onRegister = { register() },
+        onUploadPhoto = { _, _ -> upload() },
+        onInviteCoBearer = { flagId ->
+            invites += flagId
+            BearerInvite(code = "ABC123", expiresAt = now)
+        },
+    )
+
+    private suspend fun TestScope.run(
+        useCase: FakeBearerUseCase,
+        initial: BearerRegisterState,
+        block: suspend (BearerRegisterViewModel, () -> BearerRegisterState) -> Unit,
+    ) {
+        val target = viewModel(useCase = useCase)
+        target.test(this, initialState = initial) {
+            block(target) {
+                testScheduler.runCurrent()
+                containerHost.container.stateFlow.value
+            }
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun planPickedForReceivedPackIsSentWithRegistration() = runTest {
+        val sent = mutableListOf<BearerProfileChange>()
+        run(registering(requests = sent), packState()) { target, state ->
+            target.onPlanTapped()
+            assertNull(state().alert)
+            target.onPlanChanged(listOf("set_1", "set_2"))
+            assertEquals(2, state().form.plan.size)
+            target.onSaveTapped()
+            state()
+        }
+        assertEquals(listOf("set_1", "set_2"), sent.single().plan)
+    }
+
+    @Test
+    fun emptyPlanIsNotSent() = runTest {
+        val sent = mutableListOf<BearerProfileChange>()
+        run(registering(requests = sent), packState()) { target, state ->
+            target.onSaveTapped()
+            state()
+        }
+        assertNull(sent.single().plan)
+    }
+
+    @Test
+    fun changingPrimaryFestivalClearsPlan() = runTest {
+        run(registering(), packState().copy(additionalFestivalIds = listOf("fst_other"))) { target, state ->
+            target.onPlanChanged(listOf("set_1"))
+            target.onFestivalTapped("fst_wonder")
+            assertEquals("fst_other", state().selectedFestivalId)
+            assertEquals(emptyList<String>(), state().form.plan)
+        }
+    }
+
+    @Test
+    fun planWithoutReceivedPackExplainsWhy() = runTest {
+        run(registering(), packState(hasPack = false)) { target, state ->
+            target.onPlanTapped()
+            assertEquals(BearerRegisterAlert.PlanNeedsPack, state().alert)
+        }
+    }
+
+    @Test
+    fun requestedInviteRunsOnceAfterRegistration() = runTest {
+        val invites = mutableListOf<String>()
+        run(registering(invites = invites), packState()) { target, state ->
+            target.onInviteTapped()
+            assertEquals(BearerRegisterAlert.InviteAfterRegister, state().alert)
+            assertEquals(emptyList<String>(), invites)
+            target.onSaveTapped()
+            assertEquals(BearerRegisterAlert.Invite(code = "ABC123"), state().alert)
+            target.onAlertDismissed()
+            state()
+        }
+        assertEquals(listOf("flg_9"), invites)
+    }
+
+    @Test
+    fun inviteIsNotIssuedWithoutRequest() = runTest {
+        val invites = mutableListOf<String>()
+        run(registering(invites = invites), packState()) { target, state ->
+            target.onSaveTapped()
+            assertNotNull(state().completion)
+        }
+        assertEquals(emptyList<String>(), invites)
+    }
+
+    @Test
+    fun inviteIsNotIssuedWhenRegistrationFails() = runTest {
+        val invites = mutableListOf<String>()
+        run(registering(invites = invites, register = { throw BearerError.Offline() }), packState()) { target, state ->
+            target.onInviteTapped()
+            target.onSaveTapped()
+            assertNotNull(state().saveError)
+            assertNull(state().completion)
+        }
+        assertEquals(emptyList<String>(), invites)
+    }
+
+    @Test
+    fun photoUploadShowsProgressThenCompletionOnSuccess() = assertUpload(succeeds = true)
+
+    @Test
+    fun photoUploadFailureStillShowsCompletion() = assertUpload(succeeds = false)
+
+    private fun assertUpload(succeeds: Boolean) = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val upload = {
+            flow {
+                emit(BearerPhotoUploadEvent.Progress(0.5))
+                gate.await()
+                if (!succeeds) throw BearerError.Unavailable()
+                emit(BearerPhotoUploadEvent.Completed(BearerFlagPhoto(photoUrl = null, thumbnailUrl = null)))
+            }
+        }
+        run(registering(upload = upload), packState().copy(photoData = byteArrayOf(1))) { target, state ->
+            target.onSaveTapped()
+            assertEquals(0.5, state().upload?.progress)
+            assertNull(state().completion)
+            gate.complete(Unit)
+            val expected = if (succeeds) BearerRegisterPhoto.Uploaded else BearerRegisterPhoto.Failed
+            assertEquals(expected, state().completion?.photo)
+            assertNull(state().upload)
+        }
+    }
+
+    @Test
+    fun cancellingUploadShowsCompletionAndSavingAgainDoesNotRegisterTwice() = runTest {
+        var registrations = 0
+        val upload = { flow<BearerPhotoUploadEvent> { awaitCancellation() } }
+        val useCase = registering(
+            register = {
+                registrations += 1
+                claim
+            },
+            upload = upload,
+        )
+        run(useCase, packState().copy(photoData = byteArrayOf(1))) { target, state ->
+            target.onSaveTapped()
+            assertNotNull(state().upload)
+            target.onSaveTapped()
+            state()
+            target.onPhotoCancelTapped()
+            assertEquals(BearerRegisterPhoto.Failed, state().completion?.photo)
+        }
+        assertEquals(1, registrations)
+    }
+
+    @Test
+    fun planPickerStaysClosedWhileSaving() = runTest {
+        run(registering(), packState().copy(isSaving = true)) { target, state ->
+            target.onPlanTapped()
+            assertNull(state().alert)
+        }
+    }
+
+    @Test
+    fun planPickerTellsLoadingApartFromNoSets() = runTest {
+        run(registering(), packState().copy(packLoad = BearerPackLoad.Loading)) { target, state ->
+            target.onPlanTapped()
+            assertEquals(BearerRegisterAlert.PlanLoading, state().alert)
+        }
+    }
+
+    @Test
+    fun planPickerExplainsFailedPackLoad() = runTest {
+        run(registering(), packState().copy(packLoad = BearerPackLoad.Failed)) { target, state ->
+            target.onPlanTapped()
+            assertEquals(BearerRegisterAlert.PlanLoadFailed, state().alert)
+        }
+    }
+
+    @Test
+    fun systemBackOnCompletionFinishesFlow() = runTest {
+        val done = packState().copy(completion = BearerRegisterCompletion(claim = claim, festival = wonder))
+        viewModel().test(this, initialState = done) {
+            containerHost.onBackTapped()
+            expectSideEffect(BearerRegisterSideEffect.Finished(festivalId = "fst_wonder"))
+        }
+    }
+
+    @Test
+    fun festivalDateTextUsesEnDash() {
+        fun text(first: String, last: String?) = BearerRegisterViewModel.dateText(
+            FestivalCatalogItem(id = "f", name = "f", firstDate = first, lastDate = last, packVersion = 1),
+        )
+        assertEquals("6/20–21", text("2027-06-20", "2027-06-21"))
+        assertEquals("6/20", text("2027-06-20", "2027-06-20"))
+        assertEquals("11/30–12/1", text("2026-11-30", "2026-12-01"))
     }
 }
 

@@ -157,7 +157,7 @@ private fun RoleCard(
                 .background(FestiCoreSemanticColor.backgroundNormal.color)
                 .border(
                     width = if (isSelected) SelectedBorderWidth else BorderWidth,
-                    color = if (isSelected) FestiCoreSemanticColor.primaryNormal.color else FestiCoreSemanticColor.lineNormal.color,
+                    color = if (isSelected) FestiCoreSemanticColor.secondaryNormal.color else FestiCoreSemanticColor.lineNormal.color,
                     shape = shape,
                 ).semantics { selected = isSelected }
                 .clickable(role = Role.Button, onClick = onClick)

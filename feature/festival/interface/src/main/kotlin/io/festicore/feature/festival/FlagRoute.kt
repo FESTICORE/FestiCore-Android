@@ -30,6 +30,8 @@ sealed interface FlagRoute : NavKey {
     data class BearerBoard(
         val festivalId: String,
         val flagId: String,
+        /** 보드를 열면서 존 시트(시작 전이면 올리기)까지 연다. */
+        val opensZonePicker: Boolean = false,
     ) : FlagRoute
 }
 

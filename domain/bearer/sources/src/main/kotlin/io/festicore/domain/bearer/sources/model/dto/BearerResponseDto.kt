@@ -70,6 +70,13 @@ internal data class BearerBoardDataDto(
     val groupId: String? = null,
     val groupFollowerCount: Int? = null,
     val festivals: List<BearerFlagFestivalDto>? = null,
+    val lastPlace: BearerLastPlaceDto? = null,
+)
+
+@Serializable
+internal data class BearerLastPlaceDto(
+    val zoneId: String? = null,
+    val zoneLabel: String? = null,
 )
 
 /** 코드 인증 · 등록 응답 `data`. iOS `BearerClaimDataDTO`. */

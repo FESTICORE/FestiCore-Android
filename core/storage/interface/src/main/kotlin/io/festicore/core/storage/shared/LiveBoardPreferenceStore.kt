@@ -12,8 +12,8 @@ interface LiveBoardPreferenceStore {
 
     suspend fun excludeSwitcherFestival(festivalId: String)
 
-    /** 첫 내 일정의 잠금화면 안내를 아직 보이지 않았으면 true를 돌려주고 보인 것으로 남긴다. */
-    suspend fun consumeLockScreenGuide(): Boolean
+    /** 이 공연의 잠금화면 안내를 아직 보이지 않았으면 true를 돌려주고 보인 것으로 남긴다. */
+    suspend fun consumeLockScreenGuide(festivalId: String, setId: String): Boolean
 
     suspend fun saveSelectedFestivalId(festivalId: String)
 

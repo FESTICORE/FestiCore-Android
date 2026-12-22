@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -304,7 +305,7 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
             )
         }
         if (state.isEditMode) {
-            Box(Modifier.fillMaxWidth().height(SectionDividerHeight).background(FestiCoreSemanticColor.fillNormal.color))
+            SectionDivider()
             FestivalSection(state, callbacks)
         }
         if (state.canDeleteFlag) {
@@ -424,7 +425,7 @@ private fun AddFestivalSheet(sheet: BearerAddFestivalSheet?, callbacks: BearerPr
             when {
                 options == null -> FCSkeletonView(FCSkeletonShape.Round(), Modifier.fillMaxWidth().height(FestivalRowHeight))
 
-                options.isEmpty() -> Helper("추가할 수 있는 페스티벌이 없어요")
+                options.isEmpty() -> Helper("추가할 페스티벌이 없어요.")
 
                 else -> Column {
                     options.forEach { option ->
@@ -659,6 +660,21 @@ internal fun ActionBar(content: @Composable ColumnScope.() -> Unit) {
         verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
+    )
+}
+
+/** Figma S10 굵은 구분선. 본문 좌우 여백 16을 넘어 화면 끝까지 그린다. */
+@Composable
+internal fun SectionDivider() {
+    Box(
+        Modifier
+            .layout { measurable, constraints ->
+                val inset = FestiCoreSpacing.paddingP16.roundToPx()
+                val width = constraints.maxWidth + inset * 2
+                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-inset, 0) }
+            }.height(SectionDividerHeight)
+            .background(FestiCoreSemanticColor.fillNormal.color),
     )
 }
 

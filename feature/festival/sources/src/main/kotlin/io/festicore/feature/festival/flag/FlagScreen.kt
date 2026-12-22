@@ -249,7 +249,8 @@ private fun MyFlagBar(
             FCThumbnail(image = null, side = MyFlagThumbnail, cornerRadius = FestiCoreRadius.r12)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4), verticalAlignment = Alignment.CenterVertically) {
+            // Figma S04 A2: 태그와 이름 간격 6
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 FCTag("내 깃발", tone = FCTagTone.Lime)
                 Text(
                     text = flag.name,

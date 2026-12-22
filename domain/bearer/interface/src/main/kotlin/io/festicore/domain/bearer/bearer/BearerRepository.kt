@@ -1,6 +1,7 @@
 package io.festicore.domain.bearer.bearer
 
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
 import io.festicore.domain.bearer.entity.BearerFestivalTransferRequest
@@ -68,4 +69,7 @@ interface BearerRepository {
 
     /** 원래 기수만. 마지막 하나는 뺄 수 없다. */
     suspend fun removeFestival(flagId: String, festivalId: String)
+
+    /** 오늘 이 계정이 읽어 둔 보드. 없으면 null. */
+    suspend fun cachedBoard(flagId: String): BearerCachedBoard? = null
 }

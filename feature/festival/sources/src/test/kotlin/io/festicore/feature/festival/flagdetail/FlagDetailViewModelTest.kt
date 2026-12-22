@@ -418,6 +418,18 @@ class FlagDetailViewModelTest {
     }
 
     @Test
+    fun postLocationOpensBoardWithZonePicker() = runTest {
+        val initial = FlagDetailFixtures.loaded(FlagDetailFixtures.detail().copy(isBearer = true)).copy(bearerFestivalId = "fst_1")
+        val target = viewModel()
+        target.test(this, initialState = initial) {
+            target.onPostLocationTapped()
+            expectSideEffect(FlagDetailSideEffect.BearerBoardRequested("fst_1", "flg_1", opensZonePicker = true))
+            target.onBearerBoardTapped()
+            expectSideEffect(FlagDetailSideEffect.BearerBoardRequested("fst_1", "flg_1"))
+        }
+    }
+
+    @Test
     fun planRowsKeepBearerOrder() {
         val rows = FlagDetailPresentation.planRows(
             FlagDetailFixtures.loaded(FlagDetailFixtures.detail(plan = listOf("set_late", "set_missing", "set_now", "set_past"))),

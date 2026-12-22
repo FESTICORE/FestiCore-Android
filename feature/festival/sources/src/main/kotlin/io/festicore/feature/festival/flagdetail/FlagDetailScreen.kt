@@ -131,7 +131,7 @@ fun FlagDetailScreen(
     onPinChanged: () -> Unit = {},
     modifier: Modifier = Modifier,
     onFestivalTransferRequested: (flagId: String) -> Unit = {},
-    onBearerBoardRequested: (festivalId: String, flagId: String) -> Unit = { _, _ -> },
+    onBearerBoardRequested: (festivalId: String, flagId: String, opensZonePicker: Boolean) -> Unit = { _, _, _ -> },
     onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
     onBlockedListRequested: () -> Unit = {},
     onFlagDeleted: () -> Unit = { onBack() },
@@ -156,7 +156,11 @@ fun FlagDetailScreen(
 
             is FlagDetailSideEffect.FestivalTransferRequested -> onFestivalTransferRequested(sideEffect.flagId)
 
-            is FlagDetailSideEffect.BearerBoardRequested -> onBearerBoardRequested(sideEffect.festivalId, sideEffect.flagId)
+            is FlagDetailSideEffect.BearerBoardRequested -> onBearerBoardRequested(
+                sideEffect.festivalId,
+                sideEffect.flagId,
+                sideEffect.opensZonePicker,
+            )
 
             FlagDetailSideEffect.BlockedListRequested -> onBlockedListRequested()
 
@@ -202,6 +206,7 @@ fun FlagDetailScreen(
         onDeleteFlagConfirmed = viewModel::onDeleteFlagConfirmed,
         onInviteTapped = viewModel::onInviteTapped,
         onBearerBoardTapped = viewModel::onBearerBoardTapped,
+        onPostLocationTapped = viewModel::onPostLocationTapped,
         onEditProfileTapped = viewModel::onEditProfileTapped,
         onMyFestivalTapped = viewModel::onMyFestivalTapped,
         onInviteAlertDismissed = viewModel::onInviteAlertDismissed,
@@ -232,6 +237,7 @@ fun FlagDetailContent(
     onDeleteFlagConfirmed: () -> Unit = {},
     onInviteTapped: () -> Unit = {},
     onBearerBoardTapped: () -> Unit = {},
+    onPostLocationTapped: () -> Unit = {},
     onInviteAlertDismissed: () -> Unit = {},
     onEditProfileTapped: () -> Unit = {},
     onMyFestivalTapped: (BearerFlagFestival) -> Unit = {},
@@ -276,6 +282,7 @@ fun FlagDetailContent(
                         title = if (state.content == FlagDetailContent.Failed(FlagDetailFailure.Blocked)) "깃발" else detail?.name.orEmpty(),
                         trailingIcon = if (state.isMine) R.drawable.ic_ellipsis_24 else R.drawable.ic_share_nodes,
                         trailingAccessibilityLabel = if (state.isMine) "더보기" else "공유",
+                        isTrailingActive = isMenuOpen,
                         onBack = onBack,
                         onTrailingAction = when {
                             detail == null -> null
@@ -351,6 +358,7 @@ fun FlagDetailContent(
                             onDeleteFlagTapped = onDeleteFlagTapped,
                             onInviteTapped = onInviteTapped,
                             onBearerBoardTapped = onBearerBoardTapped,
+                            onPostLocationTapped = onPostLocationTapped,
                             onMyFestivalTapped = onMyFestivalTapped,
                         )
                     }
@@ -469,6 +477,7 @@ private fun Loaded(
     onDeleteFlagTapped: () -> Unit,
     onInviteTapped: () -> Unit,
     onBearerBoardTapped: () -> Unit,
+    onPostLocationTapped: () -> Unit,
     onMyFestivalTapped: (BearerFlagFestival) -> Unit,
 ) {
     Column(
@@ -508,7 +517,7 @@ private fun Loaded(
             verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP20),
         ) {
             if (state.isMine) {
-                MyNowCard(state, onBearerBoardTapped)
+                MyNowCard(state, onPostLocationTapped)
             } else {
                 NowCard(FlagDetailPresentation.nowCard(state))
             }

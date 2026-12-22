@@ -16,6 +16,7 @@ import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerFollowedFlag
 import io.festicore.domain.bearer.entity.BearerInvite
+import io.festicore.domain.bearer.entity.BearerLastPlace
 import io.festicore.domain.bearer.entity.BearerOwnedFlag
 import io.festicore.domain.bearer.entity.BearerPinnedFlag
 import io.festicore.domain.bearer.entity.BearerSet
@@ -108,6 +109,7 @@ internal fun BearerBoardDataDto.toDomain(imageUrl: BearerImageUrl): BearerBoard 
         profile = profile,
         status = status.toDomain(),
         followerCount = followerCount ?: profile.followerCount,
+        lastPlace = lastPlace?.let { BearerLastPlace(zoneId = it.zoneId, zoneLabel = it.zoneLabel) },
         coBearers = coBearers.orEmpty().map { it.toDomain() },
         hidden = hidden ?: false,
         restartUsedToday = restartUsedToday ?: false,

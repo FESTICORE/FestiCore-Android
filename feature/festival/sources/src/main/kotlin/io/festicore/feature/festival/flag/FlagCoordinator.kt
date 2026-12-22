@@ -59,8 +59,17 @@ class FlagCoordinator :
     }
 
     /** 상세 '기수 보드 열기'. 상세 위에 기수 보드를 하나만 쌓는다. */
-    fun openBearerBoard(festivalId: String, flagId: String) = intent {
-        reduce { state.copy(routes = state.routes.filterNot { it is FlagRoute.BearerBoard } + FlagRoute.BearerBoard(festivalId, flagId)) }
+    fun openBearerBoard(
+        festivalId: String,
+        flagId: String,
+        opensZonePicker: Boolean = false,
+    ) = intent {
+        reduce {
+            state.copy(
+                routes =
+                    state.routes.filterNot { it is FlagRoute.BearerBoard } + FlagRoute.BearerBoard(festivalId, flagId, opensZonePicker),
+            )
+        }
     }
 
     /** 상세 '깃발 프로필 수정'. 상세 위에 프로필 수정 화면을 하나만 쌓는다. */

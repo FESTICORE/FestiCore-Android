@@ -6,6 +6,7 @@ import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagStatus
+import io.festicore.domain.bearer.entity.BearerLastPlace
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
 import io.festicore.domain.bearer.entity.BearerZone
@@ -34,6 +35,8 @@ data class BearerBoardState(
     val loadFailed: Boolean = false,
     val current: BearerBoardCurrent? = null,
     val lastActivity: BearerActivity? = null,
+    /** 화면에서 마지막으로 본 위치(읽은 상태 · 옮긴 변경). 내리면 지금 위치가 비어 카드 · 다시 시작이 쓴다. */
+    val seenPlace: BearerLastPlace? = null,
     val pending: List<BearerStatusRequest> = emptyList(),
     val isOffline: Boolean = false,
     val isSendPaused: Boolean = false,
@@ -55,6 +58,21 @@ data class BearerBoardState(
     /** 직접 쓴 위치가 있으면 그 글자, 없으면 존 이름 */
     fun zoneName(current: BearerBoardCurrent): String? = current.zoneLabel ?: zoneName(current.zoneId)
 
+    /**
+     * 내린 깃발의 마지막 위치. 카드와 "다시 시작하기"가 같이 쓴다.
+     * 서버 `lastPlace`(그 응답을 읽은 내린 상태일 때만) → 지금 상태 → 마지막으로 본 위치 → 마지막으로 읽은 상태. 팩에 없는 존은 건너뛴다.
+     */
+    fun lastPosition(current: BearerBoardCurrent): BearerLastPlace? {
+        val last = board?.status
+        val place = board?.lastPlace.takeIf { last?.lifecycle == current.lifecycle && last.updatedAt == current.updatedAt }
+        return listOfNotNull(
+            place,
+            current.place,
+            seenPlace,
+            last?.let { BearerLastPlace(it.zoneId, it.zoneLabel) },
+        ).firstOrNull { it.zoneLabel != null || (it.zoneId != null && (zones.isEmpty() || zoneName(it.zoneId) != null)) }
+    }
+
     /** 아래 `FCBearerFooter`의 대기 건수 */
     val queuedCount: Int get() = pending.size
 
@@ -70,13 +88,19 @@ data class BearerBoardState(
         get() = current?.updatedBy?.takeIf { it.userId != viewerUserId }
 
     /** 서버 상태를 지금 상태로 받는다. iOS `adopt(_:into:)`. */
-    internal fun adopting(status: BearerFlagStatus): BearerBoardState =
-        copy(current = BearerBoardCurrent.of(status), lastActivity = status.activity ?: lastActivity)
+    internal fun adopting(status: BearerFlagStatus): BearerBoardState = copy(
+        current = BearerBoardCurrent.of(status),
+        lastActivity = status.activity ?: lastActivity,
+        seenPlace = BearerBoardCurrent.of(status).place ?: seenPlace,
+    )
 
     /** 보내지 못한 변경을 지금 상태 위에 차례로 얹는다. iOS `applyPending(_:)`. */
     internal fun applyingPending(): BearerBoardState {
         val base = current ?: return this
-        return copy(current = pending.fold(base) { acc, request -> acc.applying(request.change, request.clientAt) })
+        return pending.fold(this) { state, request ->
+            val next = (state.current ?: base).applying(request.change, request.clientAt)
+            state.copy(current = next, seenPlace = next.place ?: state.seenPlace)
+        }
     }
 }
 
@@ -90,6 +114,10 @@ data class BearerBoardCurrent(
     /** 존 대신 직접 쓴 위치 */
     val zoneLabel: String? = null,
 ) {
+    /** 존도 직접 쓴 위치도 없으면 null */
+    val place: BearerLastPlace?
+        get() = BearerLastPlace(zoneId, zoneLabel).takeIf { zoneId != null || zoneLabel != null }
+
     /** 변경 하나를 반영한다. 내가 바꾼 것이라 바꾼 사람은 지운다. iOS `apply(_:to:at:)`. */
     internal fun applying(change: BearerStatusChange, at: Instant): BearerBoardCurrent {
         val changed =
