@@ -64,7 +64,7 @@ fun FCPlanPrivate(
         )
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM2),
+            verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4),
         ) {
             BasicText(
                 text = title,
@@ -147,7 +147,7 @@ private fun LastRideColumn(
 ) {
     Column(
         modifier = modifier.semantics(mergeDescendants = true) {},
-        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM2),
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4),
     ) {
         BasicText(
             text = label,

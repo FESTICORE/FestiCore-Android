@@ -43,7 +43,7 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 
 private val Height = 56.dp
-private val Spacing = 10.dp
+private val Spacing = 12.dp
 private val IconSize = 20.dp
 private val InputHeight = 40.dp
 private val InputRadius = 10.dp

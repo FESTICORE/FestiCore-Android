@@ -21,7 +21,7 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 
 private val IconSize = 36.dp
-private val VerticalPadding = 48.dp
+private val VerticalPadding = 24.dp
 
 /** 검색 결과가 없을 때 보여 주는 안내. [message]는 iOS `message(_:)` 설정이다. */
 @Composable

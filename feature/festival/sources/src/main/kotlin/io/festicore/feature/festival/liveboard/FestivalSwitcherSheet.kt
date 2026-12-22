@@ -251,7 +251,7 @@ private fun SwitcherRow(
         Box(modifier = Modifier.size(PosterSize).clip(RoundedCornerShape(FestiCoreRadius.r12))) {
             FestivalPoster(url = festival.thumbnailUrl, imageRevision = 0)
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM2)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4)) {
             Text(
                 text = festival.name,
                 style = FestiCoreTextStyle.baseCalloutMedium.textStyle,

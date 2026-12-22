@@ -90,9 +90,9 @@ import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS `BearerProfileView.Metric`: Figma S10 섹션 사이 28, 라벨 · 내용 · 안내 사이 12, 완료 화면 히어로와 미리보기 사이 40
-private val SectionSpacing = 28.dp
+private val SectionSpacing = 24.dp
 private val GroupSpacing = 12.dp
-private val DoneSectionSpacing = 40.dp
+private val DoneSectionSpacing = 24.dp
 
 // iOS 스켈레톤 높이 64 · 88×88 · 52(`BPV:123-126`), 카드 테두리 1, 미리보기 자리표시 아이콘 20
 private val SkeletonHeaderHeight = 64.dp

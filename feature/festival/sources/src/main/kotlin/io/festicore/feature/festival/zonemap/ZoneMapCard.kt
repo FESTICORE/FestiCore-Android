@@ -44,7 +44,7 @@ import io.festicore.ui.designkit.typography.textStyle
 private val CardIcon = 20.dp
 private val CardIconWrap = 36.dp
 private val InfoIcon = 16.dp
-private val TitleSpacing = 2.dp
+private val TitleSpacing = 4.dp
 private val StackSpacing = 4.dp
 private val HeaderGap = 4.dp
 private val InfoBottomGap = 8.dp

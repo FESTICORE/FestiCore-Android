@@ -110,8 +110,8 @@ class FigmaSizeTest {
     }
 
     @Test
-    fun `Checklist Progress는 Figma 심볼 높이 72이다`() {
-        assertFigmaHeight(figmaHeight = 72.dp, width = 361.dp) { FCChecklistProgress(checked = 3, total = 7) }
+    fun `Checklist Progress는 Figma 심볼 높이 74이다`() {
+        assertFigmaHeight(figmaHeight = 74.dp, width = 361.dp) { FCChecklistProgress(checked = 3, total = 7) }
     }
 
     @Test

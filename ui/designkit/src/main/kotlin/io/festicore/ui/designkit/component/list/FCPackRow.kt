@@ -58,7 +58,7 @@ fun FCPackRow(
         FCThumbnail(image, side = ThumbnailSize)
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM2),
+            verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4),
         ) {
             BasicText(
                 text = name,

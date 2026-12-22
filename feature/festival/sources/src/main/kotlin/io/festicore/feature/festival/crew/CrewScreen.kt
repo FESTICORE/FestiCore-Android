@@ -89,7 +89,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 
 /** iOS `FestivalCrewView.Metric` · `FestivalCrewMenuView.Metric`. 토큰에 없는 화면 고유 값만 둔다. */
 private val SummaryHeight = 40.dp
-private val StatusSpacing = 10.dp
+private val StatusSpacing = 12.dp
 private val EmptyBadgeSize = 48.dp
 private val EmptyIconSize = 24.dp
 private val SkeletonHeight = 322.dp

@@ -53,7 +53,7 @@ import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS `BearerClaimView.Metric`: Figma S13 F~I 제목과 코드 사이 32, 안내 줄 사이 6
-private val SectionSpacing = 32.dp
+private val SectionSpacing = 24.dp
 private val NoticeSpacing = 6.dp
 
 // iOS `.tint(.clear)`: 투명 입력창의 커서 · 선택 손잡이를 감춘다.

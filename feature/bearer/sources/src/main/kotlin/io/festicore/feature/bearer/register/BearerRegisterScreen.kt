@@ -79,9 +79,9 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS `BearerRegisterView.Metric`(`BRV:470-475`): Figma S14 D 섹션 사이 28(S10과 같다), 라벨 · 내용 · 안내 사이 12, 완료 화면 히어로와 미리보기 사이 40
 private val SectionDividerHeight = 8.dp
-private val SectionSpacing = 28.dp
+private val SectionSpacing = 24.dp
 private val GroupSpacing = 12.dp
-private val DoneSectionSpacing = 40.dp
+private val DoneSectionSpacing = 24.dp
 
 // iOS 설정 카드 테두리 1(`BRV:304-307`). 페스티벌 스켈레톤 높이 44(`BRV:161`)는 `BearerFestivalPicker`에 있다.
 private val CardBorderWidth = 1.dp
