@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -35,6 +36,7 @@ import io.festicore.ui.designkit.component.label.FCStatusChip
 import io.festicore.ui.designkit.component.label.FCStatusChipStatus
 import io.festicore.ui.designkit.component.label.FCTag
 import io.festicore.ui.designkit.component.label.FCTagTone
+import io.festicore.ui.designkit.tokens.FestiCoreRadius
 import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
 import io.festicore.ui.designkit.tokens.FestiCoreState
@@ -163,7 +165,7 @@ fun FCFlagHero(
                     Modifier
                         .align(Alignment.TopStart)
                         .padding(FestiCoreSpacing.paddingP16)
-                        .background(FestiCoreSemanticColor.staticLime.color, CircleShape)
+                        .background(FestiCoreSemanticColor.staticLime.color, RoundedCornerShape(FestiCoreRadius.r8))
                         .padding(horizontal = FestiCoreSpacing.paddingP8, vertical = FestiCoreSpacing.paddingP4),
                 horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
                 verticalAlignment = Alignment.CenterVertically,

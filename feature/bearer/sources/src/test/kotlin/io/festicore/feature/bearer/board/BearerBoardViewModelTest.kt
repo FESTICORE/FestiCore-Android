@@ -343,24 +343,17 @@ class BearerBoardViewModelTest {
                 )
             }
             containerHost.onZonePicked("zone_a")
-            expectState {
-                copy(
-                    sheet = BearerBoardSheet.StartActivity(zoneId = "zone_a"),
-                    destination = BearerBoardDestination.ActivityPicker(selected = null),
-                )
-            }
-            containerHost.onActivityPicked(BearerActivity.Sing)
             testScheduler.runCurrent()
             assertNull(state.destination)
             assertNull(state.sheet)
             assertEquals(BearerFlagLifecycle.Active, state.current?.lifecycle)
             assertEquals("zone_a", state.current?.zoneId)
-            assertEquals(BearerActivity.Sing, state.current?.activity)
-            assertEquals(BearerActivity.Sing, state.lastActivity)
+            assertEquals(BearerActivity.Slam, state.current?.activity)
+            assertEquals(BearerActivity.Slam, state.lastActivity)
             assertEquals(
                 listOf(
                     BearerStatusRequest(
-                        change = BearerStatusChange.Start(zoneId = "zone_a", activity = BearerActivity.Sing),
+                        change = BearerStatusChange.Start(zoneId = "zone_a", activity = BearerActivity.Slam),
                         idempotencyKey = "key-1",
                         clientAt = now,
                     ),

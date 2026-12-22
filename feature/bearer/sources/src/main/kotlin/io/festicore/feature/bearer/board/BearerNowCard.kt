@@ -68,7 +68,6 @@ private const val RIPPLE_ALPHA = 0.12f
 private const val OUTER_ALPHA = 0.08f
 private const val MIDDLE_ALPHA = 0.14f
 private const val INNER_ALPHA = 0.24f
-private const val CORE_BORDER_ALPHA = 0.6f
 
 internal data class BearerNowCardText(
     val label: String,
@@ -154,7 +153,7 @@ internal fun BearerNowCard(
             BearerFlagLifecycle.Active, BearerFlagLifecycle.Resting -> {
                 PostButton(onClick = callbacks.onZoneTapped)
                 // 원 버튼의 읽기 라벨과 같아 따로 읽지 않는다.
-                CardText("위치 올리기", FestiCoreTextStyle.baseBodyMedium, FestiCoreSemanticColor.labelStrong, Modifier.clearAndSetSemantics {})
+                CardText("위치 올리기", FestiCoreTextStyle.baseBodyBold, FestiCoreSemanticColor.labelStrong, Modifier.clearAndSetSemantics {})
                 CardText("누르면 존을 고르고 바로 팔로워에게 알려요", FestiCoreTextStyle.baseFootnoteRegular, FestiCoreSemanticColor.labelAssistive)
             }
 
@@ -221,8 +220,8 @@ private fun PostButton(onClick: () -> Unit) {
             modifier =
                 Modifier
                     .size(CoreSize)
-                    .background(FestiCoreSemanticColor.backgroundNormal.color, CircleShape)
-                    .border(CoreBorder, lime.copy(alpha = CORE_BORDER_ALPHA), CircleShape),
+                    .background(FestiCoreSemanticColor.backgroundElevated.color, CircleShape)
+                    .border(CoreBorder, lime, CircleShape),
             contentAlignment = Alignment.Center,
         ) { FlagIcon(FestiCoreSemanticColor.staticLime) }
     }
@@ -267,7 +266,7 @@ private fun StateCircle(isDashed: Boolean) {
                 Modifier
                     .size(CoreSize)
                     .background(
-                        if (isDashed) FestiCoreSemanticColor.backgroundNormal.color else FestiCoreSemanticColor.fillNormal.color,
+                        if (isDashed) FestiCoreSemanticColor.backgroundElevated.color else FestiCoreSemanticColor.fillNormal.color,
                         CircleShape,
                     ),
             contentAlignment = Alignment.Center,

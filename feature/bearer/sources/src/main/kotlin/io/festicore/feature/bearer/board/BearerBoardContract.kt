@@ -136,16 +136,6 @@ sealed interface BearerBoardSheet {
     data object ChangeActivity : BearerBoardSheet
 
     data object StartZone : BearerBoardSheet
-
-    data class StartActivity(
-        val zoneId: String?,
-        val zoneLabel: String? = null,
-    ) : BearerBoardSheet
-
-    data class RestartActivity(
-        val zoneId: String?,
-        val zoneLabel: String? = null,
-    ) : BearerBoardSheet
 }
 
 /** 지금 띄운 시트 · 팝업. iOS `BearerBoardFeature.Destination`(존 시트 · 활동 시트는 iOS에서도 고르면 알리기만 하는 Feature라 값만 둔다). */
