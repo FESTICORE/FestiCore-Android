@@ -63,6 +63,8 @@ class TimetableViewModel(
     private val notificationSettingsUseCase: FestivalNotificationSettingsUseCase,
     /** 기기에서 이 앱의 알림이 켜져 있는지(iOS `notificationSettingsUseCase.permission()`). */
     private val notificationsAllowed: () -> Boolean,
+    /** 잠금화면 안내를 지금 보여야 하면 true. 한 번만 true다. */
+    private val takeLockScreenGuide: suspend () -> Boolean = { false },
 ) : ViewModel(),
     OrbitContainerHost<TimetableState, TimetableState, TimetableSideEffect> {
     override val container: OrbitContainer<TimetableState, TimetableState, TimetableSideEffect> =
@@ -253,6 +255,7 @@ class TimetableViewModel(
                 }
                 state = state.copy(mySetIds = state.mySetIds + id)
                 effects += ScheduleEffect.ShowToast(id)
+                effects += ScheduleEffect.LockScreenGuide
             }
             state.festivalId?.let { festivalId ->
                 val data = TimetableActionData(AnalyticsTimetableAction.ScheduleToggle, festivalId, setId = id)
@@ -267,6 +270,32 @@ class TimetableViewModel(
     fun onSetDetailDismissed() = intent {
         analyticsUseCase.action(AnalyticsButton.Close, AnalyticsScreen.TimetableSetDetail)
         update { it.copy(setDetail = null, isScheduleLimitReached = false) }
+    }
+
+    /** 첫 내 일정이면 공연 시트를 내리고 잠금화면 안내를 띄운다. */
+    private suspend fun showLockScreenGuideIfFirst(): Unit = subIntent {
+        val isFirst =
+            try {
+                takeLockScreenGuide()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                false
+            }
+        if (isFirst) {
+            update { it.copy(setDetail = null, showsLockScreenGuide = true) }
+        }
+    }
+
+    fun onLockScreenGuideDismissed() = intent {
+        analyticsUseCase.action(AnalyticsButton.Confirm, AnalyticsScreen.TimetableSetDetail)
+        update { it.copy(showsLockScreenGuide = false) }
+    }
+
+    fun onLockScreenSettingsTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenLockScreen, AnalyticsScreen.TimetableSetDetail)
+        update { it.copy(showsLockScreenGuide = false) }
+        postSideEffect(TimetableSideEffect.LockScreenSettingsRequested)
     }
 
     // MARK: - Async
@@ -583,6 +612,8 @@ class TimetableViewModel(
         data object CancelLoad : ScheduleEffect
 
         data object CancelSave : ScheduleEffect
+
+        data object LockScreenGuide : ScheduleEffect
     }
 
     /**
@@ -604,6 +635,7 @@ class TimetableViewModel(
                 is ScheduleEffect.Save -> replaceSchedule(effect.festivalId, effect.save)
                 is ScheduleEffect.Notify -> scheduleUseCase.notifyMyScheduleSaved(effect.saved)
                 is ScheduleEffect.ShowToast -> showScheduleToast(effect.setId)
+                ScheduleEffect.LockScreenGuide -> showLockScreenGuideIfFirst()
                 is ScheduleEffect.Track -> analyticsUseCase.track(effect.event)
                 is ScheduleEffect.OpenPick -> postSideEffect(TimetableSideEffect.SchedulePick(effect.route))
                 ScheduleEffect.ClosePick -> postSideEffect(TimetableSideEffect.CloseSchedulePick)

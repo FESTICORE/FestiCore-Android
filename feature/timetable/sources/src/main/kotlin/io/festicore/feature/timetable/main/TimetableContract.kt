@@ -77,6 +77,8 @@ data class TimetableState(
     val scheduleSync: TimetableScheduleSync = TimetableScheduleSync.Idle,
     /** 60개를 넘겨 추가하지 못했다. */
     val isScheduleLimitReached: Boolean = false,
+    /** 첫 내 일정을 넣은 뒤 한 번 보이는 잠금화면 안내(Figma S03 B-1) */
+    val showsLockScreenGuide: Boolean = false,
     /** 고른 날 공연이 낀 내 일정 겹침(iOS `overlaps`). */
     val overlaps: List<TimetableOverlap> = emptyList(),
     /** 겹침 경고 중 고른 날에서 다른 내 일정과 겹치는 내 공연(iOS `isOverlapping`). 격자 블록이 `Overlap`으로 그린다. */
@@ -130,4 +132,7 @@ sealed interface TimetableSideEffect {
 
     /** 축제 · 계정 · 팩이 바뀌어 열린 내 일정 고르기를 닫는다(iOS `destination = nil`). 결과는 돌려주지 않는다. */
     data object CloseSchedulePick : TimetableSideEffect
+
+    /** 잠금화면 안내의 '잠금화면 설정 보기' */
+    data object LockScreenSettingsRequested : TimetableSideEffect
 }

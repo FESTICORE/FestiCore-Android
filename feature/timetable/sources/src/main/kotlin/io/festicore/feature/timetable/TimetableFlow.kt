@@ -66,6 +66,7 @@ fun TimetableFlow(
 fun rememberTimetableFlowEntries(
     coordinator: TimetableCoordinator = koinViewModel(),
     timetableViewModel: TimetableViewModel = koinViewModel(),
+    onLockScreenSettingsRequested: () -> Unit = {},
 ): List<NavEntry<NavKey>> {
     val state by coordinator.collectAsState()
     val timetableState by timetableViewModel.collectAsState()
@@ -89,6 +90,7 @@ fun rememberTimetableFlowEntries(
                         schedulePickResult = state.pendingPickResult,
                         onSchedulePickResultConsumed = coordinator::onPendingPickResultConsumed,
                         viewModel = timetableViewModel,
+                        onLockScreenSettingsRequested = onLockScreenSettingsRequested,
                     )
                 }
                 entry<TimetableRoute.SetList> { key ->

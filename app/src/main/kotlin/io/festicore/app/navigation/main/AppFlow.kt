@@ -427,7 +427,15 @@ private fun HomeWithCovers(
             legalDocument = { page, onBack -> WebScreen(page = page, onBackToRoot = onBack) },
             coordinator = profileCoordinator,
         )
-    val timetableEntries = rememberTimetableFlowEntries(coordinator = timetableCoordinator, timetableViewModel = timetableViewModel)
+    val timetableEntries =
+        rememberTimetableFlowEntries(
+            coordinator = timetableCoordinator,
+            timetableViewModel = timetableViewModel,
+            onLockScreenSettingsRequested = {
+                profileCoordinator.onOpenLockScreen()
+                mainTab.onTabRequested(FCTabBarTab.My)
+            },
+        )
     val mainTabOffset by animateFloatAsState(
         targetValue = if (state.launchLogin || state.bearerSetupPresented) 1f else 0f,
         animationSpec = LaunchTransitions.coverTween(),

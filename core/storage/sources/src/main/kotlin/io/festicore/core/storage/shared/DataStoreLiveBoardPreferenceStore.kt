@@ -2,6 +2,7 @@ package io.festicore.core.storage.shared
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -24,6 +25,15 @@ internal class DataStoreLiveBoardPreferenceStore(private val dataStore: DataStor
         dataStore.edit { it[EXCLUDED_SWITCHER_FESTIVALS] = it[EXCLUDED_SWITCHER_FESTIVALS].orEmpty() + festivalId }
     }
 
+    override suspend fun consumeLockScreenGuide(): Boolean {
+        var isFirst = false
+        dataStore.edit {
+            isFirst = it[LOCK_SCREEN_GUIDE_SHOWN] != true
+            it[LOCK_SCREEN_GUIDE_SHOWN] = true
+        }
+        return isFirst
+    }
+
     override suspend fun isFollowedFlagGuideHidden(festivalId: String): Boolean =
         dataStore.data.first()[HIDDEN_FOLLOWED_FLAG_GUIDES]?.contains(festivalId) == true
 
@@ -34,6 +44,7 @@ internal class DataStoreLiveBoardPreferenceStore(private val dataStore: DataStor
 
     private companion object {
         val SELECTED_FESTIVAL = stringPreferencesKey("FestiCore.selectedFestivalID")
+        val LOCK_SCREEN_GUIDE_SHOWN = booleanPreferencesKey("FestiCore.lockScreenGuideShown")
         val EXCLUDED_SWITCHER_FESTIVALS = stringSetPreferencesKey("FestiCore.excludedSwitcherFestivals")
         val HIDDEN_FOLLOWED_FLAG_GUIDES = stringSetPreferencesKey("FestiCore.hiddenFollowedFlagGuides")
     }
