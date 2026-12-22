@@ -442,10 +442,12 @@ class BearerBoardViewModel(
                     is BearerStatusChange.Restart -> change.activity
                     else -> state.lastActivity
                 }
+            val current = state.current?.applying(change, request.clientAt)
             state.copy(
                 pending = state.pending + request,
                 errorMessage = null,
-                current = state.current?.applying(change, request.clientAt),
+                current = current,
+                seenPlace = current?.place ?: state.seenPlace,
                 lastActivity = lastActivity,
                 checkSequence = sequence,
                 check =

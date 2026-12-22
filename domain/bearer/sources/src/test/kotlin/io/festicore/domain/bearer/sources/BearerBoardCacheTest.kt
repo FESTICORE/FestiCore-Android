@@ -105,9 +105,20 @@ class BearerBoardCacheTest {
         cache().save("flg_1", userId, board())
         cache().updateStatus("flg_1", active)
         assertEquals("zone_a", cache().load("flg_1")?.board?.status?.zoneId)
+        // 처음 저장본이 내린 상태라 이 반영이 다시 시작이다.
+        assertEquals(true, cache().load("flg_1")?.board?.restartUsedToday)
         cache().updateStatus("flg_1", active.copy(status = "ended", zoneId = null))
         val ended = cache().load("flg_1")?.board
         assertEquals("ended", ended?.status?.status)
         assertEquals("zone_a", ended?.lastPlace?.zoneId)
+    }
+
+    @Test
+    fun lateResponseAfterFlagDeletionDoesNotBringFileBack() = runTest {
+        val cache = cache()
+        val owner = cache.requester()
+        cache.remove("flg_1")
+        cache.save("flg_1", owner, board())
+        assertFalse(File(directory(), "flg_1.json").exists())
     }
 }

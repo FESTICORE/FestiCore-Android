@@ -425,7 +425,7 @@ private fun AddFestivalSheet(sheet: BearerAddFestivalSheet?, callbacks: BearerPr
             when {
                 options == null -> FCSkeletonView(FCSkeletonShape.Round(), Modifier.fillMaxWidth().height(FestivalRowHeight))
 
-                options.isEmpty() -> Helper("추가할 수 있는 페스티벌이 없어요")
+                options.isEmpty() -> Helper("추가할 페스티벌이 없어요.")
 
                 else -> Column {
                     options.forEach { option ->

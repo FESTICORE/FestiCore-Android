@@ -41,6 +41,9 @@ internal class BearerBoardCache(
     /** 쓰기 · 지우기를 한 줄로 세운다. 늦게 온 응답이 지운 파일을 되살리지 않게 한다. */
     private val mutex = Mutex()
 
+    /** 지운 깃발. 삭제 전에 시작한 조회가 늦게 끝나도 다시 만들지 않는다. 깃발 ID는 다시 쓰이지 않는다. */
+    private val removed = mutableSetOf<String>()
+
     /** 요청을 시작할 때의 사용자. [save]에 그대로 넘긴다. */
     fun requester(): String? = currentUserId()
 
@@ -52,7 +55,7 @@ internal class BearerBoardCache(
     ) {
         if (ownerUserId == null) return
         locked {
-            if (ownerUserId == currentUserId()) write(flagId, Entry(ownerUserId, clock.millis(), board))
+            if (ownerUserId == currentUserId() && flagId !in removed) write(flagId, Entry(ownerUserId, clock.millis(), board))
         }
     }
 
@@ -63,7 +66,14 @@ internal class BearerBoardCache(
             val old = entry.board.status
             val isEnded = status.status == ENDED
             val lastPlace = if (isEnded && old.status != ENDED) BearerLastPlaceDto(old.zoneId, old.zoneLabel) else null
-            val board = entry.board.copy(status = status, lastPlace = lastPlace ?: entry.board.lastPlace.takeIf { isEnded })
+            // 내린 상태에서 다시 올라갔으면 오늘의 다시 시작을 쓴 것이다.
+            val restarted = old.status == ENDED && !isEnded
+            val board =
+                entry.board.copy(
+                    status = status,
+                    lastPlace = lastPlace ?: entry.board.lastPlace.takeIf { isEnded },
+                    restartUsedToday = if (restarted) true else entry.board.restartUsedToday,
+                )
             write(flagId, entry.copy(savedAt = clock.millis(), board = board))
         }
     }
@@ -77,7 +87,10 @@ internal class BearerBoardCache(
     }
 
     suspend fun remove(flagId: String) {
-        locked { file(flagId).delete() }
+        locked {
+            removed += flagId
+            file(flagId).delete()
+        }
     }
 
     /** 로그인한 계정에서 벗어나면(로그아웃 · 전환) 모두 지우고, 로그인하면 다른 계정의 파일을 지운다. */

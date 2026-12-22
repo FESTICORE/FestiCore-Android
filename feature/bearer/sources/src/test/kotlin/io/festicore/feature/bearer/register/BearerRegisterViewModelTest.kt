@@ -533,6 +533,15 @@ class BearerRegisterViewModelTest {
     }
 
     @Test
+    fun systemBackOnCompletionFinishesFlow() = runTest {
+        val done = packState().copy(completion = BearerRegisterCompletion(claim = claim, festival = wonder))
+        viewModel().test(this, initialState = done) {
+            containerHost.onBackTapped()
+            expectSideEffect(BearerRegisterSideEffect.Finished(festivalId = "fst_wonder"))
+        }
+    }
+
+    @Test
     fun festivalDateTextUsesEnDash() {
         fun text(first: String, last: String?) = BearerRegisterViewModel.dateText(
             FestivalCatalogItem(id = "f", name = "f", firstDate = first, lastDate = last, packVersion = 1),

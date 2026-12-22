@@ -80,6 +80,7 @@ class BearerBoardViewModelTest {
             festival = BearerFestival(id = "fst_1", name = "원더리벳 2026", zones = zones),
             current = BearerBoardCurrent.of(board.status),
             lastActivity = board.status.activity,
+            seenPlace = BearerBoardCurrent.of(board.status).place,
         )
 
     // MARK: - 마지막 위치 · 오프라인 저장본 · 위치 올리기 진입
@@ -250,6 +251,55 @@ class BearerBoardViewModelTest {
         }
     }
 
+    @Test
+    fun restartAfterMovingUsesNewZone() = assertRestartAfterMove(
+        move = { onZonePicked(zones.last().id) },
+        expectedZoneId = zones.last().id,
+        expectedLabel = null,
+    )
+
+    @Test
+    fun restartAfterTypedLocationUsesThatText() = assertRestartAfterMove(
+        move = { onZoneLabelPicked("2층 매점 앞") },
+        expectedZoneId = null,
+        expectedLabel = "2층 매점 앞",
+    )
+
+    /** 존 A에서 연 보드를 옮기고 내린 뒤 다시 시작하면 옮긴 위치를 보이고 보낸다. */
+    private fun assertRestartAfterMove(
+        move: BearerBoardViewModel.() -> Unit,
+        expectedZoneId: String?,
+        expectedLabel: String?,
+    ) = runTest {
+        val queued = mutableListOf<BearerStatusRequest>()
+        val target = viewModel(
+            FakeBearerUseCase(
+                onMakeStatusRequest = requests(),
+                onEnqueueStatus = { _, _, request -> queued += request },
+                onRetryPendingStatus = {},
+            ),
+        )
+        target.test(this, initialState = loaded(board(BearerFlagLifecycle.Active))) {
+            target.onZoneTapped()
+            testScheduler.runCurrent()
+            target.move()
+            testScheduler.runCurrent()
+            target.onEndTapped()
+            testScheduler.runCurrent()
+            target.onEndConfirmed()
+            testScheduler.runCurrent()
+            assertEquals(BearerFlagLifecycle.Ended, state.current?.lifecycle)
+            val place = expectedLabel ?: zones.last().name
+            assertTrue(nowCardText(state, state.current!!, 0, now).meta.startsWith("마지막 위치 · $place"))
+            target.onRestartTapped()
+            testScheduler.runCurrent()
+            cancelAndIgnoreRemainingItems()
+        }
+        val restart = queued.last().change as BearerStatusChange.Restart
+        assertEquals(expectedZoneId, restart.zoneId)
+        assertEquals(expectedLabel, restart.zoneLabel)
+    }
+
     /** 부를 때마다 key-1, key-2 … 를 주는 상태 요청 생성기 */
     private fun requests(): (BearerStatusChange) -> BearerStatusRequest {
         var counter = 0
@@ -328,6 +378,7 @@ class BearerBoardViewModelTest {
                     lastSyncedAt = now,
                     current = BearerBoardCurrent.of(board.status),
                     lastActivity = BearerActivity.Slam,
+                    seenPlace = BearerBoardCurrent.of(board.status).place,
                 ),
                 state,
             )

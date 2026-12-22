@@ -219,6 +219,11 @@ class BearerRegisterViewModel(
             cancelUpload()
             return@intent
         }
+        // 저장 완료 화면의 뒤로는 이미 만든 깃발의 흐름을 닫는다. 앞 화면(기수 여부)으로 돌아가지 않는다.
+        state.completion?.let { completion ->
+            postSideEffect(BearerRegisterSideEffect.Finished(festivalId = completion.festival.id))
+            return@intent
+        }
         registerJob.getAndSet(null)?.cancel()
         postSideEffect(BearerRegisterSideEffect.BackRequested)
     }
