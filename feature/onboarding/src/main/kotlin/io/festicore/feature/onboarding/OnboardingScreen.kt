@@ -55,11 +55,11 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS OnboardingView.Metric · Figma Onboarding 수치. 토큰에 없는 값은 iOS와 같은 리터럴이다.
 private val TopActionsHeight = 52.dp
-private val ContentSpacing = 32.dp
-private val BottomPadding = 40.dp
-private val VisualMaxHeight = 431.dp
+private val ContentSpacing = 24.dp
+private val BottomPadding = 24.dp
+private val VisualMaxHeight = 463.dp
 private val VisualMinHeight = 200.dp
-private val NonVisualHeight = 328.dp
+private val NonVisualHeight = 296.dp
 private val DotSize = 8.dp
 private val DotSpacing = 8.dp
 private const val PAGE_ANIMATION_MILLIS = 300
@@ -139,7 +139,7 @@ private fun PagerSync(
     }
 }
 
-/** Figma 그림 431 = 화면 높이 - 328. 최소 200, 최대 431. */
+/** Figma 그림 463. 화면 높이에서 그림 밖 296을 뺀 값을 200~463으로 둔다. */
 private fun visualHeight(screenHeight: Dp): Dp = minOf(VisualMaxHeight, maxOf(VisualMinHeight, screenHeight - NonVisualHeight))
 
 /** Figma Onboarding Top Actions: 높이 52, 좌우 8, ghost · M 건너뛰기 버튼. */
