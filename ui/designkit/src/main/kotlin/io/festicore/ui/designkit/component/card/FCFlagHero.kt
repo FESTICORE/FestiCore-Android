@@ -125,6 +125,7 @@ fun FCFlagHero(
                     FCHeroFollowButton(
                         isFollowing = isFollowing && !isMine,
                         followTitle = actionTitle,
+                        isAccent = isMine,
                         modifier =
                             Modifier
                                 .alpha(if (isFollowEnabled) 1f else FestiCoreState.disabledOpacity)

@@ -80,7 +80,7 @@ private fun LockScreenPreviewCard() {
             verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4),
         ) {
             BasicText("NOW PLAYING · 리벳 스테이지", style = FestiCoreTextStyle.baseCaption2Bold.textStyle.copy(color = ink))
-            BasicText("새벽세시밴드", style = FestiCoreTextStyle.baseTitle1Bold.textStyle.copy(color = ink))
+            BasicText("새벽세시밴드", style = FestiCoreTextStyle.pointTitle.textStyle.copy(color = ink))
             BasicText("호락호락 · 슬램   크루 3명 슬램존 · 1명 밥", style = FestiCoreTextStyle.baseCaption2Medium.textStyle.copy(color = ink))
         }
         Row(
@@ -93,7 +93,7 @@ private fun LockScreenPreviewCard() {
             }
             BasicText(
                 "12분 후",
-                style = FestiCoreTextStyle.baseTitle2Bold.textStyle.copy(color = FestiCoreSemanticColor.staticLime.color),
+                style = FestiCoreTextStyle.pointHeading.textStyle.copy(color = FestiCoreSemanticColor.staticLime.color),
             )
         }
     }

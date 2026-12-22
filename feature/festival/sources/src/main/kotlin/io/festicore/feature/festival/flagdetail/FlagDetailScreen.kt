@@ -285,10 +285,17 @@ fun FlagDetailContent(
                         val canManage = state.canDeleteFlag && !state.isOffline
                         FCOverflowMenu(
                             items = listOfNotNull(
-                                FCOverflowMenuItem("공유하기", onClick = onShareTapped),
-                                FCOverflowMenuItem("깃발 프로필 수정", onClick = onEditProfileTapped)
+                                FCOverflowMenuItem("공유하기", icon = R.drawable.ic_share_nodes, onClick = onShareTapped),
+                                FCOverflowMenuItem("깃발 프로필 수정", icon = R.drawable.ic_gear_24, onClick = onEditProfileTapped)
                                     .takeIf { state.bearerFestivalId != null && !state.isOffline },
-                                FCOverflowMenuItem("깃발 삭제", isDestructive = true, onClick = onDeleteFlagTapped).takeIf { canManage },
+                                FCOverflowMenuItem(
+                                    "깃발 삭제",
+                                    isDestructive = true,
+                                    icon = R.drawable.ic_trash_can_20,
+                                    onClick = onDeleteFlagTapped,
+                                ).takeIf {
+                                    canManage
+                                },
                             ),
                             offset = IntOffset(
                                 x = -with(LocalDensity.current) {

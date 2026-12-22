@@ -66,6 +66,8 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 import io.festicore.ui.sharedui.remoteimage.FCRemoteImage
+import java.text.NumberFormat
+import java.util.Locale
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -273,7 +275,9 @@ private fun BearerSection(
         ) {
             flags.forEach { flag ->
                 val meta = listOfNotNull(
-                    "팔로워 ${flag.profile.groupFollowerCount ?: flag.profile.followerCount}",
+                    "팔로워 ${NumberFormat.getIntegerInstance(
+                        Locale.KOREA,
+                    ).format(flag.profile.groupFollowerCount ?: flag.profile.followerCount)}",
                     flag.lifecycle?.profileTitle,
                     "참여 페스티벌 ${festivalCount(flag)}",
                 ).joinToString(" · ")

@@ -49,6 +49,7 @@ fun FCHeroFollowButton(
     modifier: Modifier = Modifier,
     followTitle: String = "팔로우",
     followingTitle: String = "팔로잉",
+    isAccent: Boolean = false,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(FestiCoreRadius.r8)
@@ -59,7 +60,13 @@ fun FCHeroFollowButton(
                 .semantics { selected = isFollowing }
                 .height(Height)
                 .clip(shape)
-                .background(if (isFollowing) FestiCoreSemanticColor.staticalphaWhite20.color else FestiCoreSemanticColor.staticWhite.color)
+                .background(
+                    when {
+                        isFollowing -> FestiCoreSemanticColor.staticalphaWhite20
+                        isAccent -> FestiCoreSemanticColor.accentPointLime
+                        else -> FestiCoreSemanticColor.staticWhite
+                    }.color,
+                )
                 .then(if (isFollowing) Modifier.border(BorderWidth, FestiCoreSemanticColor.staticalphaWhite40.color, shape) else Modifier)
                 .clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
                 .padding(horizontal = FestiCoreSpacing.paddingP16),

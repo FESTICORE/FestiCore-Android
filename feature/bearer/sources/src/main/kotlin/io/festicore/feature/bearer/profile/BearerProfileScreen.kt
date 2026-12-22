@@ -39,13 +39,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -93,6 +96,8 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 // iOS `BearerProfileView.Metric`: Figma S10 섹션 사이 28, 라벨 · 내용 · 안내 사이 12, 완료 화면 히어로와 미리보기 사이 40
 private val SectionSpacing = 24.dp
 private val FestivalRowHeight = 44.dp
+private val SelectRowHeight = 56.dp
+private val SelectCheckSize = 20.dp
 private val GroupSpacing = 12.dp
 private val DoneSectionSpacing = 24.dp
 
@@ -381,6 +386,7 @@ private fun FestivalSection(state: BearerProfileState, callbacks: BearerProfileC
                     name = festival.displayTitle().ifEmpty { state.festivalDisplayTitle },
                     isSelected = true,
                     isEnabled = removable,
+                    isFestival = true,
                     modifier = Modifier.semantics { if (removable) stateDescription = "누르면 참여 페스티벌에서 뺄 수 있어요" },
                     onClick = { callbacks.onFestivalChipTapped(festival.festivalId) },
                 )
@@ -408,19 +414,24 @@ private fun AddFestivalSheet(sheet: BearerAddFestivalSheet?, callbacks: BearerPr
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(FestiCoreSpacing.paddingP16),
             verticalArrangement = Arrangement.spacedBy(GroupSpacing),
         ) {
-            SectionLabel(title = "참여할 페스티벌 추가", count = null)
+            BasicText(
+                text = "참여할 페스티벌 추가",
+                style = FestiCoreTextStyle.baseHeadlineBold.textStyle.copy(color = FestiCoreSemanticColor.labelStrong.color),
+            )
             val options = item.options
             when {
                 options == null -> FCSkeletonView(FCSkeletonShape.Round(), Modifier.fillMaxWidth().height(FestivalRowHeight))
 
                 options.isEmpty() -> Helper("추가할 수 있는 페스티벌이 없어요")
 
-                else -> options.forEach { option ->
-                    BearerZoneButton(
-                        name = option.title,
-                        isSelected = option.id in item.selectedIds,
-                        onClick = { callbacks.onAddOptionTapped(option.id) },
-                    )
+                else -> Column {
+                    options.forEach { option ->
+                        FestivalSelectRow(
+                            title = option.title,
+                            isSelected = option.id in item.selectedIds,
+                            onClick = { callbacks.onAddOptionTapped(option.id) },
+                        )
+                    }
                 }
             }
             Helper("예매함에 담은 페스티벌만 보여요. 추가하면 그 페스티벌 깃발 목록에 이 깃발이 떠요.")
@@ -437,6 +448,38 @@ private fun AddFestivalSheet(sheet: BearerAddFestivalSheet?, callbacks: BearerPr
                 isEnabled = item.selectedIds.isNotEmpty() && !item.isSaving,
                 isFullWidth = true,
                 onClick = callbacks.onAddConfirmed,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FestivalSelectRow(
+    title: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = SelectRowHeight)
+                .semantics { selected = isSelected }
+                .clickable(role = Role.Checkbox, onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = FestiCoreTextStyle.baseHeadlineRegular.textStyle.copy(color = FestiCoreSemanticColor.labelStrong.color),
+        )
+        if (isSelected) {
+            Image(
+                painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                Modifier.size(SelectCheckSize),
+                colorFilter = ColorFilter.tint(FestiCoreSemanticColor.labelStrong.color),
             )
         }
     }

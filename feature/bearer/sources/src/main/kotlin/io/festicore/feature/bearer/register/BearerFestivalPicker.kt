@@ -153,7 +153,9 @@ private fun FestivalBlock(
     Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
         if (title != null) Helper(title)
         options.forEach { option ->
-            BearerZoneButton(name = option.title, isSelected = option.id in selectedFestivalIds, onClick = { onFestivalTapped(option.id) })
+            BearerZoneButton(name = option.title, isSelected = option.id in selectedFestivalIds, isFestival = true, onClick = {
+                onFestivalTapped(option.id)
+            })
         }
     }
 }
