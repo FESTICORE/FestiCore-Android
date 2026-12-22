@@ -14,14 +14,17 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerProfileChange
+import io.festicore.domain.bearer.entity.BearerRegisterRequest
 import io.festicore.domain.bearer.testing.FakeBearerUseCase
 import io.festicore.domain.festival.catalog.FestivalCatalogUseCase
 import io.festicore.domain.festival.entity.FestivalCatalogItem
@@ -59,6 +62,7 @@ class BearerEntryHostEditTest {
     private var savedChange: BearerProfileChange? = null
     private var response: CompletableDeferred<BearerFlagProfile>? = null
     private var visible by mutableStateOf(true)
+    private var catalog = emptyList<FestivalCatalogItem>()
 
     @Before
     fun setUp() {
@@ -75,6 +79,8 @@ class BearerEntryHostEditTest {
                 saves++
                 response?.await() ?: profile
             },
+            onMakeRegisterRequest = { festivalId, change -> BearerRegisterRequest(festivalId, change, "key") },
+            onRegister = { BearerClaim("flag", profile, isNew = true, coBearerIds = emptyList()) },
             onInviteCoBearer = {
                 invites++
                 error("예상하지 않은 초대")
@@ -95,9 +101,9 @@ class BearerEntryHostEditTest {
                     }
                     single<FestivalCatalogUseCase> {
                         object : FestivalCatalogUseCase {
-                            override suspend fun cachedFestivals(): List<FestivalCatalogItem> = emptyList()
+                            override suspend fun cachedFestivals(): List<FestivalCatalogItem> = catalog
 
-                            override suspend fun refreshFestivals(): List<FestivalCatalogItem> = emptyList()
+                            override suspend fun refreshFestivals(): List<FestivalCatalogItem> = catalog
 
                             override suspend fun festivalPage(after: String?, limit: Int): FestivalCatalogPage = error("예상하지 않은 목록 조회")
 
@@ -163,6 +169,36 @@ class BearerEntryHostEditTest {
         composeRule.onNodeWithText("깃발이 준비됐어요").assertIsDisplayed()
         assertEquals(1, saves)
         assertEquals(0, closes)
+    }
+
+    @Test
+    fun `기수 여부에서 시작한 등록은 완료 화면에서 흐름을 닫는다`() {
+        catalog = listOf(FestivalCatalogItem(id = "festival", name = "원더리벳", firstDate = "2099-01-01", lastDate = null, packVersion = 1))
+        composeRule.setContent {
+            FestiCoreTheme {
+                if (visible) {
+                    BearerEntryHost(
+                        startRoute = BearerRoute.RoleChoice,
+                        viewerUserId = "viewer",
+                        onRegistered = {},
+                        onPackRequested = {},
+                        onClose = {
+                            closes++
+                            visible = false
+                        },
+                    )
+                }
+            }
+        }
+        composeRule.onNodeWithText("기수예요").performClick()
+        composeRule.onNodeWithText("다음").performClick()
+        composeRule.waitUntil { composeRule.onAllNodes(hasText("원더리벳", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithText("원더리벳 · 1/1").performScrollTo().performClick()
+        composeRule.onNodeWithText("예) 호락호락").performTextInput("호락호락")
+        composeRule.onNodeWithText("등록하고 기수 시작하기").performClick()
+        composeRule.waitUntil { composeRule.onAllNodes(hasText("나중에 받을게요")).fetchSemanticsNodes().isNotEmpty() }
+        composeRule.onNodeWithText("나중에 받을게요").performClick()
+        composeRule.waitUntil { closes == 1 }
     }
 
     private fun show(editMode: Boolean = true) {

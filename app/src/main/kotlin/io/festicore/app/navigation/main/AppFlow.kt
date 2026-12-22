@@ -339,8 +339,9 @@ private fun HomeWithCovers(
             festivalTransferContent = { flagId, onTransferred, onClose ->
                 BearerFestivalTransferScreen(flagId = flagId, onTransferred = { onTransferred() }, onClose = onClose)
             },
-            bearerBoardContent = { festivalId, flagId, onClose ->
-                BearerBoardScreen(route = BearerRoute.Board(festivalId, flagId), viewerUserId = accountId, onClose = onClose)
+            bearerBoardContent = { festivalId, flagId, opensZonePicker, onClose ->
+                val route = BearerRoute.Board(festivalId, flagId, opensZonePicker = opensZonePicker)
+                BearerBoardScreen(route = route, viewerUserId = accountId, onClose = onClose)
             },
             onFlagDeleted = { mainTab.onTabRequested(FCTabBarTab.My) },
             bearerProfileContent = { festivalId, flagId, onClose, onDeleted ->

@@ -67,15 +67,25 @@ fun BearerEntryHost(
                 entryProvider {
                     entry<BearerRoute.Register> { route ->
                         val viewModel: BearerRegisterViewModel = koinViewModel { parametersOf(route.preferredFestivalId) }
+                        LaunchedEffect(viewModel, selectedPlan) {
+                            selectedPlan?.let { plan ->
+                                viewModel.onPlanChanged(plan)
+                                selectedPlan = null
+                            }
+                        }
                         BearerRegisterScreen(
                             viewModel = viewModel,
-                            onRegistered = { flagId, festivalId ->
-                                claimedProfile = null
-                                onRegistered(festivalId)
-                                push(BearerRoute.Profile(festivalId, flagId, isNewBearer = true))
+                            // 업로드 · 완료 화면(S14 E)은 등록 화면이 보여 주므로 여기서는 핀만 한다(iOS와 같음).
+                            onRegistered = { _, festivalId -> onRegistered(festivalId) },
+                            onPlanRequested = { festivalId ->
+                                val current = viewModel.container.stateFlow.value
+                                planSets = current.planSets
+                                initialPlan = current.form.plan
+                                push(BearerRoute.PlanPick(festivalId))
                             },
                             onPackRequested = onPackRequested,
-                            onFinished = { closeOrPop() },
+                            // 저장 완료 화면의 완료는 기수 여부(S14 C)에서 열었어도 흐름을 닫는다(iOS `BearerEntryCoordinator`).
+                            onFinished = { onClose() },
                             onClaimRequested = { push(BearerRoute.Claim(it)) },
                             onBackRequested = ::closeOrPop,
                             onCloseRequested = onClose,

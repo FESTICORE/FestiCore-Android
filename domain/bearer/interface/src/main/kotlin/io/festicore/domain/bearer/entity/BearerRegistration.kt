@@ -50,7 +50,7 @@ data class BearerFollowedFlag(
 data class BearerFestivalOption(
     val id: String,
     val name: String,
-    /** 예) `11/20-22`. 날짜를 모르면 null이다. */
+    /** 예) `11/20–22`. 날짜를 모르면 null이다. */
     val dateText: String?,
     val hasPack: Boolean,
 ) {

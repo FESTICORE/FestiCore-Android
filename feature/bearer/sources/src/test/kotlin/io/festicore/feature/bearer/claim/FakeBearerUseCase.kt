@@ -2,6 +2,7 @@ package io.festicore.feature.bearer.claim
 
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
@@ -24,6 +25,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /** 테스트 전용 가짜 값(iOS `BearerSample.claim`). 서버에 쓰지 않는다. */
 internal val SampleClaim =
@@ -41,6 +43,8 @@ internal val SampleProfile = BearerFlagProfile(id = "flg_1", name = "새 깃발 
 internal class FakeBearerUseCase(
     private val onClaim: suspend (festivalId: String, code: String) -> BearerClaim = { _, _ -> SampleClaim },
     private val onFetchFestival: (suspend (festivalId: String) -> BearerFestival)? = null,
+    private val onReconnections: (() -> Flow<Unit>)? = null,
+    private val onCachedBoard: (suspend (flagId: String) -> BearerCachedBoard?)? = null,
     private val onFetchBoard: (suspend (flagId: String) -> BearerBoard)? = null,
     private val onUpdateProfile: (suspend (flagId: String, change: BearerProfileChange) -> BearerFlagProfile)? = null,
     private val onUploadPhoto: ((flagId: String, imageData: ByteArray) -> Flow<BearerPhotoUploadEvent>)? = null,
@@ -92,6 +96,10 @@ internal class FakeBearerUseCase(
     override suspend fun fetchFollowedFlags(festivalId: String?): List<BearerFollowedFlag> = unused()
 
     override suspend fun fetchFestival(festivalId: String): BearerFestival = (onFetchFestival ?: unused())(festivalId)
+
+    override fun reconnections(): Flow<Unit> = onReconnections?.invoke() ?: emptyFlow()
+
+    override suspend fun cachedBoard(flagId: String): BearerCachedBoard? = onCachedBoard?.invoke(flagId)
 
     override suspend fun fetchBoard(flagId: String): BearerBoard = (onFetchBoard ?: unused())(flagId)
 

@@ -256,12 +256,17 @@ class FlagDetailViewModel(
         postSideEffect(FlagDetailSideEffect.FestivalTransferRequested(flagId = state.flagId))
     }
 
+    // "지금 위치 올리기": 보드를 열면서 존 시트까지 연다(Figma S05 J).
+    fun onPostLocationTapped() = openBearerBoard(opensZonePicker = true)
+
     /** 히어로 아래 '기수 보드 열기'. 내 깃발이 아니거나 오프라인이면 열지 않는다. */
-    fun onBearerBoardTapped() = intent {
+    fun onBearerBoardTapped() = openBearerBoard(opensZonePicker = false)
+
+    private fun openBearerBoard(opensZonePicker: Boolean) = intent {
         analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.FlagDetail)
         val festivalId = state.bearerFestivalId ?: return@intent
         if (state.isOffline || state.detail == null) return@intent
-        postSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId = festivalId, flagId = state.flagId))
+        postSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId, state.flagId, opensZonePicker))
     }
 
     /** ⋯ 메뉴의 '깃발 프로필 수정'. 공동 기수도 열고, 고칠 수 있는 칸은 수정 화면이 가른다. */

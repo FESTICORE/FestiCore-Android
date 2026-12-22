@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,6 +65,8 @@ private val FlagIconSize = 36.dp
 private val DashLength = 6.dp
 private const val RIPPLE_MILLIS = 1_800
 private const val RIPPLE_START_SCALE = 0.5f
+internal const val RIPPLE_TEST_TAG = "BearerRipple"
+private const val CORE_BORDER_ALPHA = 0.6f
 private const val RIPPLE_ALPHA = 0.12f
 private const val OUTER_ALPHA = 0.08f
 private const val MIDDLE_ALPHA = 0.14f
@@ -92,9 +95,9 @@ internal fun nowCardText(
             )
 
         BearerFlagLifecycle.Ended -> {
-            // 내린 뒤에는 지금 위치가 비어 있어, 마지막으로 읽은 상태의 위치를 쓴다.
-            val last = state.board?.status
-            val zone = state.zoneName(current) ?: last?.zoneLabel ?: state.zoneName(last?.zoneId)
+            // 내린 뒤에는 지금 위치가 비어 있어 마지막 위치를 쓴다.
+            val position = state.lastPosition(current)
+            val zone = position?.zoneLabel ?: state.zoneName(position?.zoneId)
             BearerNowCardText(
                 label = "오늘 활동",
                 title = "오늘 깃발을 내렸어요",
@@ -212,7 +215,14 @@ private fun PostButton(isAnimated: Boolean, onClick: () -> Unit) {
                 .semantics { contentDescription = "위치 올리기" },
         contentAlignment = Alignment.Center,
     ) {
-        if (isAnimated && !reduceMotion) Ripple()
+        // Figma S09 E: 움직이지 않을 때도 바깥 파장 원(232, 12%)은 그린다.
+        if (isAnimated &&
+            !reduceMotion
+        ) {
+            Ripple()
+        } else {
+            Box(Modifier.size(ButtonArea).background(lime.copy(alpha = RIPPLE_ALPHA), CircleShape))
+        }
         Box(Modifier.size(ButtonArea).background(lime.copy(alpha = OUTER_ALPHA), CircleShape))
         Box(Modifier.size(MiddleRing).background(lime.copy(alpha = MIDDLE_ALPHA), CircleShape))
         Box(Modifier.size(InnerRing).background(lime.copy(alpha = INNER_ALPHA), CircleShape))
@@ -221,7 +231,7 @@ private fun PostButton(isAnimated: Boolean, onClick: () -> Unit) {
                 Modifier
                     .size(CoreSize)
                     .background(FestiCoreSemanticColor.backgroundElevated.color, CircleShape)
-                    .border(CoreBorder, lime, CircleShape),
+                    .border(CoreBorder, lime.copy(alpha = CORE_BORDER_ALPHA), CircleShape),
             contentAlignment = Alignment.Center,
         ) { FlagIcon(FestiCoreSemanticColor.staticLime) }
     }
@@ -238,7 +248,7 @@ private fun Ripple() {
             label = "progress",
         )
     // 그리기 단계에서만 값을 읽어 다시 구성하지 않는다.
-    Canvas(Modifier.size(ButtonArea)) {
+    Canvas(Modifier.size(ButtonArea).testTag(RIPPLE_TEST_TAG)) {
         val scale = RIPPLE_START_SCALE + (1f - RIPPLE_START_SCALE) * progress
         drawCircle(lime, radius = size.minDimension / 2 * scale, alpha = RIPPLE_ALPHA * (1f - progress))
     }

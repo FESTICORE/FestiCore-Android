@@ -2,6 +2,7 @@ package io.festicore.feature.bearer.board
 
 import io.festicore.domain.bearer.entity.BearerActivity
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
@@ -9,17 +10,23 @@ import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagStatus
 import io.festicore.domain.bearer.entity.BearerFlagTag
+import io.festicore.domain.bearer.entity.BearerLastPlace
 import io.festicore.domain.bearer.entity.BearerOutboxEvent
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
 import io.festicore.domain.bearer.entity.BearerZone
 import io.festicore.feature.bearer.claim.FakeBearerUseCase
+import io.festicore.service.analytics.event.AnalyticsEvent
+import io.festicore.service.analytics.usecase.AnalyticsUseCase
+import io.festicore.service.analytics.usecase.PreviewAnalyticsUseCase
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -74,6 +81,174 @@ class BearerBoardViewModelTest {
             current = BearerBoardCurrent.of(board.status),
             lastActivity = board.status.activity,
         )
+
+    // MARK: - 마지막 위치 · 오프라인 저장본 · 위치 올리기 진입
+
+    private fun endedMeta(lastPlace: BearerLastPlace?): String {
+        val board = board(BearerFlagLifecycle.Ended).copy(lastPlace = lastPlace)
+        return nowCardText(loaded(board), BearerBoardCurrent.of(board.status), board.followerCount, now).meta
+    }
+
+    @Test
+    fun endedCardShowsServerLastPlace() {
+        assertTrue(endedMeta(BearerLastPlace(zoneId = "zone_a", zoneLabel = null)).startsWith("마지막 위치 · ${zones.first().name}"))
+        assertTrue(endedMeta(BearerLastPlace(zoneId = null, zoneLabel = "2층 매점 앞")).startsWith("마지막 위치 · 2층 매점 앞"))
+        assertFalse(endedMeta(null).contains("마지막 위치"))
+        assertFalse(endedMeta(BearerLastPlace(zoneId = "zone_gone", zoneLabel = null)).contains("마지막 위치"))
+    }
+
+    @Test
+    fun offlineFirstOpenUsesCachedBoardAndQueuesPost() = runTest {
+        val cached = BearerCachedBoard(board(BearerFlagLifecycle.Active), now)
+        val queued = mutableListOf<BearerStatusRequest>()
+        val useCase = FakeBearerUseCase(
+            onFetchBoard = { throw BearerError.Offline() },
+            onCachedBoard = { cached },
+            onMakeStatusRequest = requests(),
+            onEnqueueStatus = { _, _, request -> queued += request },
+            onPendingStatus = { emptyList() },
+            onStatusEvents = { emptyFlow() },
+            onRetryPendingStatus = {},
+        )
+        val target = viewModel(useCase)
+        target.test(this) {
+            target.onRetryTapped()
+            testScheduler.runCurrent()
+            assertEquals(cached.board, state.board)
+            assertTrue(state.isOffline)
+            assertFalse(state.loadFailed)
+            target.onActivityTapped()
+            target.onActivityPicked(BearerActivity.Sing)
+            testScheduler.runCurrent()
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(listOf(BearerStatusChange.Activity(BearerActivity.Sing)), queued.map { it.change })
+    }
+
+    @Test
+    fun offlineFirstOpenWithoutCacheShowsError() = runTest {
+        val target = viewModel(FakeBearerUseCase(onFetchBoard = { throw BearerError.Offline() }))
+        target.test(this) {
+            target.onRetryTapped()
+            testScheduler.runCurrent()
+            assertTrue(state.loadFailed)
+            assertNull(state.board)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun openingFromPostLocationOpensMoveSheetOnce() = assertZonePickerOnce(BearerFlagLifecycle.Active, BearerBoardSheet.Move)
+
+    @Test
+    fun openingFromPostLocationStartsRaiseFlowBeforeStart() =
+        assertZonePickerOnce(BearerFlagLifecycle.Scheduled, BearerBoardSheet.StartZone)
+
+    private fun assertZonePickerOnce(lifecycle: BearerFlagLifecycle, sheet: BearerBoardSheet) = runTest {
+        val tracked = mutableListOf<AnalyticsEvent>()
+        val target = BearerBoardViewModel(
+            festivalId = "fst_1",
+            flagId = "flg_1",
+            viewerUserId = "usr_me",
+            bearerUseCase = FakeBearerUseCase(),
+            clock = Clock.fixed(now, ZoneId.of("Asia/Seoul")),
+            opensZonePicker = true,
+            analyticsUseCase = object : AnalyticsUseCase by PreviewAnalyticsUseCase {
+                override fun track(event: AnalyticsEvent) {
+                    tracked += event
+                }
+            },
+        )
+        target.test(this) {
+            target.onLoaded(board(lifecycle), BearerFestival(id = "fst_1", name = null, zones = zones))
+            testScheduler.runCurrent()
+            assertEquals(sheet, state.sheet)
+            assertEquals(emptyList<AnalyticsEvent>(), tracked)
+            target.onSheetDismissed()
+            target.onLoaded(board(lifecycle), null)
+            testScheduler.runCurrent()
+            assertNull(state.sheet)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    // MARK: - 리뷰 지적(저장본 존 · 다시 시작 위치 · 다시 연결)
+
+    @Test
+    fun cachedBoardKeepsZonesSoPickedZoneIsQueued() = runTest {
+        val queued = mutableListOf<BearerStatusRequest>()
+        val target = viewModel(
+            FakeBearerUseCase(
+                onFetchFestival = { BearerFestival(id = "fst_1", name = "원더리벳 2026", zones = zones) },
+                onFetchBoard = { throw BearerError.Offline() },
+                onCachedBoard = { BearerCachedBoard(board(BearerFlagLifecycle.Active), now) },
+                onMakeStatusRequest = requests(),
+                onEnqueueStatus = { _, _, request -> queued += request },
+                onRetryPendingStatus = {},
+            ),
+        )
+        target.test(this) {
+            target.onRetryTapped()
+            testScheduler.runCurrent()
+            assertEquals(zones, state.zones)
+            target.onZoneTapped()
+            testScheduler.runCurrent()
+            assertEquals(BearerBoardSheet.Move, state.sheet)
+            target.onZonePicked(zones.last().id)
+            testScheduler.runCurrent()
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(listOf(zones.last().id), queued.map { (it.change as BearerStatusChange.Move).zoneId })
+    }
+
+    @Test
+    fun restartUsesLastPlaceShownOnCard() = runTest {
+        val queued = mutableListOf<BearerStatusRequest>()
+        val ended = board(BearerFlagLifecycle.Ended).copy(lastPlace = BearerLastPlace(zoneId = zones.last().id, zoneLabel = null))
+        val target = viewModel(
+            FakeBearerUseCase(
+                onMakeStatusRequest = requests(),
+                onEnqueueStatus = { _, _, request -> queued += request },
+                onRetryPendingStatus = {},
+            ),
+        )
+        target.test(this, initialState = loaded(ended)) {
+            target.onRestartTapped()
+            testScheduler.runCurrent()
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(listOf(zones.last().id), queued.map { (it.change as BearerStatusChange.Restart).zoneId })
+    }
+
+    @Test
+    fun reconnectReloadsCachedBoardWithoutPending() = runTest {
+        val reconnected = MutableSharedFlow<Unit>()
+        var online = false
+        val fresh = board(BearerFlagLifecycle.Resting)
+        val target = viewModel(
+            FakeBearerUseCase(
+                onFetchBoard = { if (online) fresh else throw BearerError.Offline() },
+                onCachedBoard = { BearerCachedBoard(board(BearerFlagLifecycle.Active), now) },
+                onReconnections = { reconnected },
+                onPendingStatus = { emptyList() },
+                onStatusEvents = { emptyFlow() },
+                onRetryPendingStatus = {},
+            ),
+        )
+        target.test(this) {
+            containerHost.onAppear()
+            testScheduler.runCurrent()
+            assertTrue(state.isOffline)
+            online = true
+            reconnected.emit(Unit)
+            testScheduler.runCurrent()
+            assertEquals(fresh, state.board)
+            assertFalse(state.isOffline)
+            containerHost.onDisappear()
+            testScheduler.runCurrent()
+            cancelAndIgnoreRemainingItems()
+        }
+    }
 
     /** 부를 때마다 key-1, key-2 … 를 주는 상태 요청 생성기 */
     private fun requests(): (BearerStatusChange) -> BearerStatusRequest {
@@ -172,7 +347,7 @@ class BearerBoardViewModelTest {
         val initial =
             loaded(board(BearerFlagLifecycle.Active)).copy(
                 isLoading = true,
-                check = BearerBoardCheck(id = 1, title = "쉬는 중으로 바뀌었어요", message = "팔로워에게 알렸어요"),
+                check = BearerBoardCheck(id = 1, title = "쉬는 중으로 바꿨어요", message = "팔로워에게 알렸어요"),
             )
         viewModel().test(this, initialState = initial) {
             containerHost.onDisappear()
@@ -212,7 +387,7 @@ class BearerBoardViewModelTest {
                     pending = listOf(request),
                     current = initial.current?.copy(lifecycle = BearerFlagLifecycle.Resting, activity = null),
                     checkSequence = 1,
-                    check = BearerBoardCheck(id = 1, title = "쉬는 중으로 바뀌었어요", message = "팔로워에게 알렸어요"),
+                    check = BearerBoardCheck(id = 1, title = "쉬는 중으로 바꿨어요", message = "팔로워에게 알렸어요"),
                 ),
                 state,
             )
@@ -401,7 +576,7 @@ class BearerBoardViewModelTest {
             assertEquals("2층 매점 앞", state.current?.zoneLabel)
             assertEquals("2층 매점 앞", state.current?.let(state::zoneName))
             assertEquals(BearerStatusChange.Move(zoneId = null, zoneLabel = "2층 매점 앞"), state.pending.single().change)
-            assertEquals("2층 매점 앞으로 바뀌었어요", state.check?.title)
+            assertEquals("2층 매점 앞으로 바꿨어요", state.check?.title)
 
             // 같은 위치를 다시 올려도 보내고 체크를 보인다.
             val checkId = state.check?.id

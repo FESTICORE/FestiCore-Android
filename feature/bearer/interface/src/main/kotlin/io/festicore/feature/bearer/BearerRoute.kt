@@ -44,5 +44,6 @@ sealed interface BearerRoute : NavKey {
     data class Board(
         val festivalId: String,
         val flagId: String,
+        val opensZonePicker: Boolean = false,
     ) : BearerRoute
 }

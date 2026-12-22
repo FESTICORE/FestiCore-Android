@@ -346,7 +346,8 @@ fun LiveBoardContent(
         }
         // Figma S01 A2: 기수일 때만 탭 바 위 오른쪽에 두고, 스크롤해도 남는다.
         if (festival != null && state.bearerFlagId != null) {
-            BearerFab(onClick = onBearerTapped, modifier = Modifier.align(Alignment.BottomEnd).padding(FestiCoreSpacing.paddingP16))
+            // Figma S01 A2: 오른쪽 18, 탭 바 위 12
+            BearerFab(onClick = onBearerTapped, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 12.dp))
         }
     }
 
@@ -394,7 +395,7 @@ private fun BearerFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
         )
         BasicText(
             text = "기수 보드",
-            style = FestiCoreTextStyle.baseBodyBold.textStyle.copy(color = FestiCoreSemanticColor.staticInk.color),
+            style = FestiCoreTextStyle.baseSubheadlineBold.textStyle.copy(color = FestiCoreSemanticColor.staticInk.color),
         )
     }
 }
@@ -673,16 +674,14 @@ private fun ScheduleCards(
                     label = card.label,
                 )
                 // 시안 4(꺼짐 · 아직 안 뜸) · 시안 5(내 일정 없음)
-                if (state.isOnLockScreen != null) {
-                    when {
-                        state.mySetIds.isEmpty() -> LockScreenBanner("내 일정을 넣으면 잠금화면에 남은 시간이 떠요", onClick = onLockScreenBannerTapped)
+                when (lockScreenBannerKind(state.isOnLockScreen, hasSchedule = state.mySetIds.isNotEmpty(), isMine = isMine)) {
+                    LockScreenBannerKind.AddSchedule ->
+                        LockScreenBanner("내 일정을 넣으면 잠금화면에 남은 시간이 떠요", onClick = onLockScreenBannerTapped)
 
-                        isMine && state.isOnLockScreen == false -> LockScreenBanner(
-                            "잠금화면에도 지금 무대를 띄울 수 있어요",
-                            isSubtle = false,
-                            onClick = onLockScreenBannerTapped,
-                        )
-                    }
+                    LockScreenBannerKind.TurnOn ->
+                        LockScreenBanner("잠금화면에도 지금 무대를 띄울 수 있어요", isSubtle = false, onClick = onLockScreenBannerTapped)
+
+                    null -> Unit
                 }
             }
         }
@@ -714,6 +713,20 @@ private fun openNotificationSettings(context: Context) {
     }.recoverCatching {
         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")))
     }
+}
+
+internal enum class LockScreenBannerKind { AddSchedule, TurnOn }
+
+/** 잠금화면 표시 상태를 모르면(지원 안 함) 배너가 없다. */
+internal fun lockScreenBannerKind(
+    isOnLockScreen: Boolean?,
+    hasSchedule: Boolean,
+    isMine: Boolean,
+): LockScreenBannerKind? = when {
+    isOnLockScreen == null -> null
+    !hasSchedule -> LockScreenBannerKind.AddSchedule
+    isMine && !isOnLockScreen -> LockScreenBannerKind.TurnOn
+    else -> null
 }
 
 @Composable

@@ -5,6 +5,7 @@ import io.festicore.domain.bearer.entity.BearerFestivalOption
 import io.festicore.domain.bearer.entity.BearerFlagTag
 import io.festicore.domain.bearer.entity.BearerProfileChange
 import io.festicore.domain.bearer.entity.BearerRegisterRequest
+import io.festicore.domain.bearer.entity.BearerSet
 import io.festicore.domain.bearer.entity.BearerZone
 import io.festicore.feature.bearer.profile.BearerProfileState
 
@@ -15,6 +16,9 @@ import io.festicore.feature.bearer.profile.BearerProfileState
  * @param zones 고른 페스티벌의 받은 팩에서 읽은 존. 팩이 없으면 비어 있어 존 고르기를 숨긴다.
  * @param photoData 등록한 뒤 올릴 사진
  * @param photoError 고른 사진을 기기에서 읽지 못했을 때 안내(Android 보완, iOS는 조용히 넘김 `BRV:44`)
+ * @param planSets 고른 페스티벌의 받은 팩에서 읽은 공연. 오늘 계획 고르기에 넘긴다.
+ * @param upload 등록한 뒤 올리는 중인 사진. 끝나면(성공 · 실패 · 취소) 완료 화면으로 간다.
+ * @param invitesAfterRegister 등록 전에 '공동 기수 초대'를 눌렀으면 등록 뒤 초대 코드를 한 번 만든다.
  * @param pendingRequest 마지막으로 보낸 등록. 같은 내용을 다시 보내면 같은 멱등키를 쓴다.
  */
 data class BearerRegisterState(
@@ -27,6 +31,10 @@ data class BearerRegisterState(
     val form: BearerRegisterForm = BearerRegisterForm(),
     val photoData: ByteArray? = null,
     val photoError: String? = null,
+    val planSets: List<BearerSet> = emptyList(),
+    val packLoad: BearerPackLoad = BearerPackLoad.Ready,
+    val upload: BearerRegisterUpload? = null,
+    val invitesAfterRegister: Boolean = false,
     val isSaving: Boolean = false,
     val nameError: String? = null,
     val saveError: String? = null,
@@ -47,7 +55,8 @@ data class BearerRegisterState(
                 form.bio.codePointCount(0, form.bio.length) <= BearerProfileState.BIO_LIMIT &&
                 form.tags.size <= BearerProfileState.TAG_LIMIT &&
                 nameError == null &&
-                !isSaving
+                !isSaving &&
+                upload == null
 
     /** 태그를 고르지 않으면 서버 기본값과 같은 '초보 환영'으로 보낸다. */
     internal val change: BearerProfileChange
@@ -58,6 +67,7 @@ data class BearerRegisterState(
                 tags = form.tags.ifEmpty { listOf(BearerFlagTag.Newbie) },
                 planVisible = form.planVisible,
                 homeZoneId = form.homeZoneId,
+                plan = form.plan.ifEmpty { null },
             )
 
     companion object {
@@ -96,6 +106,9 @@ data class BearerFestivalList(
     internal fun option(id: String?): BearerFestivalOption? = id?.let { target -> (received + upcoming).firstOrNull { it.id == target } }
 }
 
+/** 고른 페스티벌의 받은 팩(존 · 공연)을 읽는 상태. 읽지 못한 것과 공연이 없는 것을 구분한다. */
+enum class BearerPackLoad { Ready, Loading, Failed }
+
 /** iOS `BearerRegisterFeature.Load`. */
 sealed interface BearerFestivalLoad {
     data object Loading : BearerFestivalLoad
@@ -112,6 +125,8 @@ data class BearerRegisterForm(
     val tags: List<BearerFlagTag> = emptyList(),
     val homeZoneId: String? = null,
     val planVisible: Boolean = true,
+    /** 오늘 계획으로 고른 공연 ID. 등록 본문의 plan으로 함께 보낸다. */
+    val plan: List<String> = emptyList(),
 )
 
 /** 저장 완료(E). 팩이 없으면 팩 받기를 권하고(E1), 있으면 공동 기수 초대를 둔다(E2). iOS `Completion`. */
@@ -122,11 +137,16 @@ data class BearerRegisterCompletion(
     val isInviting: Boolean = false,
 )
 
+/** 등록한 깃발에 사진을 올리는 중(Figma S10 D의 업로드 상태). [progress]는 0..1 */
+data class BearerRegisterUpload(
+    val claim: BearerClaim,
+    val festival: BearerFestivalOption,
+    val progress: Double = 0.0,
+)
+
 /** iOS `Completion.PhotoStatus`. 올린 사진 주소는 화면이 쓰지 않아 담지 않는다. */
 sealed interface BearerRegisterPhoto {
     data object None : BearerRegisterPhoto
-
-    data object Uploading : BearerRegisterPhoto
 
     data object Uploaded : BearerRegisterPhoto
 
@@ -141,6 +161,16 @@ sealed interface BearerRegisterAlert {
 
     data class Invite(val code: String) : BearerRegisterAlert
 
+    /** 등록 전 '공동 기수 초대' 안내. 초대 코드는 깃발이 있어야 만든다. */
+    data object InviteAfterRegister : BearerRegisterAlert
+
+    /** 팩을 받지 않아 오늘 계획에 고를 공연이 없다. */
+    data object PlanNeedsPack : BearerRegisterAlert
+
+    data object PlanLoading : BearerRegisterAlert
+
+    data object PlanLoadFailed : BearerRegisterAlert
+
     data class InviteFailed(val message: String) : BearerRegisterAlert
 }
 
@@ -151,6 +181,9 @@ sealed interface BearerRegisterSideEffect {
         val flagId: String,
         val festivalId: String,
     ) : BearerRegisterSideEffect
+
+    /** '오늘 계획'을 눌렀다. 부모가 계획 고르기를 열고 결과를 `onPlanChanged`로 돌려준다. */
+    data class PlanRequested(val festivalId: String) : BearerRegisterSideEffect
 
     /** 저장 완료(E1)의 '팩 받기'. 부모가 그 페스티벌 라이브 보드(팩 받기 카드)를 연다. */
     data class PackRequested(val festivalId: String) : BearerRegisterSideEffect

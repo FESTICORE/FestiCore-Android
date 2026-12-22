@@ -108,7 +108,7 @@ fun BearerBoardScreen(
     viewerUserId: String?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: BearerBoardViewModel = koinViewModel { parametersOf(route.festivalId, route.flagId, viewerUserId) },
+    viewModel: BearerBoardViewModel = koinViewModel { parametersOf(route.festivalId, route.flagId, viewerUserId, route.opensZonePicker) },
 ) {
     TrackScreen(AnalyticsScreen.BearerBoard)
     val state by viewModel.collectAsState()

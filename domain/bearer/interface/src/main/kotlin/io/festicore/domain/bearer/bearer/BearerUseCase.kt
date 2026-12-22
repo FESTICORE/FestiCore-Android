@@ -1,6 +1,7 @@
 package io.festicore.domain.bearer.bearer
 
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
@@ -19,6 +20,7 @@ import io.festicore.domain.bearer.entity.BearerRegisterRequest
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * 기수 화면(코드 인증 · 깃발 등록 · 깃발 프로필 · 기수 보드)이 하는 일. iOS `BearerUseCaseInterface`.
@@ -100,4 +102,10 @@ interface BearerUseCase {
 
     /** 원래 기수가 깃발을 지운다. 공동 기수는 [io.festicore.domain.bearer.entity.BearerError.NotOwner]. */
     suspend fun deleteFlag(flagId: String)
+
+    /** 오늘 이 계정이 읽어 둔 보드. 없으면 null. */
+    suspend fun cachedBoard(flagId: String): BearerCachedBoard? = null
+
+    /** 네트워크가 다시 연결될 때마다 값을 낸다. */
+    fun reconnections(): Flow<Unit> = emptyFlow()
 }

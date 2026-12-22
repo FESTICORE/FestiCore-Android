@@ -2,6 +2,7 @@ package io.festicore.domain.bearer.testing
 
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
@@ -42,6 +43,7 @@ class FakeBearerUseCase(
     private val onClaim: suspend (festivalId: String, code: String) -> BearerClaim = { _, _ -> SampleClaim },
     private val onFetchFestival: (suspend (festivalId: String) -> BearerFestival)? = null,
     private val onFetchBoard: (suspend (flagId: String) -> BearerBoard)? = null,
+    private val onCachedBoard: (suspend (flagId: String) -> BearerCachedBoard?)? = null,
     private val onUpdateProfile: (suspend (flagId: String, change: BearerProfileChange) -> BearerFlagProfile)? = null,
     private val onUploadPhoto: ((flagId: String, imageData: ByteArray) -> Flow<BearerPhotoUploadEvent>)? = null,
     private val onInviteCoBearer: (suspend (flagId: String) -> BearerInvite)? = null,
@@ -98,6 +100,8 @@ class FakeBearerUseCase(
     override suspend fun fetchFestival(festivalId: String): BearerFestival = (onFetchFestival ?: unused())(festivalId)
 
     override suspend fun fetchBoard(flagId: String): BearerBoard = (onFetchBoard ?: unused())(flagId)
+
+    override suspend fun cachedBoard(flagId: String): BearerCachedBoard? = onCachedBoard?.invoke(flagId)
 
     override fun makeFestivalTransferRequest(
         flagId: String,

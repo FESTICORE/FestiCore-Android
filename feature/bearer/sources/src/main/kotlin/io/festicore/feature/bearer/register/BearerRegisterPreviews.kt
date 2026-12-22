@@ -10,11 +10,11 @@ import io.festicore.domain.bearer.entity.BearerZone
 import io.festicore.ui.designkit.theme.FestiCoreTheme
 
 // 프리뷰 전용 가짜 값.
-private val PreviewReceived = BearerFestivalOption(id = "fst_a", name = "페스티벌 미리보기 A", dateText = "11/20-22", hasPack = true)
+private val PreviewReceived = BearerFestivalOption(id = "fst_a", name = "페스티벌 미리보기 A", dateText = "11/20–22", hasPack = true)
 private val PreviewUpcoming =
     listOf(
-        BearerFestivalOption(id = "fst_b", name = "페스티벌 미리보기 B", dateText = "11/30-12/1", hasPack = false),
-        BearerFestivalOption(id = "fst_c", name = "페스티벌 미리보기 C", dateText = "12/19-20", hasPack = false),
+        BearerFestivalOption(id = "fst_b", name = "페스티벌 미리보기 B", dateText = "11/30–12/1", hasPack = false),
+        BearerFestivalOption(id = "fst_c", name = "페스티벌 미리보기 C", dateText = "12/19–20", hasPack = false),
         BearerFestivalOption(id = "fst_d", name = "페스티벌 미리보기 D", dateText = "1/10", hasPack = false),
         BearerFestivalOption(id = "fst_e", name = "페스티벌 미리보기 E", dateText = null, hasPack = false),
     )

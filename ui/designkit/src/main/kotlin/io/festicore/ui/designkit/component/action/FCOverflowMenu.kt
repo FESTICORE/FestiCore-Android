@@ -36,6 +36,7 @@ import io.festicore.ui.designkit.typography.textStyle
 private val MenuWidth = 220.dp
 private val ItemHeight = 48.dp
 private val MenuRadius = 14.dp
+private val MenuVerticalPadding = 6.dp
 private val Line = 1.dp
 private val IconSize = 20.dp
 
@@ -63,7 +64,7 @@ fun FCOverflowMenu(
                     .clip(shape)
                     .background(FestiCoreSemanticColor.backgroundElevated.color)
                     .border(Line, FestiCoreSemanticColor.lineNormal.color, shape)
-                    .padding(vertical = FestiCoreSpacing.paddingP4),
+                    .padding(vertical = MenuVerticalPadding),
         ) {
             items.forEach { item ->
                 if (item.isDestructive) {

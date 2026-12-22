@@ -171,6 +171,7 @@ sealed interface FlagDetailSideEffect {
     data class BearerBoardRequested(
         val festivalId: String,
         val flagId: String,
+        val opensZonePicker: Boolean = false,
     ) : FlagDetailSideEffect
 
     /** ⋯ 메뉴의 '깃발 프로필 수정'. 부모가 프로필 수정 화면을 연다. */

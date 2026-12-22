@@ -6,11 +6,13 @@ import io.festicore.domain.festival.entity.FestivalScheduleSaved
 import io.festicore.feature.timetable.main.TimetableContentStatus
 import io.festicore.feature.timetable.main.TimetableScheduleSave
 import io.festicore.feature.timetable.main.TimetableScheduleSync
+import io.festicore.feature.timetable.main.TimetableSideEffect
 import io.festicore.feature.timetable.main.TimetableState
 import io.festicore.feature.timetable.main.TimetableViewModel
 import io.festicore.service.analytics.event.AnalyticsEvent
 import io.festicore.service.analytics.event.AnalyticsTimetableAction
 import io.festicore.service.analytics.event.TimetableActionData
+import java.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -27,6 +29,7 @@ import org.orbitmvi.orbit.test.test
  * Orbit은 내부 결과 함수를 밖에서 부를 수 없어 실제로 저장을 보내고 [CompletableDeferred]로 응답을 붙잡아 같은 상황을 만든다.
  */
 class TimetableScheduleSyncTest {
+    private val thirtyDays = 60L * 60 * 24 * 30
     private val analytics = RecordingAnalyticsUseCase()
     private val clock = MutableClock(BEFORE_FESTIVAL)
     private val sleeper = TestSleeper()
@@ -35,7 +38,7 @@ class TimetableScheduleSyncTest {
     private val mapper = FakeMapper()
     private var schedule = FakeScheduleUseCase()
 
-    private fun viewModel(takeLockScreenGuide: suspend () -> Boolean = { false }) = TimetableViewModel(
+    private fun viewModel(takeLockScreenGuide: suspend (String, String) -> Boolean = { _, _ -> false }) = TimetableViewModel(
         boardSelectionUseCase = boardSelection,
         scheduleUseCase = schedule,
         currentUserProvider = user,
@@ -116,12 +119,84 @@ class TimetableScheduleSyncTest {
 
     @Test
     fun firstScheduleClosesSheetAndShowsLockScreenGuide() = runTest {
-        viewModel { true }.test(this, initialState = opened(readyState(), "lime")) {
+        viewModel { _, _ -> true }.test(this, initialState = opened(readyState(), "lime")) {
             containerHost.onScheduleToggled()
             var state = awaitState()
             while (!state.showsLockScreenGuide) state = awaitState()
             assertEquals(null, state.setDetail)
             cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun lockScreenGuideShowsOncePerSet() = runTest {
+        val seen = mutableSetOf<String>()
+        val viewModel = viewModel { festivalId, setId -> seen.add("$festivalId/$setId") }
+        // 이미 내 일정이 있어도 처음 넣는 공연이면 안내를 띄운다
+        viewModel.test(this, initialState = opened(readyState(setOf("saved")), "lime")) {
+            suspend fun toggle(): TimetableState {
+                containerHost.onScheduleToggled()
+                testScheduler.runCurrent()
+                return containerHost.container.stateFlow.value
+            }
+            val first = toggle()
+            assertNull(first.setDetail)
+            assertTrue(first.showsLockScreenGuide)
+            containerHost.onLockScreenGuideDismissed()
+            containerHost.onSetClicked("lime")
+            testScheduler.runCurrent()
+            // 뺐다가 다시 넣으면 상세 시트에 토스트만 보인다
+            assertFalse("lime" in toggle().mySetIds)
+            val again = toggle()
+            assertTrue("lime" in again.mySetIds)
+            assertFalse(again.showsLockScreenGuide)
+            assertEquals(true, again.setDetail?.isScheduleToastVisible)
+            containerHost.onSetClicked("noise")
+            testScheduler.runCurrent()
+            assertTrue(toggle().showsLockScreenGuide)
+            cancelAndIgnoreRemainingItems()
+        }
+        assertEquals(setOf("fst/lime", "fst/noise"), seen)
+    }
+
+    @Test
+    fun scheduleLimitNeitherShowsNorRecordsLockScreenGuide() =
+        assertRejectedAdd(readyState((1..TimetableState.SCHEDULE_LIMIT).map { "set_$it" }.toSet()), BEFORE_FESTIVAL)
+
+    @Test
+    fun endedSetNeitherShowsNorRecordsLockScreenGuide() = assertRejectedAdd(readyState(), BEFORE_FESTIVAL.plusSeconds(thirtyDays))
+
+    @Test
+    fun loadingScheduleNeitherShowsNorRecordsLockScreenGuide() =
+        assertRejectedAdd(readyState().copy(scheduleSync = TimetableScheduleSync.Loading), BEFORE_FESTIVAL)
+
+    private fun assertRejectedAdd(state: TimetableState, toggledAt: Instant) = runTest {
+        val asked = mutableListOf<String>()
+        val initial = opened(state, "lime")
+        clock.now = toggledAt
+        viewModel { _, setId -> asked.add(setId) }.test(this, initialState = initial) {
+            containerHost.onScheduleToggled()
+            testScheduler.runCurrent()
+            val after = containerHost.container.stateFlow.value
+            assertFalse("lime" in after.mySetIds)
+            assertFalse(after.showsLockScreenGuide)
+            cancelAndIgnoreRemainingItems()
+        }
+        assertTrue(asked.isEmpty())
+    }
+
+    @Test
+    fun lockScreenGuideButtonsStayOrOpenSettings() = runTest {
+        val shown = readyState().copy(showsLockScreenGuide = true)
+        viewModel().test(this, initialState = shown) {
+            containerHost.onLockScreenGuideDismissed()
+            assertFalse(awaitState().showsLockScreenGuide)
+            expectNoItems()
+        }
+        viewModel().test(this, initialState = shown) {
+            containerHost.onLockScreenSettingsTapped()
+            assertFalse(awaitState().showsLockScreenGuide)
+            expectSideEffect(TimetableSideEffect.LockScreenSettingsRequested)
         }
     }
 

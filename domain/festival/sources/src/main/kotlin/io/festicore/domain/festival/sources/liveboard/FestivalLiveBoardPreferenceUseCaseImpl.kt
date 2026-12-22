@@ -25,5 +25,6 @@ internal class FestivalLiveBoardPreferenceUseCaseImpl(
 
     override suspend fun excludeSwitcherFestival(festivalId: String) = store.excludeSwitcherFestival(festivalId)
 
-    override suspend fun consumeLockScreenGuide(): Boolean = store.consumeLockScreenGuide()
+    override suspend fun consumeLockScreenGuide(festivalId: String, setId: String): Boolean =
+        store.consumeLockScreenGuide(festivalId, setId)
 }

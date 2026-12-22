@@ -49,6 +49,7 @@ val bearerFeatureModule = module {
             festivalId = params.get<String>(0),
             flagId = params.get<String>(1),
             viewerUserId = params.get<String?>(2),
+            opensZonePicker = params.get<Boolean>(3),
             bearerUseCase = get(),
             analyticsUseCase = get(),
             metrics = get(),

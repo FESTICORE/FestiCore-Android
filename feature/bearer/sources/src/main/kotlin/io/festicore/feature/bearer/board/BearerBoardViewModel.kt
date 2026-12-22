@@ -21,6 +21,7 @@ import io.festicore.service.metrics.MetricProperty
 import io.festicore.service.metrics.MetricsRecorder
 import io.festicore.service.metrics.NoopMetricsRecorder
 import java.time.Clock
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
@@ -51,6 +52,7 @@ class BearerBoardViewModel(
     private val clock: Clock = Clock.systemUTC(),
     private val analyticsUseCase: AnalyticsUseCase = PreviewAnalyticsUseCase,
     private val metrics: MetricsRecorder = NoopMetricsRecorder,
+    opensZonePicker: Boolean = false,
 ) : ViewModel(),
     OrbitContainerHost<BearerBoardState, BearerBoardState, BearerBoardSideEffect> {
     override val container =
@@ -60,6 +62,9 @@ class BearerBoardViewModel(
 
     private val loadJob = AtomicReference<Job?>(null)
     private val outboxJob = AtomicReference<Job?>(null)
+
+    /** 처음 보드를 읽으면 한 번만 존 시트를 연다. */
+    private val opensZonePickerOnce = AtomicBoolean(opensZonePicker)
     private val checkJob = AtomicReference<Job?>(null)
 
     // MARK: - View
@@ -156,9 +161,9 @@ class BearerBoardViewModel(
         analyticsUseCase.action(AnalyticsButton.Restart, AnalyticsScreen.BearerBoard)
         if (state.current?.lifecycle != BearerFlagLifecycle.Ended || state.restartUsedToday) return@intent
         // Figma S09 G: 누르면 마지막 위치 · 활동으로 바로 활동 중이 된다.
-        val last = state.board?.status
-        val zoneLabel = last?.zoneLabel
-        val zoneId = if (zoneLabel != null) null else last?.zoneId ?: state.board?.profile?.homeZoneId
+        val position = state.current?.let(state::lastPosition)
+        val zoneLabel = position?.zoneLabel
+        val zoneId = if (zoneLabel != null) null else position?.zoneId ?: state.board?.profile?.homeZoneId
         enqueue(BearerStatusChange.Restart(zoneId = zoneId, activity = state.startActivity, zoneLabel = zoneLabel))
     }
 
@@ -254,12 +259,10 @@ class BearerBoardViewModel(
                         } catch (cancellation: CancellationException) {
                             throw cancellation
                         } catch (error: BearerError) {
-                            festival.await()
-                            loadFailed(error)
+                            loadFailed(error, festival.await())
                             return@coroutineScope
                         } catch (_: Exception) {
-                            festival.await()
-                            loadFailed(BearerError.Unavailable())
+                            loadFailed(BearerError.Unavailable(), festival.await())
                             return@coroutineScope
                         }
                     loaded(board, festival.await())
@@ -283,6 +286,10 @@ class BearerBoardViewModel(
             intent {
                 coroutineScope {
                     val events = Channel<BearerOutboxEvent>(Channel.UNLIMITED)
+                    // 저장본으로 열었거나 못 읽었으면 연결이 돌아올 때 다시 읽는다. 대기 건이 없어도 같다.
+                    launch(start = CoroutineStart.UNDISPATCHED) {
+                        bearerUseCase.reconnections().collect { if (state.isOffline || state.loadFailed) load() }
+                    }
                     // 대기 건을 읽기 전에 구독해 그 사이 알림을 놓치지 않는다.
                     launch(start = CoroutineStart.UNDISPATCHED) {
                         try {
@@ -329,10 +336,36 @@ class BearerBoardViewModel(
                 ).adopting(board.status)
                 .applyingPending()
         }
+        openRequestedZonePicker()
     }
 
-    private suspend fun loadFailed(error: BearerError) = subIntent {
+    /** "지금 위치 올리기"로 들어왔으면 시작 전은 올리기, 활동 · 쉬는 중은 옮기기 시트를 연다. 누른 버튼이 없어 버튼 이벤트는 남기지 않는다. */
+    private suspend fun openRequestedZonePicker() = subIntent {
+        if (!opensZonePickerOnce.getAndSet(false)) return@subIntent
+        val current = state.current ?: return@subIntent
+        if (current.lifecycle == BearerFlagLifecycle.Scheduled) {
+            presentZonePicker(sheet = BearerBoardSheet.StartZone, selected = state.board?.profile?.homeZoneId)
+        } else if (current.isLive) {
+            presentZonePicker(sheet = BearerBoardSheet.Move, selected = current.zoneId)
+        }
+    }
+
+    private suspend fun loadFailed(error: BearerError, festival: BearerFestival?) = subIntent {
+        // 처음 여는 오프라인이면 오늘 저장해 둔 보드를 오프라인 상태로 연다.
+        val cached = if (state.board == null && error is BearerError.Offline) bearerUseCase.cachedBoard(state.flagId) else null
         reduce {
+            if (cached != null && state.board == null) {
+                return@reduce state
+                    .copy(
+                        isLoading = false,
+                        board = cached.board,
+                        festival = festival ?: state.festival,
+                        lastSyncedAt = cached.savedAt,
+                        isOffline = true,
+                    )
+                    .adopting(cached.board.status)
+                    .applyingPending()
+            }
             if (state.board == null) {
                 state.copy(isLoading = false, loadFailed = true, errorMessage = loadMessage(error))
             } else {
@@ -340,6 +373,7 @@ class BearerBoardViewModel(
                 state.copy(isLoading = false, isOffline = error is BearerError.Offline)
             }
         }
+        if (cached != null) openRequestedZonePicker()
     }
 
     private suspend fun pendingLoaded(pending: List<BearerStatusRequest>) = subIntent {
@@ -439,9 +473,9 @@ class BearerBoardViewModel(
     private fun BearerBoardState.checkTitle(change: BearerStatusChange): String = when (change) {
         is BearerStatusChange.Start -> "깃발을 올렸어요"
         is BearerStatusChange.Restart -> "깃발을 다시 올렸어요"
-        is BearerStatusChange.Move -> "${(change.zoneLabel ?: zoneName(change.zoneId) ?: "새 존").withEuro()} 바뀌었어요"
-        is BearerStatusChange.Activity -> "${change.activity.title.withEuro()} 바뀌었어요"
-        BearerStatusChange.Rest -> "쉬는 중으로 바뀌었어요"
+        is BearerStatusChange.Move -> "${(change.zoneLabel ?: zoneName(change.zoneId) ?: "새 존").withEuro()} 바꿨어요"
+        is BearerStatusChange.Activity -> "${change.activity.title.withEuro()} 바꿨어요"
+        BearerStatusChange.Rest -> "쉬는 중으로 바꿨어요"
         BearerStatusChange.End -> "오늘 깃발을 내렸어요"
     }
 

@@ -4,6 +4,7 @@ import io.festicore.domain.bearer.bearer.BearerRepository
 import io.festicore.domain.bearer.bearer.BearerStatusOutbox
 import io.festicore.domain.bearer.bearer.BearerUseCase
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestival
@@ -36,6 +37,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.withContext
 
 /**
@@ -53,7 +55,10 @@ internal class BearerUseCaseImpl(
     private val photoEncoder: BearerPhotoEncoder = BearerPhotoEncoder(),
     private val encodeContext: CoroutineContext = Dispatchers.Default,
     private val outbox: BearerStatusOutbox,
+    private val reconnected: Flow<Unit> = emptyFlow(),
 ) : BearerUseCase {
+    override fun reconnections(): Flow<Unit> = reconnected
+
     override suspend fun claim(festivalId: String, code: String): BearerClaim {
         val normalized = code.uppercase(Locale.ROOT)
         // 서버 코드 형식(I · O · 0 · 1 제외 6자리)이 아니면 시도 횟수를 쓰지 않게 보내지 않는다.
@@ -105,6 +110,8 @@ internal class BearerUseCaseImpl(
     }
 
     override suspend fun fetchBoard(flagId: String): BearerBoard = repository.fetchBoard(flagId)
+
+    override suspend fun cachedBoard(flagId: String): BearerCachedBoard? = repository.cachedBoard(flagId)
 
     override suspend fun updateProfile(flagId: String, change: BearerProfileChange): BearerFlagProfile =
         repository.updateProfile(flagId, change)

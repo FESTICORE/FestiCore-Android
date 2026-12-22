@@ -84,7 +84,12 @@ fun rememberFlagFlowEntries(
     coordinator: FlagCoordinator = koinViewModel(),
     flagViewModel: FlagViewModel = koinViewModel(),
     festivalTransferContent: @Composable (flagId: String, onTransferred: () -> Unit, onClose: () -> Unit) -> Unit = { _, _, _ -> },
-    bearerBoardContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit) -> Unit = { _, _, _ -> },
+    bearerBoardContent: @Composable (
+        festivalId: String,
+        flagId: String,
+        opensZonePicker: Boolean,
+        onClose: () -> Unit,
+    ) -> Unit = { _, _, _, _ -> },
     bearerProfileContent: @Composable (festivalId: String, flagId: String, onClose: () -> Unit, onDeleted: () -> Unit) -> Unit =
         { _, _, _, _ -> },
 ): List<NavEntry<NavKey>> {
@@ -166,7 +171,7 @@ fun rememberFlagFlowEntries(
                     }
                 }
                 entry<FlagRoute.BearerBoard> { key ->
-                    bearerBoardContent(key.festivalId, key.flagId, coordinator::goBack)
+                    bearerBoardContent(key.festivalId, key.flagId, key.opensZonePicker, coordinator::goBack)
                 }
                 entry<FlagRoute.FestivalTransfer> { key ->
                     festivalTransferContent(key.flagId, { coordinator.onFestivalTransferred(key.flagId) }, coordinator::goBack)

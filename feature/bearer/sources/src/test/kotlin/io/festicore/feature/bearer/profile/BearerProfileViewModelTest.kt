@@ -247,7 +247,7 @@ class BearerProfileViewModelTest {
                 expectState {
                     copy(
                         festivalName = "원더리벳 2026",
-                        festivalDateText = "11/20-22",
+                        festivalDateText = "11/20–22",
                         festivals = listOf(BearerFlagFestival("fst_1", "flg_1", "원더리벳 2026")),
                     )
                 }
@@ -258,7 +258,7 @@ class BearerProfileViewModelTest {
     // 수정 모드가 아니면 날짜 없이 이름만 보인다
     @Test
     fun displayTitleOmitsDateOutsideEditMode() {
-        val state = newState().copy(festivalName = "원더리벳 2026", festivalDateText = "11/20-22")
+        val state = newState().copy(festivalName = "원더리벳 2026", festivalDateText = "11/20–22")
         assertEquals("원더리벳 2026", state.festivalDisplayTitle)
         assertEquals("참여 페스티벌", newState().festivalDisplayTitle)
     }

@@ -6,6 +6,7 @@ import io.festicore.domain.bearer.entity.BearerCoBearer
 import io.festicore.domain.bearer.entity.BearerFestival
 import io.festicore.domain.bearer.entity.BearerFlagLifecycle
 import io.festicore.domain.bearer.entity.BearerFlagStatus
+import io.festicore.domain.bearer.entity.BearerLastPlace
 import io.festicore.domain.bearer.entity.BearerStatusChange
 import io.festicore.domain.bearer.entity.BearerStatusRequest
 import io.festicore.domain.bearer.entity.BearerZone
@@ -54,6 +55,20 @@ data class BearerBoardState(
 
     /** 직접 쓴 위치가 있으면 그 글자, 없으면 존 이름 */
     fun zoneName(current: BearerBoardCurrent): String? = current.zoneLabel ?: zoneName(current.zoneId)
+
+    /**
+     * 내린 깃발의 마지막 위치. 카드와 "다시 시작하기"가 같이 쓴다.
+     * 서버 `lastPlace`(그 응답을 읽은 내린 상태일 때만) → 지금 상태 → 마지막으로 읽은 상태. 팩에 없는 존은 건너뛴다.
+     */
+    fun lastPosition(current: BearerBoardCurrent): BearerLastPlace? {
+        val last = board?.status
+        val place = board?.lastPlace.takeIf { last?.lifecycle == current.lifecycle && last.updatedAt == current.updatedAt }
+        return listOfNotNull(
+            place,
+            BearerLastPlace(current.zoneId, current.zoneLabel),
+            last?.let { BearerLastPlace(it.zoneId, it.zoneLabel) },
+        ).firstOrNull { it.zoneLabel != null || (it.zoneId != null && (zones.isEmpty() || zoneName(it.zoneId) != null)) }
+    }
 
     /** 아래 `FCBearerFooter`의 대기 건수 */
     val queuedCount: Int get() = pending.size

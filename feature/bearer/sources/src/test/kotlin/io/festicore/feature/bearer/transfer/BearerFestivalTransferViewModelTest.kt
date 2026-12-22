@@ -47,7 +47,7 @@ class BearerFestivalTransferViewModelTest {
                 ),
             )
 
-        val busan = BearerFestivalOption(id = "fst_busan", name = "부산국제록페스티벌 2026", dateText = "11/30-12/1", hasPack = false)
+        val busan = BearerFestivalOption(id = "fst_busan", name = "부산국제록페스티벌 2026", dateText = "11/30–12/1", hasPack = false)
 
         val profile = BearerFlagProfile(id = "flg_1", name = "호락호락")
 

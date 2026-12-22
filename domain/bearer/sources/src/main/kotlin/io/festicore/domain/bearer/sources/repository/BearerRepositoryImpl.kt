@@ -3,6 +3,7 @@ package io.festicore.domain.bearer.sources.repository
 import io.festicore.core.network.FestiCoreJson
 import io.festicore.domain.bearer.bearer.BearerRepository
 import io.festicore.domain.bearer.entity.BearerBoard
+import io.festicore.domain.bearer.entity.BearerCachedBoard
 import io.festicore.domain.bearer.entity.BearerClaim
 import io.festicore.domain.bearer.entity.BearerError
 import io.festicore.domain.bearer.entity.BearerFestivalTransfer
@@ -60,6 +61,7 @@ internal class BearerRepositoryImpl(
     private val installationDeviceId: suspend () -> String,
     private val imageUrl: BearerImageUrl,
     private val serverClock: BearerServerClock = BearerServerClock(),
+    private val boardCache: BearerBoardCache? = null,
 ) : BearerRepository {
     override suspend fun claim(festivalId: String, code: String): BearerClaim {
         val sessionId = sessionId()
@@ -107,9 +109,15 @@ internal class BearerRepositoryImpl(
     }
 
     override suspend fun fetchBoard(flagId: String): BearerBoard {
+        val owner = boardCache?.requester()
         val sessionId = sessionId()
-        return mapErrors { api.bearer<BearerBoardDataDto>(flagId, sessionId, serverClock::record).toDomain(imageUrl) }
+        val data = mapErrors { api.bearer<BearerBoardDataDto>(flagId, sessionId, serverClock::record) }
+        boardCache?.save(flagId, owner, data)
+        return data.toDomain(imageUrl)
     }
+
+    override suspend fun cachedBoard(flagId: String): BearerCachedBoard? =
+        boardCache?.load(flagId)?.let { BearerCachedBoard(it.board.toDomain(imageUrl), it.savedAt) }
 
     override suspend fun updateProfile(flagId: String, change: BearerProfileChange): BearerFlagProfile {
         val sessionId = sessionId()
@@ -142,14 +150,12 @@ internal class BearerRepositoryImpl(
         flagId: String,
         request: BearerStatusRequest,
         expectedSessionId: String,
-    ): BearerFlagStatus = mapErrors {
-        api.status<BearerFlagStatusDto>(
-            flagId,
-            request.toBody(),
-            request.idempotencyKey,
-            expectedSessionId,
-            serverClock::record,
-        ).toDomain()
+    ): BearerFlagStatus {
+        val status = mapErrors {
+            api.status<BearerFlagStatusDto>(flagId, request.toBody(), request.idempotencyKey, expectedSessionId, serverClock::record)
+        }
+        boardCache?.updateStatus(flagId, status)
+        return mapErrors { status.toDomain() }
     }
 
     override suspend fun inviteCoBearer(flagId: String): BearerInvite {
@@ -165,6 +171,7 @@ internal class BearerRepositoryImpl(
     override suspend fun deleteFlag(flagId: String) {
         val sessionId = sessionId()
         mapErrors { api.deleteFlag(flagId, sessionId) }
+        boardCache?.remove(flagId)
     }
 
     override suspend fun addFestivals(

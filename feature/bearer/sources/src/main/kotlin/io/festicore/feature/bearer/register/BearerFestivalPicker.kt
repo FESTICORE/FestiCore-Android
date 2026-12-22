@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +21,10 @@ import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonShape
 import io.festicore.ui.designkit.component.skeleton.FCSkeletonView
+import io.festicore.ui.designkit.tokens.FestiCoreSemanticColor
 import io.festicore.ui.designkit.tokens.FestiCoreSpacing
+import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
+import io.festicore.ui.designkit.typography.textStyle
 import kotlin.coroutines.cancellation.CancellationException
 
 // iOS `BearerRegisterView.Metric`: 라벨 · 내용 · 안내 사이 12(`BRV:470-475`), 페스티벌 스켈레톤 높이 44(`BRV:161`)
@@ -86,12 +90,21 @@ internal fun BearerFestivalPicker(
     onRetryTapped: () -> Unit,
     onShowMoreTapped: () -> Unit,
     subtitle: String? = null,
+    /** Figma S10 질문 제목(16/24 Label/Strong) */
+    isQuestion: Boolean = false,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(BlockSpacing)) {
         if (title != null) {
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.marginM4)) {
-                SectionLabel(title = title, count = null)
-                if (subtitle != null) Helper(subtitle)
+                if (isQuestion) {
+                    BasicText(
+                        text = title,
+                        style = FestiCoreTextStyle.baseHeadlineBold.textStyle.copy(color = FestiCoreSemanticColor.labelStrong.color),
+                    )
+                } else {
+                    SectionLabel(title = title, count = null)
+                }
+                if (subtitle != null) SecondaryText(subtitle)
             }
         }
         when (val load = festivals.load) {
@@ -151,11 +164,17 @@ private fun FestivalBlock(
 ) {
     if (options.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(GroupSpacing)) {
-        if (title != null) Helper(title)
+        if (title != null) SecondaryText(title)
         options.forEach { option ->
             BearerZoneButton(name = option.title, isSelected = option.id in selectedFestivalIds, isFestival = true, onClick = {
                 onFestivalTapped(option.id)
             })
         }
     }
+}
+
+/** Figma S10 보조 문구(13/18 Label/Neutral) */
+@Composable
+private fun SecondaryText(text: String) {
+    BasicText(text = text, style = FestiCoreTextStyle.baseFootnoteRegular.textStyle.copy(color = FestiCoreSemanticColor.labelNeutral.color))
 }
