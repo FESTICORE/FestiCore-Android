@@ -72,7 +72,17 @@ data class BearerFestivalList(
     val visibleUpcoming: List<BearerFestivalOption>
         get() = if (showsAllUpcoming) upcoming else upcoming.take(BearerRegisterState.UPCOMING_PREVIEW_COUNT)
 
-    val canShowMore: Boolean get() = !showsAllUpcoming && upcoming.size > BearerRegisterState.UPCOMING_PREVIEW_COUNT
+    /** 받은 팩도 처음에는 3개만 보인다. 먼저 골라 둔 페스티벌은 [selectedIds]로 남긴다. */
+    fun visibleReceived(selectedIds: Set<String>): List<BearerFestivalOption> = if (showsAllUpcoming) {
+        received
+    } else {
+        received.filterIndexed { index, option -> index < BearerRegisterState.UPCOMING_PREVIEW_COUNT || option.id in selectedIds }
+    }
+
+    val canShowMore: Boolean
+        get() =
+            !showsAllUpcoming &&
+                maxOf(received.size, upcoming.size) > BearerRegisterState.UPCOMING_PREVIEW_COUNT
 
     val isEmpty: Boolean get() = received.isEmpty() && upcoming.isEmpty()
 

@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -109,6 +110,8 @@ private val PreviewThumbnailSize = 56.dp
  * 사진은 Android Photo Picker(`PickVisualMedia(ImageOnly)`)로 하나만 받아 권한을 선언 · 요청하지 않는다. 고른 사진 바이트는 IO에서 읽는다.
  * 결과는 콜백으로만 알린다. 경로 연결 · 오늘 계획 결과 전달은 BC1(`BearerEntryCoordinator`)이다. 시스템 뒤로는 상단 뒤로와 같다.
  */
+private val SectionDividerHeight = 8.dp
+
 @Composable
 fun BearerProfileScreen(
     viewModel: BearerProfileViewModel,
@@ -116,6 +119,7 @@ fun BearerProfileScreen(
     onPlanRequested: (festivalId: String) -> Unit,
     onCloseRequested: () -> Unit,
     modifier: Modifier = Modifier,
+    onFlagDeleted: () -> Unit = onCloseRequested,
 ) {
     TrackScreen(AnalyticsScreen.BearerProfile)
     val state by viewModel.collectAsState()
@@ -124,6 +128,7 @@ fun BearerProfileScreen(
             is BearerProfileSideEffect.Finished -> onFinished(sideEffect.flagId)
             is BearerProfileSideEffect.PlanRequested -> onPlanRequested(sideEffect.festivalId)
             BearerProfileSideEffect.CloseRequested -> onCloseRequested()
+            BearerProfileSideEffect.FlagDeleted -> onFlagDeleted()
         }
     }
     val context = LocalContext.current
@@ -211,7 +216,13 @@ fun BearerProfileContent(
         }
     }
     state.alert?.let { alert ->
-        ProfileAlert(alert = alert, onDismiss = callbacks.onAlertDismissed, onDeleteFlagConfirmed = callbacks.onDeleteFlagConfirmed)
+        ProfileAlert(
+            alert = alert,
+            flagName = state.name,
+            followerCount = state.followerCount,
+            onDismiss = callbacks.onAlertDismissed,
+            onDeleteFlagConfirmed = callbacks.onDeleteFlagConfirmed,
+        )
     }
 }
 
@@ -234,7 +245,6 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         Header(state)
-        if (state.isEditMode) FestivalSection(state)
         PhotoSection(state, callbacks)
         FCTextField(
             text = state.name,
@@ -265,10 +275,14 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                 ),
             )
         }
+        if (state.isEditMode) {
+            Box(Modifier.fillMaxWidth().height(SectionDividerHeight).background(FestiCoreSemanticColor.fillNormal.color))
+            FestivalSection(state)
+        }
         if (state.canDeleteFlag) {
-            // 깃발 상세 '깃발 삭제하기'와 같은 모양(가운데 Footnote Medium · Label/Assistive).
+            // Figma S10 F: 가운데 Footnote Medium · 빨간 글자.
             BasicText(
-                text = "깃발 삭제하기",
+                text = "깃발 삭제",
                 modifier =
                     Modifier
                         .align(Alignment.CenterHorizontally)
@@ -277,7 +291,7 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                             role = Role.Button,
                             onClick = callbacks.onDeleteFlagTapped,
                         ),
-                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle.copy(color = FestiCoreSemanticColor.labelAssistive.color),
+                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle.copy(color = FestiCoreSemanticColor.statusNegative.color),
             )
         }
     }
@@ -555,11 +569,13 @@ internal fun Helper(text: String) {
 @Composable
 private fun ProfileAlert(
     alert: BearerProfileAlert,
+    flagName: String,
+    followerCount: Int,
     onDismiss: () -> Unit,
     onDeleteFlagConfirmed: () -> Unit,
 ) {
     val item =
-        remember(alert, onDeleteFlagConfirmed) {
+        remember(alert, flagName, followerCount, onDeleteFlagConfirmed) {
             when (alert) {
                 is BearerProfileAlert.Invite ->
                     FCDialogItem(
@@ -576,8 +592,8 @@ private fun ProfileAlert(
                 // 깃발 상세 삭제 확인 팝업과 같은 문구.
                 BearerProfileAlert.ConfirmDeleteFlag ->
                     FCDialogItem(
-                        title = "깃발을 삭제할까요?",
-                        message = "팔로워와 공동 기수 연결이 모두 지워지고 되돌릴 수 없어요.",
+                        title = "$flagName 깃발을 삭제할까요?",
+                        message = "팔로워 ${followerCount}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
                         confirmTitle = "삭제",
                         onConfirm = onDeleteFlagConfirmed,
                     )

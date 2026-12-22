@@ -29,6 +29,8 @@ data class BearerProfileState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
     val name: String = "",
+    /** 삭제 확인 문구에 쓰는 팔로워 수 */
+    val followerCount: Int = 0,
     val bio: String = "",
     val tags: List<BearerFlagTag> = emptyList(),
     val homeZoneId: String? = null,
@@ -158,6 +160,9 @@ sealed interface BearerProfileAlert {
 
 /** iOS `BearerProfileDelegate`. */
 sealed interface BearerProfileSideEffect {
+    /** 깃발을 지웠다. 부모가 화면을 닫고 마이로 돌아간다. */
+    data object FlagDeleted : BearerProfileSideEffect
+
     /** 저장 완료 화면에서 "완료"를 눌렀다. */
     data class Finished(val flagId: String) : BearerProfileSideEffect
 

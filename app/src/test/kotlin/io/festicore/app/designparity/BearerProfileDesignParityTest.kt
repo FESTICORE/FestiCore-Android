@@ -20,6 +20,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import io.festicore.domain.bearer.entity.BearerFlagProfile
 import io.festicore.domain.bearer.entity.BearerFlagTag
@@ -68,14 +69,16 @@ class BearerProfileDesignParityTest {
         val tile = composeRule.onNode(hasText("원더리벳 2026") and isSelected())
         tile.assertIsNotEnabled().assertIsSelected()
         tile.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "참여 페스티벌은 바꿀 수 없어요"))
-        tile.performTouchInput { click() }
+        // Figma S10 F: 참여 페스티벌은 구분선 아래 맨 끝에 있다.
+        tile.performScrollTo().performTouchInput { click() }
         composeRule.onNodeWithText("참여 페스티벌은 바꿀 수 없어요. 다른 페스티벌 깃발은 마이 > '다른 페스티벌 깃발 만들기'에서 새로 만들어요.")
+            .performScrollTo()
             .assertIsDisplayed()
         val header = composeRule.onNodeWithText("깃발 프로필 수정").getUnclippedBoundsInRoot()
         val festival = tile.getUnclippedBoundsInRoot()
         val photo = composeRule.onNodeWithText("깃발 사진").getUnclippedBoundsInRoot()
-        assertTrue(header.bottom <= festival.top)
-        assertTrue(festival.bottom <= photo.top)
+        assertTrue(header.bottom <= photo.top)
+        assertTrue(photo.bottom <= festival.top)
         composeRule.onNodeWithText("다른 페스티벌 찾기").assertDoesNotExist()
         capture(captureName)
         composeRule.onNodeWithText("저장").performClick()

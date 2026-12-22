@@ -317,7 +317,7 @@ class BearerProfileViewModel(
                 if (failure == null) {
                     uploadJob.getAndSet(null)?.cancel()
                     // 닫힘 효과를 처리하기 전에도 다시 삭제 · 저장하지 못하게 isDeletePending을 둔다.
-                    postSideEffect(BearerProfileSideEffect.CloseRequested)
+                    postSideEffect(BearerProfileSideEffect.FlagDeleted)
                 } else {
                     reduce { state.copy(isDeletePending = false, alert = BearerProfileAlert.DeleteFailed(deleteMessage(failure))) }
                 }
@@ -344,6 +344,7 @@ class BearerProfileViewModel(
                     next.copy(
                         photoUrl = board.profile.thumbnailUrl ?: board.profile.photoUrl,
                         bearerCount = maxOf(1, board.coBearers.size),
+                        followerCount = board.followerCount,
                     )
             }
             next.copy(isLoading = false, canDeleteFlag = isOwner)

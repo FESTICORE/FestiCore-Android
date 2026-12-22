@@ -33,8 +33,9 @@ data class ProfileState(
     val isBearerMode: Boolean
         get() = account.profile?.bearerMode == true && bearerFlags.any { it.isOwner }
 
-    val visibleBearerFlag: BearerOwnedFlag?
-        get() = bearerFlags.firstOrNull { account.profile?.bearerMode != false || !it.isOwner }
+    /** 마이의 "내 깃발" 목록. 기수 모드를 끄면 원래 기수 깃발은 뺀다. */
+    val visibleBearerFlags: List<BearerOwnedFlag>
+        get() = bearerFlags.filter { account.profile?.bearerMode != false || !it.isOwner }
 }
 
 /** 받은 팩 목록을 읽는 상태. 처음 읽는 동안만 스켈레톤을 보인다. iOS `ProfileFeature.PackLoad`. */

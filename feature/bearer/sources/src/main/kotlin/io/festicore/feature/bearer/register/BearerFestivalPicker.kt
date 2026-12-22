@@ -119,7 +119,7 @@ private fun ColumnScope.FestivalRows(
     val hasReceived = festivals.received.isNotEmpty()
     if (hasReceived) {
         Helper("내가 받은 팩")
-        festivals.received.forEach { option ->
+        festivals.visibleReceived(setOfNotNull(selectedFestivalId)).forEach { option ->
             BearerZoneButton(name = option.title, isSelected = selectedFestivalId == option.id, onClick = { onFestivalTapped(option.id) })
         }
         if (festivals.visibleUpcoming.isNotEmpty()) {
@@ -131,9 +131,11 @@ private fun ColumnScope.FestivalRows(
     }
     if (festivals.canShowMore) {
         FCButton(
-            title = "다른 페스티벌 찾기",
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            style = FCButtonStyle.Ghost,
+            title = "페스티벌 더 보기",
+            modifier = Modifier.fillMaxWidth(),
+            style = FCButtonStyle.Secondary,
+            size = FCButtonSize.Medium,
+            isFullWidth = true,
             onClick = onShowMoreTapped,
         )
     }

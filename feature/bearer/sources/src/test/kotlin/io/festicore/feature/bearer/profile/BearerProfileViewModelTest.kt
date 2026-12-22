@@ -468,7 +468,7 @@ class BearerProfileViewModelTest {
             expectState { copy(alert = BearerProfileAlert.ConfirmDeleteFlag) }
             containerHost.onDeleteFlagConfirmed()
             expectState { copy(alert = null, isDeletePending = true) }
-            expectSideEffect(BearerProfileSideEffect.CloseRequested)
+            expectSideEffect(BearerProfileSideEffect.FlagDeleted)
             assertEquals(listOf("flg_1"), deleted)
         }
     }

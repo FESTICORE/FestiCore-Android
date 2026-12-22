@@ -384,13 +384,19 @@ private fun HomeWithCovers(
                 FestiCoreLogger.error("기수 목록 조회 실패", FestiCoreLogCategory.NETWORK)
             },
             onBearerFlagRequested = { flag, opensBoard ->
-                profileBearerRoute =
-                    if (opensBoard) {
-                        BearerRoute.Board(flag.festivalId, flag.id)
-                    } else {
-                        BearerRoute.Profile(flag.festivalId, flag.id, isEditMode = true)
-                    }
-                profileCoordinator.onBearerEntryRequested()
+                if (opensBoard || flag.isHidden) {
+                    // 숨겨진 깃발은 공개 상세가 없어 프로필 수정으로 연다.
+                    profileBearerRoute =
+                        if (opensBoard) {
+                            BearerRoute.Board(flag.festivalId, flag.id)
+                        } else {
+                            BearerRoute.Profile(flag.festivalId, flag.id, isEditMode = true)
+                        }
+                    profileCoordinator.onBearerEntryRequested()
+                } else {
+                    flagCoordinator.openDetail(flag.id)
+                    mainTab.onTabRequested(FCTabBarTab.Flag)
+                }
             },
             bearerEntryContent = {
                 profileBearerRoute?.let { route ->

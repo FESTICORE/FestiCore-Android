@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -77,6 +78,7 @@ import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 // iOS `BearerRegisterView.Metric`(`BRV:470-475`): Figma S14 D 섹션 사이 28(S10과 같다), 라벨 · 내용 · 안내 사이 12, 완료 화면 히어로와 미리보기 사이 40
+private val SectionDividerHeight = 8.dp
 private val SectionSpacing = 28.dp
 private val GroupSpacing = 12.dp
 private val DoneSectionSpacing = 40.dp
@@ -216,7 +218,6 @@ private fun ColumnScope.FormContent(state: BearerRegisterState, callbacks: Beare
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         Header()
-        FestivalSection(state, callbacks)
         PhotoSection(state, callbacks.onPhotoTapped)
         FCTextField(
             text = state.form.name,
@@ -239,6 +240,9 @@ private fun ColumnScope.FormContent(state: BearerRegisterState, callbacks: Beare
             ZoneSection(state, callbacks.onZoneTapped)
         }
         SettingSection(state, callbacks.onPlanVisibleChanged)
+        // Figma S10: 깃발 프로필을 먼저 쓰고 굵은 구분선 아래에서 페스티벌을 고른다.
+        Box(Modifier.fillMaxWidth().height(SectionDividerHeight).background(FestiCoreSemanticColor.fillNormal.color))
+        FestivalSection(state, callbacks)
         // iOS `.frame(maxWidth: .infinity)`: 버튼은 제 폭, 가운데
         FCButton(
             title = "공동 기수 초대 코드가 있어요",
@@ -289,17 +293,11 @@ private fun Header() {
 @Composable
 private fun FestivalSection(state: BearerRegisterState, callbacks: BearerRegisterCallbacks) {
     BearerFestivalPicker(
-        title = "어느 페스티벌의 깃발인가요?",
+        title = "이 깃발로 어느 페스티벌에 참여 예정인가요?",
         festivals = state.festivals,
         selectedFestivalId = state.selectedFestivalId,
         failedMessage = "깃발을 만들 수 있는 페스티벌을 불러오지 못했어요.",
-        helper = { hasReceived ->
-            if (hasReceived) {
-                "로그인 전에 받은 팩·핀한 페스티벌이 먼저 보여요. 깃발은 페스티벌마다 따로 만들어요."
-            } else {
-                "앞으로 열리는 페스티벌이에요. 깃발은 페스티벌마다 따로 만들어요."
-            }
-        },
+        helper = { "내 팩 최신 3개, 다른 페스티벌 최신 3개까지 보여요. 나중에 프로필 수정에서 더 추가할 수 있어요." },
         onFestivalTapped = callbacks.onFestivalTapped,
         onRetryTapped = callbacks.onRetryTapped,
         onShowMoreTapped = callbacks.onShowMoreTapped,
