@@ -184,6 +184,13 @@ class FlagViewModel(
     }
 
     /** 카드를 눌러 깃발 상세를 연다. */
+    fun onMyFlagTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.FestivalFlag)
+        val festivalId = state.festivalId ?: return@intent
+        val flagId = state.myFlag?.id ?: return@intent
+        postSideEffect(FlagSideEffect.BearerBoardRequested(festivalId = festivalId, flagId = flagId))
+    }
+
     fun onCardTapped(id: String) = intent {
         analyticsUseCase.action(AnalyticsButton.OpenFlag, AnalyticsScreen.FestivalFlag)
         postSideEffect(FlagSideEffect.DetailRequested(id))

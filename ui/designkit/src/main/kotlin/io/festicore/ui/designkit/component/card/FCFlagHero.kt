@@ -1,6 +1,7 @@
 package io.festicore.ui.designkit.component.card
 
 import android.content.res.Configuration
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,11 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCHeroFollowButton
 import io.festicore.ui.designkit.component.label.FCStatusChip
 import io.festicore.ui.designkit.component.label.FCStatusChipStatus
@@ -36,6 +42,7 @@ import io.festicore.ui.designkit.tokens.FestiCoreTextStyle
 import io.festicore.ui.designkit.typography.textStyle
 import io.festicore.ui.designkit.typography.textStyleWithoutLineBox
 
+private val MineIconSize = 12.dp
 private val Height = 360.dp
 private val DividerHeight = 1.dp
 
@@ -56,6 +63,10 @@ fun FCFlagHero(
     isFollowing: Boolean,
     modifier: Modifier = Modifier,
     isFollowEnabled: Boolean = true,
+    /** 내 깃발이면 왼쪽 위에 "내 깃발" 칩을 두고, 팔로우 버튼 자리에 [actionTitle]을 보인다(Figma S05 J). */
+    isMine: Boolean = false,
+    actionTitle: String = "팔로우",
+    showsAction: Boolean = true,
     onFollow: () -> Unit,
     background: @Composable () -> Unit,
 ) {
@@ -110,14 +121,17 @@ fun FCFlagHero(
                         tags.forEach { FCTag(it, tone = FCTagTone.OnImage) }
                     }
                 }
-                FCHeroFollowButton(
-                    isFollowing = isFollowing,
-                    modifier =
-                        Modifier
-                            .alpha(if (isFollowEnabled) 1f else FestiCoreState.disabledOpacity)
-                            .semantics { if (!isFollowEnabled) disabled() },
-                    onClick = { if (isFollowEnabled) onFollow() },
-                )
+                if (showsAction) {
+                    FCHeroFollowButton(
+                        isFollowing = isFollowing && !isMine,
+                        followTitle = actionTitle,
+                        modifier =
+                            Modifier
+                                .alpha(if (isFollowEnabled) 1f else FestiCoreState.disabledOpacity)
+                                .semantics { if (!isFollowEnabled) disabled() },
+                        onClick = { if (isFollowEnabled) onFollow() },
+                    )
+                }
             }
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12)) {
                 Box(
@@ -141,6 +155,29 @@ fun FCFlagHero(
         // Figma S05: 상태 칩은 사진 오른쪽 위에 두고, 화면 모드와 관계없이 시안처럼 밝은 칩으로 보인다.
         LightMode {
             FCStatusChip(status, modifier = Modifier.align(Alignment.TopEnd).padding(FestiCoreSpacing.paddingP16))
+        }
+        if (isMine) {
+            Row(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(FestiCoreSpacing.paddingP16)
+                        .background(FestiCoreSemanticColor.staticLime.color, CircleShape)
+                        .padding(horizontal = FestiCoreSpacing.paddingP8, vertical = FestiCoreSpacing.paddingP4),
+                horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_flag_16),
+                    contentDescription = null,
+                    modifier = Modifier.size(MineIconSize),
+                    colorFilter = ColorFilter.tint(FestiCoreSemanticColor.staticInk.color),
+                )
+                BasicText(
+                    text = "내 깃발",
+                    style = FestiCoreTextStyle.baseCaption1Medium.textStyle.copy(color = FestiCoreSemanticColor.staticInk.color),
+                )
+            }
         }
     }
 }

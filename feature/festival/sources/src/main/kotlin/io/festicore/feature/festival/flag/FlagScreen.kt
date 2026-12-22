@@ -1,6 +1,7 @@
 package io.festicore.feature.festival.flag
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -28,17 +30,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import io.festicore.domain.festival.entity.FestivalLiveBoardSnapshot
 import io.festicore.feature.festival.flag.FlagPresentation.title
 import io.festicore.ui.designkit.R
+import io.festicore.ui.designkit.component.action.FCButton
+import io.festicore.ui.designkit.component.action.FCButtonSize
+import io.festicore.ui.designkit.component.action.FCButtonStyle
 import io.festicore.ui.designkit.component.action.FCChip
 import io.festicore.ui.designkit.component.action.FCSortButton
 import io.festicore.ui.designkit.component.action.FCSortMenu
@@ -49,6 +57,8 @@ import io.festicore.ui.designkit.component.card.FCFlagCard
 import io.festicore.ui.designkit.component.card.FCFlagCardContext
 import io.festicore.ui.designkit.component.label.FCOfflineBadge
 import io.festicore.ui.designkit.component.label.FCStatusChipStatus
+import io.festicore.ui.designkit.component.label.FCTag
+import io.festicore.ui.designkit.component.label.FCTagTone
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.media.FCThumbnail
 import io.festicore.ui.designkit.component.navigation.FCTopBar
@@ -88,6 +98,9 @@ private val OfflineRefresh = 60.seconds
  * S04 깃발 목록(iOS `FestivalFlagView`). 화면에 들어오고 나갈 때 [FlagViewModel.onAppeared] · [FlagViewModel.onDisappeared]를 보낸다.
  * 상세 · 로그인 · 약관 재동의는 경계 콜백으로만 알린다.
  */
+private val MyFlagBarRadius = 14.dp
+private val MyFlagThumbnail = 40.dp
+
 @Composable
 fun FlagScreen(
     onDetailRequested: (String) -> Unit,
@@ -95,12 +108,14 @@ fun FlagScreen(
     onTermsAcceptanceRequested: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FlagViewModel = koinViewModel(),
+    onBearerBoardRequested: (festivalId: String, flagId: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
             is FlagSideEffect.DetailRequested -> onDetailRequested(sideEffect.flagId)
             FlagSideEffect.LoginRequested -> onLoginRequested()
+            is FlagSideEffect.BearerBoardRequested -> onBearerBoardRequested(sideEffect.festivalId, sideEffect.flagId)
             FlagSideEffect.TermsAcceptanceRequested -> onTermsAcceptanceRequested()
         }
     }
@@ -118,6 +133,7 @@ fun FlagScreen(
         onSortMenuDismissed = viewModel::onSortMenuDismissed,
         onFollowTapped = viewModel::onFollowTapped,
         onCardTapped = viewModel::onCardTapped,
+        onMyFlagTapped = viewModel::onMyFlagTapped,
     )
 }
 
@@ -134,6 +150,7 @@ fun FlagContent(
     onSortMenuDismissed: () -> Unit = {},
     onFollowTapped: (id: String, follow: Boolean, baseCount: Int?) -> Unit = { _, _, _ -> },
     onCardTapped: (String) -> Unit = {},
+    onMyFlagTapped: () -> Unit = {},
 ) {
     val isSortMenuPresented = state.directory.isSortMenuPresented
     Box(modifier = modifier.fillMaxSize().background(FestiCoreSemanticColor.backgroundNormal.color)) {
@@ -157,6 +174,7 @@ fun FlagContent(
                             .fcScrollBottomInset(),
                     verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16),
                 ) {
+                    state.myFlag?.let { MyFlagBar(it, state.directory.zoneNames, onMyFlagTapped) }
                     Head()
                     if (state.festivalId == null) {
                         FCEmptyCard(title = "축제를 선택해 주세요", message = "축제를 선택하면 해당 축제의 깃발을 볼 수 있습니다.")
@@ -189,6 +207,64 @@ private fun OfflineBadge(receivedAt: Instant?) {
         }
     }
     FCOfflineBadge(FlagPresentation.offlineText(receivedAt, now))
+}
+
+/** Figma S04 A2 My Flag Bar: 썸네일 40 · "내 깃발" · 이름 · 위치 · 기수 보드 버튼. 바 전체를 눌러도 기수 보드를 연다. */
+@Composable
+private fun MyFlagBar(
+    flag: FestivalLiveBoardSnapshot.Flag,
+    zoneNames: Map<String, String>,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(MyFlagBarRadius))
+                .background(FestiCoreSemanticColor.backgroundElevated.color)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(FestiCoreSpacing.paddingP12),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val thumbnail = Modifier.size(MyFlagThumbnail).clip(RoundedCornerShape(FestiCoreRadius.r12))
+        val url = flag.thumbnailUrl
+        if (url != null) {
+            FCRemoteImage(url = url, modifier = thumbnail, placeholderIcon = R.drawable.ic_flag)
+        } else {
+            FCThumbnail(image = null, side = MyFlagThumbnail, cornerRadius = FestiCoreRadius.r12)
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4), verticalAlignment = Alignment.CenterVertically) {
+                FCTag("내 깃발", tone = FCTagTone.Lime)
+                Text(
+                    text = flag.name,
+                    style = FestiCoreTextStyle.baseBodyBold.textStyle,
+                    color = FestiCoreSemanticColor.labelStrong.color,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            val zone = flag.zoneLabel ?: flag.zoneId?.let { zoneNames[it] } ?: "위치 미정"
+            Text(
+                text = listOfNotNull(zone, flag.updatedAt?.let(::elapsedText)).joinToString(" · "),
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
+                color = FestiCoreSemanticColor.labelNeutral.color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        FCButton("기수 보드", style = FCButtonStyle.Accent, size = FCButtonSize.Medium, onClick = onClick)
+    }
+}
+
+private fun elapsedText(updatedAt: Instant): String {
+    val minutes = java.time.Duration.between(updatedAt, Instant.now()).toMinutes()
+    return when {
+        minutes < 1 -> "방금"
+        minutes < 60 -> "${minutes}분 전"
+        else -> "${minutes / 60}시간 전"
+    }
 }
 
 /** Figma S04 Head: 제목 Title 3/Bold · 부제 Footnote/Regular, 간격 4. */

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,11 +28,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -279,51 +284,57 @@ fun LiveBoardContent(
     onHomeTogetherTapped: () -> Unit = {},
 ) {
     val festival = state.selectedFestival
-    Column(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(FestiCoreSemanticColor.backgroundNormal.color)
-                .semantics { testTagsAsResourceId = true },
-    ) {
-        if (festival == null) {
-            // 선택 축제를 찾지 못했다(iOS `FestivalLiveBoardRouteView`).
-            FCTopBar(style = FCTopBarStyle.Back, title = "라이브 보드", onBack = onBack)
-            Column(modifier = Modifier.padding(FestiCoreSpacing.paddingP16)) {
-                if (state.isCatalogLoading) {
-                    LiveBoardSkeleton()
-                } else {
-                    FCEmptyCard(
-                        title = "페스티벌 정보를 찾을 수 없어요",
-                        message = "목록으로 돌아가 다시 선택해 주세요.",
-                        icon = R.drawable.ic_music_24,
-                    )
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(FestiCoreSemanticColor.backgroundNormal.color)
+                    .semantics { testTagsAsResourceId = true },
+        ) {
+            if (festival == null) {
+                // 선택 축제를 찾지 못했다(iOS `FestivalLiveBoardRouteView`).
+                FCTopBar(style = FCTopBarStyle.Back, title = "라이브 보드", onBack = onBack)
+                Column(modifier = Modifier.padding(FestiCoreSpacing.paddingP16)) {
+                    if (state.isCatalogLoading) {
+                        LiveBoardSkeleton()
+                    } else {
+                        FCEmptyCard(
+                            title = "페스티벌 정보를 찾을 수 없어요",
+                            message = "목록으로 돌아가 다시 선택해 주세요.",
+                            icon = R.drawable.ic_music_24,
+                        )
+                    }
                 }
+            } else {
+                Board(
+                    state = state,
+                    festival = festival,
+                    deviceNow = deviceNow,
+                    onNotificationTapped = onNotificationTapped,
+                    onBearerTapped = onBearerTapped,
+                    onSwitchTapped = onSwitchTapped,
+                    onRetryLiveBoard = onRetryLiveBoard,
+                    onRetryMySchedule = onRetryMySchedule,
+                    onRetryOnlineDetail = onRetryOnlineDetail,
+                    onOfficialNewsPostTapped = onOfficialNewsPostTapped,
+                    onCrewLoginTapped = onCrewLoginTapped,
+                    onGatherCrewTapped = onGatherCrewTapped,
+                    onZoneChipTapped = onZoneChipTapped,
+                    onCrewTapped = onCrewTapped,
+                    onCreateCrewTapped = onCreateCrewTapped,
+                    onFollowLoginTapped = onFollowLoginTapped,
+                    onFindFlagTapped = onFindFlagTapped,
+                    onHideFollowGuideTapped = onHideFollowGuideTapped,
+                    onHomeRideAppeared = onHomeRideAppeared,
+                    onHomeDirectionsTapped = onHomeDirectionsTapped,
+                    onHomeTogetherTapped = onHomeTogetherTapped,
+                )
             }
-        } else {
-            Board(
-                state = state,
-                festival = festival,
-                deviceNow = deviceNow,
-                onNotificationTapped = onNotificationTapped,
-                onBearerTapped = onBearerTapped,
-                onSwitchTapped = onSwitchTapped,
-                onRetryLiveBoard = onRetryLiveBoard,
-                onRetryMySchedule = onRetryMySchedule,
-                onRetryOnlineDetail = onRetryOnlineDetail,
-                onOfficialNewsPostTapped = onOfficialNewsPostTapped,
-                onCrewLoginTapped = onCrewLoginTapped,
-                onGatherCrewTapped = onGatherCrewTapped,
-                onZoneChipTapped = onZoneChipTapped,
-                onCrewTapped = onCrewTapped,
-                onCreateCrewTapped = onCreateCrewTapped,
-                onFollowLoginTapped = onFollowLoginTapped,
-                onFindFlagTapped = onFindFlagTapped,
-                onHideFollowGuideTapped = onHideFollowGuideTapped,
-                onHomeRideAppeared = onHomeRideAppeared,
-                onHomeDirectionsTapped = onHomeDirectionsTapped,
-                onHomeTogetherTapped = onHomeTogetherTapped,
-            )
+        }
+        // Figma S01 A2: 기수일 때만 탭 바 위 오른쪽에 두고, 스크롤해도 남는다.
+        if (festival != null && state.bearerFlagId != null) {
+            BearerFab(onClick = onBearerTapped, modifier = Modifier.align(Alignment.BottomEnd).padding(FestiCoreSpacing.paddingP16))
         }
     }
 
@@ -345,6 +356,31 @@ fun LiveBoardContent(
                 ),
             onDismiss = onFollowGuideDialogDismissed,
             textAlign = FCDialogTextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun BearerFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier =
+            modifier
+                .clip(CircleShape)
+                .background(FestiCoreSemanticColor.staticLime.color)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(vertical = FestiCoreSpacing.paddingP16)
+                .padding(start = FestiCoreSpacing.paddingP16, end = FestiCoreSpacing.paddingP20),
+        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_flag_20),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(FestiCoreSemanticColor.staticInk.color),
+        )
+        BasicText(
+            text = "기수 보드",
+            style = FestiCoreTextStyle.baseBodyBold.textStyle.copy(color = FestiCoreSemanticColor.staticInk.color),
         )
     }
 }

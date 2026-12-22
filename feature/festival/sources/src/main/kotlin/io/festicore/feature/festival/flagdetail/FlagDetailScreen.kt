@@ -50,6 +50,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.festicore.domain.festival.entity.FestivalFlagDetail
 import io.festicore.domain.festival.entity.FestivalFlagReportReason
@@ -62,6 +63,8 @@ import io.festicore.ui.designkit.R
 import io.festicore.ui.designkit.component.action.FCButton
 import io.festicore.ui.designkit.component.action.FCButtonSize
 import io.festicore.ui.designkit.component.action.FCButtonStyle
+import io.festicore.ui.designkit.component.action.FCOverflowMenu
+import io.festicore.ui.designkit.component.action.FCOverflowMenuItem
 import io.festicore.ui.designkit.component.ad.FestiCoreAdPlacement
 import io.festicore.ui.designkit.component.ad.FestiCoreAdSlot
 import io.festicore.ui.designkit.component.card.FCEmptyCard
@@ -127,6 +130,7 @@ fun FlagDetailScreen(
     onBlocked: (FlagDetailSideEffect.Blocked) -> Unit = { onBack() },
     onBlockedListRequested: () -> Unit = {},
     onFlagDeleted: () -> Unit = { onBack() },
+    onProfileEditRequested: (festivalId: String, flagId: String) -> Unit = { _, _ -> },
 ) {
     TrackScreen(AnalyticsScreen.FlagDetail)
     val state by viewModel.collectAsState()
@@ -152,6 +156,8 @@ fun FlagDetailScreen(
             FlagDetailSideEffect.BlockedListRequested -> onBlockedListRequested()
 
             FlagDetailSideEffect.FlagDeleted -> onFlagDeleted()
+
+            is FlagDetailSideEffect.ProfileEditRequested -> onProfileEditRequested(sideEffect.festivalId, sideEffect.flagId)
 
             is FlagDetailSideEffect.ShareRequested -> {
                 val send =
@@ -191,6 +197,7 @@ fun FlagDetailScreen(
         onDeleteFlagConfirmed = viewModel::onDeleteFlagConfirmed,
         onInviteTapped = viewModel::onInviteTapped,
         onBearerBoardTapped = viewModel::onBearerBoardTapped,
+        onEditProfileTapped = viewModel::onEditProfileTapped,
         onInviteAlertDismissed = viewModel::onInviteAlertDismissed,
     )
 }
@@ -220,7 +227,9 @@ fun FlagDetailContent(
     onInviteTapped: () -> Unit = {},
     onBearerBoardTapped: () -> Unit = {},
     onInviteAlertDismissed: () -> Unit = {},
+    onEditProfileTapped: () -> Unit = {},
 ) {
+    var isMenuOpen by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var topBarHeight by remember { mutableIntStateOf(0) }
     var heroHeight by remember { mutableIntStateOf(0) }
@@ -258,11 +267,32 @@ fun FlagDetailContent(
                     FCTopBar(
                         style = if (isOnImage) FCTopBarStyle.BackOnImage else FCTopBarStyle.Back,
                         title = if (state.content == FlagDetailContent.Failed(FlagDetailFailure.Blocked)) "깃발" else detail?.name.orEmpty(),
-                        trailingIcon = R.drawable.ic_share_nodes,
-                        trailingAccessibilityLabel = "공유",
+                        trailingIcon = if (state.isMine) R.drawable.ic_ellipsis_24 else R.drawable.ic_share_nodes,
+                        trailingAccessibilityLabel = if (state.isMine) "더보기" else "공유",
                         onBack = onBack,
-                        onTrailingAction = if (detail == null) null else onShareTapped,
+                        onTrailingAction = when {
+                            detail == null -> null
+                            state.isMine -> ({ isMenuOpen = true })
+                            else -> onShareTapped
+                        },
                     )
+                    if (isMenuOpen) {
+                        val canManage = state.canDeleteFlag && !state.isOffline
+                        FCOverflowMenu(
+                            items = listOfNotNull(
+                                FCOverflowMenuItem("공유하기", onClick = onShareTapped),
+                                FCOverflowMenuItem("깃발 프로필 수정", onClick = onEditProfileTapped).takeIf { canManage },
+                                FCOverflowMenuItem("깃발 삭제", isDestructive = true, onClick = onDeleteFlagTapped).takeIf { canManage },
+                            ),
+                            offset = IntOffset(
+                                x = -with(LocalDensity.current) {
+                                    FestiCoreSpacing.paddingP16.roundToPx()
+                                },
+                                y = topBarHeight,
+                            ),
+                            onDismiss = { isMenuOpen = false },
+                        )
+                    }
                     if (offlineText != null) FCOfflineBadge(offlineText)
                 }
             },
@@ -370,8 +400,8 @@ fun FlagDetailContent(
 
             FlagModerationDialog.ConfirmDeleteFlag -> FCDialog(
                 item = FCDialogItem(
-                    title = "깃발을 삭제할까요?",
-                    message = "팔로워와 공동 기수 연결이 모두 지워지고 되돌릴 수 없어요.",
+                    title = "${detail.name} 깃발을 삭제할까요?",
+                    message = "팔로워 ${state.followerCount}명과 오늘 계획이 함께 사라지고\n되돌릴 수 없어요.",
                     confirmTitle = "삭제",
                     onConfirm = onDeleteFlagConfirmed,
                 ),
@@ -436,8 +466,12 @@ private fun Loaded(
             intro = detail.bio?.let { "“$it”" }.orEmpty(),
             isFollowing = state.isFollowing,
             modifier = Modifier.testTag(FestivalAccessibilityId.FLAG_DETAIL_HERO).onSizeChanged { onHeroHeightChanged(it.height) },
-            isFollowEnabled = !state.isOffline && !state.isFollowPending,
-            onFollow = onFollowTapped,
+            isFollowEnabled = !state.isOffline && (state.isMine || !state.isFollowPending),
+            isMine = state.isMine,
+            actionTitle = if (state.isMine) "기수 보드" else "팔로우",
+            // 내 깃발인데 기수 축제를 아직 못 읽었으면 누를 곳이 없어 숨긴다.
+            showsAction = !state.isMine || state.bearerFestivalId != null,
+            onFollow = if (state.isMine) onBearerBoardTapped else onFollowTapped,
         ) {
             HeroBackground(
                 detail,
@@ -454,11 +488,12 @@ private fun Loaded(
                 ),
             verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP20),
         ) {
-            if (state.bearerFestivalId != null && !state.isOffline) {
-                FCButton(title = "기수 보드 열기", isFullWidth = true, onClick = onBearerBoardTapped)
+            if (state.isMine) {
+                MyNowCard(state, onBearerBoardTapped)
+            } else {
+                NowCard(FlagDetailPresentation.nowCard(state))
             }
-            NowCard(FlagDetailPresentation.nowCard(state))
-            if (state.showsWidgetPin) {
+            if (state.showsWidgetPin && !state.isMine) {
                 val enabled = !state.isPinPending && !state.isFollowPending && !state.isOffline
                 val label = "홈 위젯 대표 깃발"
                 FCListRow(
@@ -496,12 +531,13 @@ private fun Loaded(
                 }
                 if (state.canDeleteFlag && !state.isOffline) {
                     ModerationAction("공동 기수 초대하기", enabled = !state.isInvitePending, onClick = onInviteTapped)
-                    ModerationAction("깃발 삭제하기", enabled = !state.isDeletePending, onClick = onDeleteFlagTapped)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16)) {
-                    ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
-                    if (state.canBlock) {
-                        ModerationAction("차단하기", enabled = !state.isBlockPending, onClick = onBlockTapped)
+                if (!state.isMine) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16)) {
+                        ModerationAction("신고하기", enabled = !state.isReportPending, onClick = onReportTapped)
+                        if (state.canBlock) {
+                            ModerationAction("차단하기", enabled = !state.isBlockPending, onClick = onBlockTapped)
+                        }
                     }
                 }
             }
@@ -554,6 +590,37 @@ private fun NowCard(now: FlagDetailNow?) {
         FlagDetailNow.Ended -> FCFlagNowCard(FCFlagNowCardState.Ended())
 
         null -> Unit
+    }
+}
+
+/** 내 깃발의 지금 카드(Figma S05 J). 올리기는 기수 보드에서 한다. */
+@Composable
+private fun MyNowCard(state: FlagDetailState, onPostTapped: () -> Unit) {
+    val (zone, meta) = FlagDetailPresentation.myNowTexts(state) ?: return
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(FestiCoreSemanticColor.backgroundElevated.color, RoundedCornerShape(FestiCoreRadius.r20))
+                .padding(FestiCoreSpacing.paddingP20),
+        verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP12),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP4)) {
+            Text(
+                text = "지금 위치",
+                style = FestiCoreTextStyle.baseFootnoteMedium.textStyle,
+                color = FestiCoreSemanticColor.labelNeutral.color,
+            )
+            Text(text = zone, style = FestiCoreTextStyle.baseTitle2Bold.textStyle, color = FestiCoreSemanticColor.labelStrong.color)
+            Text(
+                text = meta,
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
+                color = FestiCoreSemanticColor.labelAssistive.color,
+            )
+        }
+        if (state.bearerFestivalId != null && !state.isOffline) {
+            FCButton(title = "지금 위치 올리기", isFullWidth = true, onClick = onPostTapped)
+        }
     }
 }
 

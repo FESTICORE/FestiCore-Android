@@ -259,6 +259,14 @@ class FlagDetailViewModel(
         postSideEffect(FlagDetailSideEffect.BearerBoardRequested(festivalId = festivalId, flagId = state.flagId))
     }
 
+    /** ⋯ 메뉴의 '깃발 프로필 수정'. 원래 기수만 연다. */
+    fun onEditProfileTapped() = intent {
+        analyticsUseCase.action(AnalyticsButton.OpenEditor, AnalyticsScreen.FlagDetail)
+        val festivalId = state.bearerFestivalId ?: return@intent
+        if (!state.canDeleteFlag || state.isOffline) return@intent
+        postSideEffect(FlagDetailSideEffect.ProfileEditRequested(festivalId = festivalId, flagId = state.flagId))
+    }
+
     /** 본문 아래 '공동 기수 초대하기'. 원래 기수만 초대 코드를 만든다. */
     fun onInviteTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Invite, AnalyticsScreen.FlagDetail)
@@ -285,7 +293,7 @@ class FlagDetailViewModel(
         reduce { state.copy(inviteAlert = null) }
     }
 
-    /** 본문 아래 '깃발 삭제하기'. 원래 기수만 확인 팝업을 연다. */
+    /** ⋯ 메뉴의 '깃발 삭제'. 원래 기수만 확인 팝업을 연다. */
     fun onDeleteFlagTapped() = intent {
         analyticsUseCase.action(AnalyticsButton.Delete, AnalyticsScreen.FlagDetail)
         if (!state.canDeleteFlag || state.isOffline || state.isDeletePending) return@intent

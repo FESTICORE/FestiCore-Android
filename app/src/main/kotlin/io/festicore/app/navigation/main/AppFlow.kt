@@ -342,6 +342,16 @@ private fun HomeWithCovers(
             bearerBoardContent = { festivalId, flagId, onClose ->
                 BearerBoardScreen(route = BearerRoute.Board(festivalId, flagId), viewerUserId = accountId, onClose = onClose)
             },
+            onFlagDeleted = { mainTab.onTabRequested(FCTabBarTab.My) },
+            bearerProfileContent = { festivalId, flagId, onClose ->
+                BearerEntryHost(
+                    startRoute = BearerRoute.Profile(festivalId, flagId, isEditMode = true),
+                    viewerUserId = accountId,
+                    onRegistered = {},
+                    onPackRequested = {},
+                    onClose = onClose,
+                )
+            },
         )
     val profileEntries =
         rememberProfileFlowEntries(

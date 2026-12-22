@@ -81,7 +81,7 @@ fun FestivalPrepFlagsScreen(
         when (it) {
             FlagSideEffect.LoginRequested -> onLogin()
             FlagSideEffect.TermsAcceptanceRequested -> onTerms()
-            is FlagSideEffect.DetailRequested -> Unit
+            is FlagSideEffect.DetailRequested, is FlagSideEffect.BearerBoardRequested -> Unit
         }
     }
     FestivalPrepFlagsContent(

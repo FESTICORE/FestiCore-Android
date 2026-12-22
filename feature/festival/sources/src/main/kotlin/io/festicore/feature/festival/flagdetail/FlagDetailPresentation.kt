@@ -5,6 +5,7 @@ import io.festicore.feature.festival.flag.FlagPresentation
 import io.festicore.feature.festival.flag.FlagPresentation.title
 import io.festicore.feature.festival.flag.FlagTag
 import io.festicore.feature.festival.liveboard.LiveBoardPresentation
+import java.text.NumberFormat
 import java.time.Duration
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -63,6 +64,25 @@ internal object FlagDetailPresentation {
             // Figma S05 F: 쉬는 중은 기본 카드로 보이고, 오래된 정보 · 오프라인만 흐리게 보인다.
             isMuted = isStale || state.isOffline,
         )
+    }
+
+    /** 내 깃발 지금 카드의 (위치, 설명). 상세를 받기 전이면 null. */
+    fun myNowTexts(state: FlagDetailState): Pair<String, String>? {
+        val detail = state.detail ?: return null
+        val zone = detail.zoneLabel ?: (detail.zoneId ?: detail.homeZoneId)?.let { state.context.zoneNames[it] }
+        val minutes = Duration.between(detail.statusUpdatedAt, state.now).toMinutes().coerceAtLeast(0)
+        val time =
+            when {
+                minutes < 1 -> "방금"
+                minutes < 60 -> "${minutes}분 전에"
+                else -> "${minutes / 60}시간 전에"
+            }
+        val followers = NumberFormat.getIntegerInstance(Locale.KOREA).format(state.followerCount)
+        return when (detail.status) {
+            FestivalFlagDetail.Status.Ended -> "오늘 깃발을 내렸어요" to "팔로워 ${followers}명에게 '오늘 종료'로 보여요"
+            FestivalFlagDetail.Status.Scheduled -> "아직 깃발을 올리지 않았어요" to "팔로워 ${followers}명이 기다려요"
+            else -> (zone ?: "위치를 아직 알리지 않았어요") to "$time 올렸어요 · 팔로워 ${followers}명에게 보여요"
+        }
     }
 
     /** 기수가 정한 순서를 그대로 두고, 받은 팩에 없는 공연은 건너뛴다. */

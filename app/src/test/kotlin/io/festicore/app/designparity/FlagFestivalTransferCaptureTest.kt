@@ -90,7 +90,7 @@ class FlagFestivalTransferCaptureTest {
         errorMessage = errorMessage,
     )
 
-    /** 기수 상세는 상단 바 공유 그대로이고, 본문 아래에 '다른 페스티벌로 옮기기' 버튼이 있다. */
+    /** 내 깃발 상세는 상단 바에 ⋯ 메뉴를 두고, 본문 아래에 '다른 페스티벌로 옮기기' 버튼이 있다. */
     @Test
     @Config(qualifiers = "w393dp-h852dp-notnight-xxhdpi")
     fun bearerShowsTransferButton() {
@@ -98,7 +98,7 @@ class FlagFestivalTransferCaptureTest {
         composeRule.setContent {
             FestiCoreTheme { FlagDetailContent(state = detailState(), onTransferTapped = { taps += "transfer" }) }
         }
-        composeRule.onNodeWithContentDescription("공유").assertExists()
+        composeRule.onNodeWithContentDescription("더보기").assertExists()
         composeRule.onNodeWithText("다른 페스티벌로 옮기기").performScrollTo().performClick()
         assertEquals(listOf("transfer"), taps)
     }

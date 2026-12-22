@@ -101,6 +101,9 @@ data class FlagDetailState(
 
     val isFollowing: Boolean get() = followOverride?.isFollowing ?: detail?.isFollowing ?: false
 
+    /** 내가 원래 기수 · 공동 기수인 깃발. 신고 · 차단 · 대표 위젯 토글을 숨기고 내 깃발 화면(Figma S05 J)으로 그린다. */
+    val isMine: Boolean get() = detail?.isBearer == true
+
     val canBlock: Boolean get() = detail?.let { it.isBearer != true } == true
 
     val showsWidgetPin: Boolean get() = detail != null && context.hasSession && isFollowing
@@ -143,6 +146,12 @@ sealed interface FlagDetailSideEffect {
 
     /** '기수 보드 열기'를 눌렀다. 부모가 기수 보드를 연다. */
     data class BearerBoardRequested(
+        val festivalId: String,
+        val flagId: String,
+    ) : FlagDetailSideEffect
+
+    /** ⋯ 메뉴의 '깃발 프로필 수정'. 부모가 프로필 수정 화면을 연다. */
+    data class ProfileEditRequested(
         val festivalId: String,
         val flagId: String,
     ) : FlagDetailSideEffect
