@@ -46,6 +46,8 @@ fun FCListRow(
     modifier: Modifier = Modifier,
     value: String? = null,
     isSelected: Boolean? = null,
+    /** 끄기 · 삭제 동작. 빨간 글자에 화살표가 없다(Figma List Row/type=destructive). */
+    isDestructive: Boolean = false,
     onClick: (() -> Unit)?,
 ) {
     // [onClick]이 null이면 누를 수 없는 줄이다(지금 보고 있는 항목).
@@ -55,7 +57,9 @@ fun FCListRow(
         } else {
             modifier.clickable(interactionSource = null, indication = null, role = Role.Button, onClick = onClick)
         }
-    if (isSelected == null) {
+    if (isDestructive) {
+        FCListRowContent(label, clickModifier, FestiCoreSemanticColor.statusNegative) {}
+    } else if (isSelected == null) {
         FCListRowContent(label, clickModifier) {
             if (value != null) {
                 BasicText(
@@ -106,6 +110,7 @@ fun FCListRow(
 private fun FCListRowContent(
     label: String,
     modifier: Modifier,
+    labelColor: FestiCoreSemanticColor = FestiCoreSemanticColor.labelNormal,
     trailing: @Composable RowScope.() -> Unit,
 ) {
     Row(
@@ -120,7 +125,7 @@ private fun FCListRowContent(
         BasicText(
             text = label,
             modifier = Modifier.weight(1f),
-            style = FestiCoreTextStyle.baseBodyRegular.textStyleWithoutLineBox.copy(color = FestiCoreSemanticColor.labelNormal.color),
+            style = FestiCoreTextStyle.baseBodyRegular.textStyleWithoutLineBox.copy(color = labelColor.color),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

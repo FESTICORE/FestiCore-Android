@@ -62,7 +62,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 
 /** iOS `FestivalCrewJoinView.Metric`. */
 private val HorizontalPadding = 20.dp
-private val TopPadding = 40.dp
+private val TopPadding = 24.dp
 private val BadgeSize = 72.dp
 private val IconSize = 24.dp
 private val RowHeight = 55.dp

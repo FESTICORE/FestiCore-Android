@@ -38,16 +38,20 @@ fun FCBanner(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int = R.drawable.ic_triangle_exclamation_16,
     showsChevron: Boolean = true,
+    /** 옅은 회색 안내 띠(Figma S01 시안 4·5). 기본은 Inverse 띠다. */
+    isSubtle: Boolean = false,
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(FestiCoreRadius.r12)
-    val tint = ColorFilter.tint(FestiCoreSemanticColor.inverseLabel.color)
+    val content = (if (isSubtle) FestiCoreSemanticColor.labelNormal else FestiCoreSemanticColor.inverseLabel).color
+    val background = (if (isSubtle) FestiCoreSemanticColor.fillNormal else FestiCoreSemanticColor.inverseBackground).color
+    val tint = ColorFilter.tint(content)
     // Figma Banner(42) = 위아래 12 + Base/Footnote/Bold 줄 높이 18
     Row(
         modifier =
             modifier
                 .clip(shape)
-                .background(FestiCoreSemanticColor.inverseBackground.color, shape)
+                .background(background, shape)
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(vertical = FestiCoreSpacing.paddingP12, horizontal = FestiCoreSpacing.paddingP16),
         horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
@@ -57,14 +61,14 @@ fun FCBanner(
         BasicText(
             text = text,
             modifier = Modifier.weight(1f),
-            style = FestiCoreTextStyle.baseFootnoteBold.textStyle.copy(color = FestiCoreSemanticColor.inverseLabel.color),
+            style = FestiCoreTextStyle.baseFootnoteBold.textStyle.copy(color = content),
         )
         if (showsChevron) {
             Image(
                 painter = painterResource(R.drawable.ic_chevron_right_16),
                 contentDescription = null,
                 modifier = Modifier.size(IconSize),
-                colorFilter = tint,
+                colorFilter = if (isSubtle) ColorFilter.tint(FestiCoreSemanticColor.labelAssistive.color) else tint,
             )
         }
     }

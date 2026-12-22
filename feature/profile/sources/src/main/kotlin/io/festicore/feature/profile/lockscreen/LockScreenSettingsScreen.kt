@@ -131,7 +131,7 @@ fun LockScreenSettingsContent(
             ) {
                 if (shown != null) {
                     FCListRow(label = shown.ifEmpty { "표시 중인 페스티벌" }, value = "표시 중", onClick = {})
-                    FCListRow(label = "잠금화면에서 끄기", onClick = onTurnOffTapped)
+                    FCListRow(label = "잠금화면에서 끄기", isDestructive = true, onClick = onTurnOffTapped)
                 } else {
                     FCListRow(label = "표시 중인 페스티벌", value = "없음", onClick = {})
                 }

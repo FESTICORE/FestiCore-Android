@@ -263,8 +263,8 @@ private fun ColumnScope.FormContent(state: BearerProfileState, callbacks: Bearer
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(FestiCoreSpacing.paddingP16)
-                // Figma S10 Contents 아래 여백 32 = 공통 16 + 16
-                .padding(bottom = FestiCoreSpacing.paddingP16),
+                // Figma S10 Contents 아래 여백 24 = 공통 16 + 8
+                .padding(bottom = FestiCoreSpacing.paddingP8),
         verticalArrangement = Arrangement.spacedBy(SectionSpacing),
     ) {
         Header(state)

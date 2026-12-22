@@ -67,6 +67,7 @@ import io.festicore.ui.designkit.component.label.FCPackDownloadProgress
 import io.festicore.ui.designkit.component.layout.fcScrollBottomInset
 import io.festicore.ui.designkit.component.navigation.FCTopBar
 import io.festicore.ui.designkit.component.navigation.FCTopBarStyle
+import io.festicore.ui.designkit.component.overlay.FCBanner
 import io.festicore.ui.designkit.component.popup.FCDialog
 import io.festicore.ui.designkit.component.popup.FCDialogItem
 import io.festicore.ui.designkit.component.popup.FCDialogTextAlign
@@ -694,29 +695,7 @@ private fun ScheduleCards(
 
 @Composable
 private fun LockScreenBanner(message: String, onClick: () -> Unit) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(FestiCoreRadius.r12))
-                .background(FestiCoreSemanticColor.backgroundElevated.color)
-                .clickable(role = Role.Button, onClick = onClick)
-                .padding(FestiCoreSpacing.paddingP12),
-        horizontalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = message,
-            modifier = Modifier.weight(1f),
-            style = FestiCoreTextStyle.baseFootnoteRegular.textStyle,
-            color = FestiCoreSemanticColor.labelNormal.color,
-        )
-        Image(
-            painter = painterResource(R.drawable.ic_chevron_right_16),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(FestiCoreSemanticColor.labelAssistive.color),
-        )
-    }
+    FCBanner(message, Modifier.fillMaxWidth(), icon = R.drawable.ic_circle_info_16, isSubtle = true, onClick = onClick)
 }
 
 @Composable
