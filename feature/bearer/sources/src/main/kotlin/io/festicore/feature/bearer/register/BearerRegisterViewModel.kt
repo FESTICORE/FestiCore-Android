@@ -432,7 +432,7 @@ class BearerRegisterViewModel(
             val upcoming: List<BearerFestivalOption>,
         )
 
-        /** 받은 팩을 먼저, 끝나지 않은 서버 페스티벌을 시작 순으로 그다음에 둔다. 같은 페스티벌은 한 번만 보인다. iOS `options(packs:catalog:today:)`. */
+        /** 받은 팩을 먼저, 서버 페스티벌을 시작 순으로 그다음에 둔다. 끝난 페스티벌은 서버가 받지 않아 뺀다. 같은 페스티벌은 한 번만 보인다. iOS `options(packs:catalog:today:)`. */
         fun options(
             packs: List<FestivalReceivedPack>,
             catalog: List<FestivalCatalogItem>,
@@ -440,9 +440,20 @@ class BearerRegisterViewModel(
         ): Options {
             val catalogById = catalog.reversed().associateBy { it.id }
             val received =
-                packs.map { pack ->
-                    BearerFestivalOption(id = pack.id, name = pack.name, dateText = catalogById[pack.id]?.let(::dateText), hasPack = true)
-                }
+                packs
+                    .filter { pack ->
+                        // 날짜를 모르는 팩은 끝났는지 알 수 없어 남긴다.
+                        val item = catalogById[pack.id]
+                        val last = item?.let { day(it.lastDate) ?: day(it.firstDate) }
+                        last == null || last >= today
+                    }.map { pack ->
+                        BearerFestivalOption(
+                            id = pack.id,
+                            name = pack.name,
+                            dateText = catalogById[pack.id]?.let(::dateText),
+                            hasPack = true,
+                        )
+                    }
             val receivedIds = packs.map { it.id }.toSet()
             val upcoming =
                 catalog

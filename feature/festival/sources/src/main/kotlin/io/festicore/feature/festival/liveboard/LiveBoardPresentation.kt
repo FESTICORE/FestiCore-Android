@@ -426,6 +426,13 @@ internal object LiveBoardPresentation {
         )
     }
 
+    /** 마지막 날이 지났는지 카탈로그 날짜로 본다. 팩에 종료 시각이 없어 `phase`가 끝을 모를 때를 메운다. */
+    fun isPast(festival: FestivalOverview, now: Instant): Boolean {
+        val last = (festival.lastDate ?: festival.firstDate)?.let(::parseDay) ?: return false
+        // 자정을 넘겨 끝나는 공연이 있어 다음 날까지는 남긴다.
+        return last.plusDays(1) < today(now)
+    }
+
     private fun today(now: Instant): LocalDate = now.atZone(zone).toLocalDate()
 
     private fun parseDay(value: String): LocalDate? = try {

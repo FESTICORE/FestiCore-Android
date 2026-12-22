@@ -158,6 +158,20 @@ fun FlagContent(
             FCTopBar(FCTopBarStyle.Large, title = "깃발")
             val snapshot = state.snapshot
             if (state.isOffline && snapshot != null) OfflineBadge(snapshot.receivedAt)
+            // 목록을 내려도 내 깃발 바는 위에 남는다.
+            state.myFlag?.let {
+                MyFlagBar(
+                    flag = it,
+                    zoneNames = state.directory.zoneNames,
+                    modifier =
+                        Modifier.padding(
+                            start = FestiCoreSpacing.paddingP16,
+                            end = FestiCoreSpacing.paddingP16,
+                            top = FestiCoreSpacing.paddingP16,
+                        ),
+                    onClick = onMyFlagTapped,
+                )
+            }
             // iOS `.refreshable { send(.refresh) }`는 기다리지 않아 표시가 바로 끝난다. 상태는 목록 · 스켈레톤이 보인다.
             PullToRefreshBox(isRefreshing = false, onRefresh = onRefresh, modifier = Modifier.weight(1f).fillMaxWidth()) {
                 Column(
@@ -174,7 +188,6 @@ fun FlagContent(
                             .fcScrollBottomInset(),
                     verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP16),
                 ) {
-                    state.myFlag?.let { MyFlagBar(it, state.directory.zoneNames, onMyFlagTapped) }
                     Head()
                     if (state.festivalId == null) {
                         FCEmptyCard(title = "축제를 선택해 주세요", message = "축제를 선택하면 해당 축제의 깃발을 볼 수 있습니다.")
@@ -214,11 +227,12 @@ private fun OfflineBadge(receivedAt: Instant?) {
 private fun MyFlagBar(
     flag: FestivalLiveBoardSnapshot.Flag,
     zoneNames: Map<String, String>,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(MyFlagBarRadius))
                 .background(FestiCoreSemanticColor.backgroundElevated.color)

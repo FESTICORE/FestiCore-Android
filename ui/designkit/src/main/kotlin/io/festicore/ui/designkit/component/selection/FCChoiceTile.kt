@@ -59,7 +59,7 @@ fun FCChoiceTile(
     isSelected: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(FestiCoreRadius.r16)
+    val shape = RoundedCornerShape(if (size == FCChoiceTileSize.Zone) FestiCoreRadius.r12 else FestiCoreRadius.r16)
     val foreground = if (isSelected) FestiCoreSemanticColor.inverseLabel.color else FestiCoreSemanticColor.labelNormal.color
     val background = if (isSelected) FestiCoreSemanticColor.inverseBackground.color else FestiCoreSemanticColor.backgroundElevated.color
     val tile =

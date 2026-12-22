@@ -70,6 +70,11 @@ internal fun LockScreenGuideSheet(
                 )
             }
             LockScreenPreviewCard()
+            // Figma는 iOS 허용 창을 미리 알린다. Android는 알림 권한이 꺼져 있을 때를 알린다.
+            BasicText(
+                text = "알림을 꺼 두면 잠금화면에 뜨지 않아요. 휴대폰 설정에서 FestiCore 알림을 켜면 공연이 끝날 때까지 볼 수 있어요.",
+                style = FestiCoreTextStyle.baseFootnoteRegular.textStyle.copy(color = FestiCoreSemanticColor.labelAssistive.color),
+            )
             Column(verticalArrangement = Arrangement.spacedBy(FestiCoreSpacing.paddingP8)) {
                 FCButton("알겠어요", isFullWidth = true, onClick = onConfirm)
                 FCButton("잠금화면 설정 보기", style = FCButtonStyle.Ghost, isFullWidth = true, onClick = onSettings)

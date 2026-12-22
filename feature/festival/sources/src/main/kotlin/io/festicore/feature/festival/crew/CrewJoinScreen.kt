@@ -156,7 +156,7 @@ fun CrewJoinContent(
                     .weight(1f)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(start = HorizontalPadding, top = TopPadding, end = HorizontalPadding),
+                    .padding(start = HorizontalPadding, top = TopPadding, end = HorizontalPadding, bottom = FestiCoreSpacing.paddingP24),
         ) {
             when (state.load) {
                 CrewJoinLoad.Loading ->
