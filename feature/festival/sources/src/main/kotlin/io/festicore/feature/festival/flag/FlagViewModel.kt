@@ -188,6 +188,7 @@ class FlagViewModel(
         analyticsUseCase.action(AnalyticsButton.OpenBearer, AnalyticsScreen.FestivalFlag)
         val festivalId = state.festivalId ?: return@intent
         val flagId = state.myFlag?.id ?: return@intent
+        reduce { state.copy(directory = state.directory.copy(isSortMenuPresented = false)) }
         postSideEffect(FlagSideEffect.BearerBoardRequested(festivalId = festivalId, flagId = flagId))
     }
 
