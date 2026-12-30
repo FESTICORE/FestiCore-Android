@@ -27,6 +27,7 @@ fun buildConfigString(value: String): String = "\"" + value.replace("\\", "\\\\"
 android {
     namespace = "io.festicore.app"
     compileSdk = AndroidConfig.COMPILE_SDK
+    ndkVersion = AndroidConfig.NDK_VERSION
 
     defaultConfig {
         // Play Console 앱(io.festiCore.co)의 패키지 이름. 대소문자까지 같아야 업로드된다. stage는 config의 접미사(.stage)를 붙인다
@@ -116,6 +117,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Play가 네이티브 비정상 종료를 풀 수 있게 기호를 AAB에 넣는다.
+            ndk.debugSymbolLevel = "SYMBOL_TABLE"
         }
     }
 

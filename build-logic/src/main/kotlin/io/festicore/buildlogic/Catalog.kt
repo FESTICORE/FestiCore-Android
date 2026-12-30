@@ -16,6 +16,9 @@ object AndroidConfig {
     const val COMPILE_SDK = 37
     const val TARGET_SDK = 36
     const val MIN_SDK = 26
+
+    // 설치되지 않은 버전이면 디버그 기호가 오류 없이 빠진다. 배포하는 Mac의 NDK와 맞춘다.
+    const val NDK_VERSION = "27.1.12297006"
     const val JVM_TOOLCHAIN = 21
     const val APPLICATION_ID = "io.festiCore.co"
     const val VERSION_NAME = "1.0.0"
