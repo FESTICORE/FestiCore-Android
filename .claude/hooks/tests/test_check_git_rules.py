@@ -74,10 +74,19 @@ class GitRulesHookTests(unittest.TestCase):
         self.assertBlocked(self.hook("git push origin develop"), "보호 브랜치")
         self.assertBlocked(self.direct("--check-branch", "develop"), "보호 브랜치")
         self.assertBlocked(self.direct("--check-branch", "main"), "보호 브랜치")
+        self.assertBlocked(self.direct("--check-branch", "release"), "보호 브랜치")
 
     def test_push_to_protected_from_feature_blocked(self):
         self.assertBlocked(self.hook("git push origin HEAD:develop"), "직접 푸시")
+        self.assertBlocked(self.hook("git push origin HEAD:release"), "직접 푸시")
         self.assertEqual(0, self.hook("git push -u origin feature/agent-harness").returncode)
+        self.assertEqual(0, self.hook("git push -u origin feature/release-auto-deploy").returncode)
+
+    def test_protected_branch_delete_blocked(self):
+        for target in ("develop", "main", "release", "refs/heads/release", '"release"'):
+            self.assertBlocked(self.hook(f"git push origin --delete {target}"), "삭제하지 않습니다")
+        self.assertBlocked(self.hook("git push origin :release"), "삭제하지 않습니다")
+        self.assertEqual(0, self.hook("git push origin --delete feature/release-auto-deploy").returncode)
 
     def test_branch_name(self):
         self.assertBlocked(self.direct("--check-branch", "feature/Agent_Harness"), "브랜치 이름")

@@ -119,7 +119,9 @@ release 빌드는 업로드 키 값 네 개(`FESTICORE_UPLOAD_STORE_FILE` · `_S
 6. Google Cloud 서비스 계정을 만들어 Play Console 사용자로 초대하고 JSON 키를 CI 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다.
 7. CI 비밀 `FESTICORE_UPLOAD_KEYSTORE_BASE64`(`base64 -i ~/.festicore/festicore-upload.jks`) · `FESTICORE_UPLOAD_STORE_PASSWORD` · `FESTICORE_UPLOAD_KEY_ALIAS` · `FESTICORE_UPLOAD_KEY_PASSWORD`와 prod 설정 값을 등록한다.
 
-이후 배포는 iOS처럼 fastlane으로 한다. 업로드는 기본 초안(draft)으로 올라가고 검토 제출 · 출시는 Play Console에서 사람이 승인한다(`status:completed`면 바로 제출, 앱이 '임시' 상태면 draft만 된다). 빌드 번호를 주지 않으면 Play 트랙의 가장 큰 빌드 번호 + 1을 쓴다. 출시 노트는 `fastlane/release_notes.py`가 앱 버전으로 `fastlane/release_notes.yml`에서 골라 `changelogs/<빌드 번호>.txt`로 붙인다.
+이후 배포는 iOS처럼 `develop` → `release` PR을 일반 머지하면 된다. Actions `Play 릴리스`가 서명된 AAB를 만들어 비공개 테스트(alpha)에 바로 출시한다. 푸시 · 분석 · 오류 수집에 쓰는 비밀 값이 하나라도 비면 배포를 멈춘다. 프로덕션 승인을 받기 전에는 비공개 테스트에만 올린다.
+
+다른 트랙이나 초안이 필요하면 fastlane을 직접 쓴다. 이때 업로드는 기본 초안(draft)으로 올라가고 검토 제출 · 출시는 Play Console에서 사람이 승인한다(`status:completed`면 바로 제출, 앱이 '임시' 상태면 draft만 된다). 빌드 번호를 주지 않으면 Play 트랙의 가장 큰 빌드 번호 + 1을 쓴다. 출시 노트는 `fastlane/release_notes.py`가 앱 버전으로 `fastlane/release_notes.yml`에서 골라 `changelogs/<빌드 번호>.txt`로 붙인다.
 
 ```bash
 bundle exec fastlane android closed                  # 비공개 테스트(alpha) 초안
@@ -129,7 +131,7 @@ bundle exec fastlane android deploy track:internal   # 내부 테스트
 bundle exec fastlane android metadata                # 등록정보 문구
 ```
 
-- 로컬: 서명은 `local.properties`의 업로드 키 4개(`FESTICORE_UPLOAD_*`)를 그대로 읽는다. 서비스 계정은 환경 변수 `PLAY_SERVICE_ACCOUNT_JSON_PATH`에 저장소 밖 JSON 키 파일 경로를 준다.
-- CI: Actions `Play 릴리스` 워크플로(트랙 internal · alpha · beta, 상태 draft · completed). 비밀 `PLAY_SERVICE_ACCOUNT_JSON`과 업로드 키 비밀이 필요하다.
+- 로컬: `FESTICORE_FIREBASE_PROD_*`가 `local.properties`에 없으면 푸시가 꺼진 앱이 나간다. 테스터에게 줄 빌드는 `release` 브랜치로 배포한다. 서명은 `local.properties`의 업로드 키 4개(`FESTICORE_UPLOAD_*`)를 그대로 읽는다. 서비스 계정은 환경 변수 `PLAY_SERVICE_ACCOUNT_JSON_PATH`에 저장소 밖 JSON 키 파일 경로를 준다.
+- CI: Actions `Play 릴리스` 워크플로는 `release` push와 수동 실행(트랙 internal · alpha · beta, 상태 draft · completed)으로 돈다. MacBook Pro M3 셀프호스티드 러너에 `festicore-android` 라벨이 있어야 한다. 비밀 `PLAY_SERVICE_ACCOUNT_JSON`과 업로드 키 비밀이 필요하다.
 
 서비스 계정(`PLAY_SERVICE_ACCOUNT_JSON`) 준비: Google Cloud에서 서비스 계정과 JSON 키를 만들고 Google Play Android Developer API를 켠다 → Play Console 사용자 및 권한에서 서비스 계정 이메일을 초대하고 이 앱에 "출시 관리"(테스트 트랙 출시 · 앱 정보 수정) 권한을 준다 → JSON 본문을 GitHub 비밀 `PLAY_SERVICE_ACCOUNT_JSON`에 넣는다. 키 파일은 저장소에 두지 않는다.

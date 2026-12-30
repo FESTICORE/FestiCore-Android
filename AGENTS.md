@@ -23,7 +23,7 @@
 Claude는 `.claude/hooks/check-git-rules.sh` 훅이 아래 규칙을 강제한다. Codex에는 이 훅이 걸리지 않으니 직접 지킨다.
 git `pre-commit` 검증 게이트(`.githooks`)는 위 0번으로 훅을 켠 뒤부터 Codex에도 걸린다.
 
-- `main`, `develop`에 직접 커밋 · 푸시하지 않는다.
+- `main`, `develop`, `release`에 직접 커밋 · 푸시하지 않는다.
 - 브랜치 이름은 `feature/<작업명>`(영문 소문자 kebab-case)으로 짓는다.
 - 커밋 제목은 한국어로 쓰고 끝에 ` #이슈번호`를 붙인다. 타입 접두사는 쓰지 않는다.
 - `.DS_Store`를 커밋하지 않는다.

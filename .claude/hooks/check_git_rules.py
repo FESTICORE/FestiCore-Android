@@ -1,6 +1,6 @@
 """Git 규칙 검사 (.claude/docs/git-workflow.md). check-git-rules.sh가 git commit / push가 보일 때만 호출한다.
 
-  1) 보호 브랜치(main, develop)에 직접 커밋 · 푸시 금지, main · develop 삭제 금지
+  1) 보호 브랜치(main, develop, release)에 직접 커밋 · 푸시 금지, 보호 브랜치 삭제 금지
   2) 작업 브랜치 이름: feature/{영문 소문자 kebab-case} (이슈 번호를 넣지 않는다)
   3) 커밋 제목: {한국어 설명} #{이슈번호} (타입 접두사 없음)
   4) .DS_Store 커밋 금지
@@ -20,7 +20,8 @@ import sys
 
 ISSUE_SUFFIX_RE = re.compile(r"\S #[0-9]+$")
 BRANCH_RE = re.compile(r"^feature/[a-z0-9]+(-[a-z0-9]+)*$")
-PROTECTED = {"main", "develop"}
+# release는 develop → release PR 머지로만 바꾸는 배포 브랜치다.
+PROTECTED = {"main", "develop", "release"}
 HANGUL_RE = re.compile(r"[가-힣]")
 SQUASH_SUFFIX_RE = re.compile(r" \(#[0-9]+\)$")
 
@@ -31,8 +32,9 @@ CMD_START = r"(?:^|&&|\|\||;|\||\n|\$\(|\()\s*(?:\w+=\S+\s+)*"
 COMMIT_RE = re.compile(CMD_START + r"git" + GIT_OPTS + r"\s+commit(?:\s|$)")
 PUSH_RE = re.compile(CMD_START + r"git" + GIT_OPTS + r"\s+push(?:\s|$)")
 SEPARATOR_RE = re.compile(r"&&|\|\||;|\||\n")
-PUSH_DELETE_RE = re.compile(r"(?:--delete|-d)\s.*\b(?:main|develop)\b|\s:(?:main|develop)(?:\s|$)")
-PUSH_PROTECTED_RE = re.compile(r"[\s:](?:main|develop)(?:\s|$)")
+PUSH_DELETE_RE = re.compile(
+    r"(?:--delete|-d)\s(?:.*[\s\"'])?(?:refs/heads/)?(?:main|develop|release)(?:[\s\"']|$)|\s:(?:main|develop|release)(?:\s|$)")
+PUSH_PROTECTED_RE = re.compile(r"[\s:](?:main|develop|release)(?:\s|$)")
 HEREDOC_RE = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?\s*\n(.*?)\n\s*\1", re.S)
 PLACEHOLDER_RE = re.compile(r"@@HEREDOC(\d+)@@")
 GH_PR_RE = re.compile(CMD_START + r"gh\s+pr\s+(?:create|edit|merge)(?:\s|$)")
@@ -305,9 +307,9 @@ def main():
         check_branch(branch)
 
     if any(PUSH_DELETE_RE.search(part) for part in pushes):
-        fail("main · develop 브랜치는 삭제하지 않습니다.")
+        fail("main · develop · release 브랜치는 삭제하지 않습니다.")
     if any(PUSH_PROTECTED_RE.search(part) for part in pushes):
-        fail("보호 브랜치(main · develop)로 직접 푸시하지 않습니다. PR을 사용하세요.")
+        fail("보호 브랜치(main · develop · release)로 직접 푸시하지 않습니다. PR을 사용하세요.")
     if not commits:
         return
 

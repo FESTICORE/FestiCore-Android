@@ -55,7 +55,7 @@ build-logic/  Gradle convention plugin
 ## 반드시 지킬 규칙 (Hard)
 
 1. 모든 작업은 이슈에서 시작한다. 브랜치는 `feature/<작업명>`(영문 소문자 kebab-case, 이슈 번호 없음), PR 대상은 `develop`이다.
-2. `develop` · `main`에 직접 커밋하거나 푸시하지 않는다. 훅이 막는다.
+2. `develop` · `main` · `release`에 직접 커밋하거나 푸시하지 않는다. 훅이 막는다.
 3. 커밋 제목과 본문은 한국어로 쓰고 제목 끝에 해당 작업 이슈 번호를 `#27`처럼 붙인다. 타입 접두사(`feat:`)는 쓰지 않는다. 커밋 · PR 본문에 `Co-Authored-By` 트레일러(작성자 무관)와 세션 링크를 넣지 않는다. 훅과 CI가 검사한다.
 4. PR을 만들 때 작성자 `Roy-wonji`를 담당자로 지정하고 생성 후 할당을 확인한다.
 5. squash merge만 쓰고, 커밋은 PR 제목 + ` (#PR번호)` 한 줄, 본문은 비운다(저장소 설정 `PR_TITLE` · `BLANK`). 머지 후 원격 · 로컬 브랜치를 지운다.

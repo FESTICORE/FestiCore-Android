@@ -35,14 +35,16 @@ platform :android do
     FileUtils.cp(File.join(out, "whatsnew-#{LOCALE}"), File.join(changelogs, "#{version_code}.txt"))
   end
 
-  # Play 모든 트랙에서 가장 큰 빌드 번호 + 1. 아직 올린 빌드가 없으면 1.
+  # Play 모든 트랙에서 가장 큰 빌드 번호 + 1. 아직 올린 빌드가 없으면 1. CI에서는 version_code 출력으로도 남긴다.
   lane :next_version_code do
     codes = TRACKS.flat_map do |track|
       google_play_track_version_codes(track: track)
     rescue StandardError
       []
     end
-    (codes.map(&:to_i).max || 0) + 1
+    version_code = (codes.map(&:to_i).max || 0) + 1
+    File.write(ENV["GITHUB_OUTPUT"], "version_code=#{version_code}\n", mode: "a") if ENV["GITHUB_OUTPUT"]
+    version_code
   end
 
   # 비공개 테스트 트랙(Play Console "비공개 테스트" = alpha). 개인 계정은 프로덕션 신청 전 테스터 12명 · 14일이 필요하다.
